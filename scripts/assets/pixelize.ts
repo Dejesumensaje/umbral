@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs, flagStr } from "../lib/args.ts";
 import { addOutline, removeIslands } from "./lib/clean.ts";
-import { finalizeAlpha, removeBackground } from "./lib/alpha.ts";
+import { finalizeAlpha, removeBackground, removeMagenta } from "./lib/alpha.ts";
 import { hexToRgb } from "./lib/color.ts";
 import { estimatePixelSize } from "./lib/grid.ts";
 import { loadPaletteFile, paletteFromFile } from "./lib/palette.ts";
@@ -16,7 +16,8 @@ export interface Salida {
   rect: [number, number, number, number];
   celda: [number, number];
   ancla?: [number, number];
-  fondo?: { tolerancia?: number; color?: string } | boolean;
+  /** `"magenta"`: clave de croma global (hojas sobre #FF00FF); objeto: relleno desde las esquinas. */
+  fondo?: { tolerancia?: number; color?: string } | boolean | "magenta";
   contorno?: string | boolean;
   /** Tamaño de píxel de la fuente; anula la estimación. */
   k?: number;
@@ -42,7 +43,9 @@ async function main(): Promise<void> {
   mkdirSync(outDir, { recursive: true });
   for (const s of cfg.salidas) {
     let img = crop(src, s.rect[0], s.rect[1], s.rect[2], s.rect[3]);
-    if (s.fondo !== false) {
+    if (s.fondo === "magenta") {
+      img = removeMagenta(img);
+    } else if (s.fondo !== false) {
       const f = typeof s.fondo === "object" ? s.fondo : {};
       img = removeBackground(img, { tolerancia: f.tolerancia, fondo: f.color ? hexToRgb(f.color) : undefined });
     }
