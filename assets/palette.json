@@ -1,0 +1,280 @@
+{
+  "version": "0.1",
+  "fuente": "docs/design/visual-style.md §5.1 y §5.1 bis (v0.3)",
+  "nota": "uso: asset = permitido en assets; motor = sólo color de luz del motor; descartado = no adoptado. Transcripción sin cambios; ver conflictos en el informe.",
+  "colores": [
+    {
+      "id": "N0",
+      "hex": "#0B0D12",
+      "rol": "Oscuridad total, vacío fuera de la sala, barras, contorno de 1 px",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N1",
+      "hex": "#161921",
+      "rol": "Sombra profunda; fondo de paneles y botones de UI",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N2",
+      "hex": "#22252D",
+      "rol": "Sombra media, juntas",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N3",
+      "hex": "#2E2F36",
+      "rol": "Cara frontal de muro",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N4",
+      "hex": "#45444A",
+      "rol": "Suelo oscuro, variación",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N5",
+      "hex": "#62605A",
+      "rol": "Suelo base (valor medio)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N6",
+      "hex": "#8C877C",
+      "rol": "Tapa de muro, suelo claro; texto terciario",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N7",
+      "hex": "#B9B2A4",
+      "rol": "Brillos de material; texto secundario; contorno de oclusión",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N8",
+      "hex": "#E6E2D8",
+      "rol": "Texto principal e iconos de UI (nunca #FFFFFF)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W1",
+      "hex": "#6B4A2E",
+      "rol": "Madera, mochila",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W2",
+      "hex": "#A8652F",
+      "rol": "Ámbar profundo, latón",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W3",
+      "hex": "#E0A24A",
+      "rol": "Luz cálida: apliques, lente de la lámpara; franjas de riesgo (con N0)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W4",
+      "hex": "#F2D58A",
+      "rol": "Reservado: interactuable (anillo de selección, brillo de aproximación) y verbo resaltado del prompt",
+      "grupo": "reservado",
+      "uso": "asset"
+    },
+    {
+      "id": "R1",
+      "hex": "#5A1A22",
+      "rol": "Rojo oscuro: manchas, fondo de icono de peligro",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "R2",
+      "hex": "#C8323C",
+      "rol": "Reservado: peligro (visor y cono del Vigía, icono de peligro)",
+      "grupo": "reservado",
+      "uso": "asset"
+    },
+    {
+      "id": "G1",
+      "hex": "#1F5E3F",
+      "rol": "Carcasa de la señal de salida",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "G2",
+      "hex": "#3FBF7F",
+      "rol": "Reservado: salida y escalera habilitada (pictograma)",
+      "grupo": "reservado",
+      "uso": "asset"
+    },
+    {
+      "id": "D1",
+      "hex": "#4A4A30",
+      "rol": "Chaqueta de Daniel, sombra",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D2",
+      "hex": "#6E6B42",
+      "rol": "Chaqueta de Daniel, oliva gastado",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D3",
+      "hex": "#C08A64",
+      "rol": "Piel",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D4",
+      "hex": "#2B2018",
+      "rol": "Pelo y barba",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "S1",
+      "hex": "#2A1E33",
+      "rol": "Reservado: cuerpo de la Sombra",
+      "grupo": "reservado",
+      "uso": "asset"
+    },
+    {
+      "id": "S2",
+      "hex": "#6B5A86",
+      "rol": "Reservado: contorno visible de la Sombra",
+      "grupo": "reservado",
+      "uso": "asset"
+    },
+    {
+      "id": "A1",
+      "hex": "#A9C7D9",
+      "rol": "Reservado: luz propia de Ana",
+      "grupo": "reservado",
+      "uso": "asset"
+    },
+    {
+      "id": "X-negro",
+      "hex": "#060507",
+      "rol": "Negro más profundo de las láminas (se mantiene N0 como contorno)",
+      "grupo": "rampa-negro",
+      "uso": "asset"
+    },
+    {
+      "id": "L1",
+      "hex": "#F3A11C",
+      "rol": "Lámpara",
+      "grupo": "rampa-lampara",
+      "uso": "motor"
+    },
+    {
+      "id": "L2",
+      "hex": "#FADF9E",
+      "rol": "Lámpara, núcleo",
+      "grupo": "rampa-lampara",
+      "uso": "motor"
+    },
+    {
+      "id": "L3",
+      "hex": "#DC701D",
+      "rol": "Lámpara, halo",
+      "grupo": "rampa-lampara",
+      "uso": "motor"
+    },
+    {
+      "id": "M1",
+      "hex": "#5B2D16",
+      "rol": "Madera y suelo cálido",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "M2",
+      "hex": "#794223",
+      "rol": "Madera y suelo cálido",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "M3",
+      "hex": "#8C4823",
+      "rol": "Madera y suelo cálido",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "H1",
+      "hex": "#09303D",
+      "rol": "Agua",
+      "grupo": "rampa-agua",
+      "uso": "asset"
+    },
+    {
+      "id": "H2",
+      "hex": "#08576C",
+      "rol": "Agua",
+      "grupo": "rampa-agua",
+      "uso": "asset"
+    },
+    {
+      "id": "H3",
+      "hex": "#1E6778",
+      "rol": "Agua",
+      "grupo": "rampa-agua",
+      "uso": "asset"
+    },
+    {
+      "id": "F1",
+      "hex": "#A33909",
+      "rol": "Fuego",
+      "grupo": "rampa-fuego",
+      "uso": "asset"
+    },
+    {
+      "id": "F2",
+      "hex": "#D75E0B",
+      "rol": "Fuego",
+      "grupo": "rampa-fuego",
+      "uso": "asset"
+    },
+    {
+      "id": "F3",
+      "hex": "#EA7B10",
+      "rol": "Fuego",
+      "grupo": "rampa-fuego",
+      "uso": "asset"
+    },
+    {
+      "id": "V1",
+      "hex": "#C24E4D",
+      "rol": "Rojo de Ana en la lámina del piso 5 (VS-07: no se adopta; Ana usa A1)",
+      "grupo": "rampa-rojo-violeta",
+      "uso": "descartado"
+    },
+    {
+      "id": "V2",
+      "hex": "#89536C",
+      "rol": "Violeta de Ana en la lámina del piso 5 (VS-07: no se adopta; Ana usa A1)",
+      "grupo": "rampa-rojo-violeta",
+      "uso": "descartado"
+    }
+  ]
+}

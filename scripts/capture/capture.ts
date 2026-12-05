@@ -1,0 +1,418 @@
+// Uso: node scripts/capture/capture.ts [--url URL | (usa vite preview sobre dist/)] --ronda N [--perfil ci|gpu]
+//   [--modos fotos,hojas,rendimiento,parpadeo,legibilidad] [--escenarios a,b] [--ref ref.png --ref-rect x,y,w,h]
+//   [--out artifacts] [--perf-dur 20] [--perf-warm 3] [--throttle 1,4,6] [--parpadeo-s 20] [--script entrada.json]
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { join, resolve } from "node:path";
+import type { Page } from "playwright";
+import { flagNum, flagStr, parseArgs, type Args } from "../lib/args.ts";
+import { loadPaletteFile, paletteFromFile } from "../assets/lib/palette.ts";
+import { computeMetrics, gridIntegrity } from "../assets/lib/metrics.ts";
+import { decodePng, readImage, writePng } from "../assets/lib/png.ts";
+import { composeSheet } from "../assets/lib/sheet.ts";
+import { crop, getPx, newImg, setPx, type Img } from "../assets/lib/types.ts";
+import { analyzeFlicker, judgeFlicker, type FlickerSample } from "./flickerAnalysis.ts";
+import { call, NoDisponible, readPixels, waitReady } from "./hook.ts";
+import { launch, readRendererInfo, assertHardware, type Perfil } from "./launch.ts";
+import { contrastOfRect, toRect, type Rect } from "./legibility.ts";
+import { summarizeFrameTimes } from "./lib/stats.ts";
+
+const DEFAULT_ESC = ["ambient-only", "halo", "lamp-cone-N", "lamp-cone-E", "lamp-cone-S", "lamp-cone-W", "emergency-flicker", "emergency-flicker-reduced", "worst-case-dark", "high-contrast"];
+const VIEWPORTS: { w: number; h: number; dpr: number }[] = [
+  { w: 1280, h: 720, dpr: 1 },
+  { w: 844, h: 390, dpr: 3 },
+  { w: 915, h: 412, dpr: 2.625 },
+];
+const ALL_MODES = ["fotos", "hojas", "rendimiento", "parpadeo", "legibilidad"];
+
+type Json = Record<string, unknown>;
+
+function scaleNearest(img: Img, k: number): Img {
+  const out = newImg(img.w * k, img.h * k);
+  for (let y = 0; y < out.h; y++) for (let x = 0; x < out.w; x++) {
+    const [r, g, b, a] = getPx(img, Math.floor(x / k), Math.floor(y / k));
+    setPx(out, x, y, r, g, b, a);
+  }
+  return out;
+}
+
+async function freePort(): Promise<number> {
+  return new Promise((res, rej) => {
+    const s = createServer();
+    s.listen(0, "127.0.0.1", () => {
+      const p = (s.address() as { port: number }).port;
+      s.close(() => res(p));
+    });
+    s.on("error", rej);
+  });
+}
+
+async function startPreview(): Promise<{ url: string; child: ChildProcess }> {
+  const port = await freePort();
+  const viteBin = resolve("node_modules/vite/bin/vite.js");
+  const child = spawn(process.execPath, [viteBin, "preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], { stdio: ["ignore", "pipe", "pipe"] });
+  const url = `http://127.0.0.1:${port}/`;
+  for (let i = 0; i < 100; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return { url, child };
+    } catch {
+      /* aún no */
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  child.kill();
+  throw new Error("vite preview no respondió (¿existe dist/? ejecuta npm run build)");
+}
+
+function withParams(url: string): string {
+  if (url.includes("capture=1")) return url;
+  return url + (url.includes("?") ? "&" : "?") + "debug&capture=1";
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+interface Ctx {
+  page: Page;
+  outDir: string;
+  args: Args;
+  noDisp: string[];
+  dt: number;
+}
+
+async function safe<T>(c: Ctx, etiqueta: string, fn: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await fn();
+  } catch (e) {
+    const m = e instanceof NoDisponible ? e.message : e instanceof Error ? e.message.split("\n")[0] : String(e);
+    c.noDisp.push(`${etiqueta}: ${m}`);
+    console.warn(`no disponible — ${etiqueta}: ${m}`);
+    return undefined;
+  }
+}
+
+async function loadScenario(c: Ctx, esc: string, warm = 30): Promise<void> {
+  await call(c.page, "load", esc);
+  await call(c.page, "step", warm);
+}
+
+// ---------- fotos ----------
+async function modoFotos(c: Ctx, escenarios: string[], url: string, browser: import("playwright").Browser, res: Json, palette: ReturnType<typeof paletteFromFile> | undefined, ref: Img | undefined): Promise<void> {
+  const dir = join(c.outDir, "fotos");
+  mkdirSync(dir, { recursive: true });
+  const porEsc: Json = {};
+  let oscuridadWorst: number | undefined;
+  for (const esc of escenarios) {
+    const r: Json = {};
+    await safe(c, `fotos/${esc}`, async () => {
+      await loadScenario(c, esc);
+      const fin = await readPixels(c.page, "final");
+      await writePng(join(dir, `${esc}.interno.png`), fin);
+      await writePng(join(dir, `${esc}.x4.png`), scaleNearest(fin, 4));
+      const shot = await c.page.screenshot({ path: join(dir, `${esc}.1280x720@1.png`) });
+      const m = computeMetrics(fin, { ref });
+      r["interno"] = { tamano: m.tamano, oscuridad: m.oscuridad, luminanciaMedia: m.luminanciaMedia, histogramaLuminancia: m.histogramaLuminancia, coloresUnicos: m.coloresUnicos, distanciaHistograma: m.distanciaHistograma };
+      if (esc === "worst-case-dark") oscuridadWorst = m.oscuridad;
+      const k = Math.round(1280 / fin.w);
+      if (k >= 1) {
+        const sImg = await decodePng(shot);
+        if (sImg.w === 1280) r["rejilla"] = { k, ...gridIntegrity(sImg, k) };
+      }
+      if (palette) {
+        const alb = await safe(c, `fotos/${esc}/albedo`, () => readPixels(c.page, "albedo"));
+        if (alb) r["paletaAlbedo"] = computeMetrics(alb, { palette }).paleta;
+      }
+    });
+    porEsc[esc] = r;
+  }
+  // Vistas DPR: un contexto por viewport.
+  for (const vp of VIEWPORTS.slice(1)) {
+    const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: vp.dpr });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(withParams(url));
+      await waitReady(page);
+      const c2: Ctx = { ...c, page };
+      for (const esc of escenarios) {
+        await safe(c2, `fotos/${esc}@${vp.w}x${vp.h}`, async () => {
+          await loadScenario(c2, esc);
+          await page.screenshot({ path: join(dir, `${esc}.${vp.w}x${vp.h}@${vp.dpr}.png`) });
+        });
+      }
+    } finally {
+      await ctx.close();
+    }
+  }
+  res["fotos"] = porEsc;
+  const first = Object.values(porEsc).map((v) => v as Json);
+  const rej = first.map((v) => v["rejilla"] as { porcentaje: number } | undefined).filter(Boolean) as { porcentaje: number }[];
+  const hist = first.map((v) => (v["interno"] as Json | undefined)?.["distanciaHistograma"]).filter((x): x is number => typeof x === "number");
+  const pal = first.map((v) => (v["paletaAlbedo"] as { conformidad: number } | undefined)?.conformidad).filter((x): x is number => typeof x === "number");
+  res["estilo"] = {
+    paleta: pal.length ? Math.min(...pal) : null,
+    rejilla: rej.length ? Math.min(...rej.map((x) => x.porcentaje)) : null,
+    histograma: hist.length ? Math.max(...hist) : null,
+  };
+  res["luz"] = { oscuridad: oscuridadWorst ?? null };
+}
+
+// ---------- hojas ----------
+async function modoHojas(c: Ctx, res: Json): Promise<void> {
+  const esc = flagStr(c.args, "hoja-escenario", "ambient-only") as string;
+  const n = flagNum(c.args, "hoja-n", 12);
+  const k = flagNum(c.args, "hoja-k", 5);
+  const dir = join(c.outDir, "hojas");
+  mkdirSync(dir, { recursive: true });
+  await safe(c, "hojas", async () => {
+    await call(c.page, "load", esc);
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      if (i > 0) await call(c.page, "step", k);
+      const fin = await readPixels(c.page, "final");
+      const d = await call<Record<string, unknown>>(c.page, "describe").catch((): Record<string, unknown> => ({}));
+      const pr = toRect(d["player"] ?? d["jugador"]) ?? ([fin.w / 2 - 16, fin.h / 2 - 24, 32, 48] as Rect);
+      const cx = Math.round(pr[0] + pr[2] / 2);
+      const cy = Math.round(pr[1] + pr[3] / 2);
+      items.push({ label: `F${i} ${Math.round(i * k * c.dt * 1000)}MS`, img: crop(fin, cx - 48, cy - 48, 96, 96) });
+    }
+    const sheet = composeSheet(items, { columnas: 6, celda: [192, 192] });
+    await writePng(join(dir, `${esc}.png`), sheet);
+    res["hojas"] = { escenario: esc, fotogramas: n, pasosPorFotograma: k, archivo: `hojas/${esc}.png` };
+  });
+}
+
+// ---------- parpadeo ----------
+async function runFlicker(c: Ctx, esc: string, reduce: boolean, segundos: number): Promise<FlickerSample[]> {
+  await call(c.page, "set", { reduceFlicker: reduce });
+  await call(c.page, "load", esc);
+  await call(c.page, "set", { reduceFlicker: reduce });
+  const n = Math.round(segundos / c.dt);
+  const raw = await c.page.evaluate(async (steps) => {
+    const cap = (window as unknown as { __capture: { step: (n: number) => unknown; luma: () => unknown } }).__capture;
+    const out: unknown[] = [];
+    for (let i = 0; i < steps; i++) {
+      await cap.step(1);
+      out.push(await cap.luma());
+    }
+    return out;
+  }, n);
+  return raw.map((v, i) => {
+    if (typeof v === "number") return { t: (i + 1) * c.dt, global: v };
+    const o = v as Record<string, unknown>;
+    const g = (o["global"] ?? o["frame"] ?? o["mean"] ?? o["media"]) as number;
+    const b = (o["bloques"] ?? o["blocks"]) as number[] | undefined;
+    return { t: (i + 1) * c.dt, global: g, bloques: b };
+  });
+}
+
+async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
+  const secs = flagNum(c.args, "parpadeo-s", 20);
+  const delta = flagNum(c.args, "delta", 0.02);
+  const out: Json = {};
+  const casos: { clave: string; esc: string; reduce: boolean }[] = [
+    { clave: "emergency-flicker", esc: "emergency-flicker", reduce: false },
+    { clave: "emergency-flicker+reduceFlicker", esc: "emergency-flicker", reduce: true },
+    { clave: "emergency-flicker-reduced", esc: "emergency-flicker-reduced", reduce: true },
+  ];
+  const extra = flagStr(c.args, "parpadeo-extra");
+  if (extra) for (const e of extra.split(",")) casos.push({ clave: e, esc: e, reduce: false }, { clave: `${e}+reduceFlicker`, esc: e, reduce: true });
+  let peorEpisodio = 0;
+  let peorDestellos = 0;
+  for (const cs of casos) {
+    await safe(c, `parpadeo/${cs.clave}`, async () => {
+      const s = await runFlicker(c, cs.esc, cs.reduce, secs);
+      const estricto = analyzeFlicker(s, { delta });
+      const wcag = analyzeFlicker(s, { delta: 0.1 });
+      const brusco = analyzeFlicker(s, { delta, duracionMaxTransicion: 0.2 });
+      const veredicto = judgeFlicker(cs.reduce ? brusco : estricto, { reducido: cs.reduce });
+      out[cs.clave] = { deltaEstricto: delta, estricto: { ...estricto, transiciones: estricto.transiciones.length }, wcag: { destellosPorSegundoMax: wcag.destellosPorSegundoMax, paresWcagPorSegundoMax: wcag.paresWcagPorSegundoMax, episodioMaxS: wcag.episodioMaxS }, transicionesBruscas: brusco.transiciones.length, veredicto };
+      if (!cs.reduce) {
+        peorEpisodio = Math.max(peorEpisodio, estricto.episodioMaxS, estricto.peorBloque?.episodioMaxS ?? 0);
+        peorDestellos = Math.max(peorDestellos, estricto.destellosPorSegundoMax, estricto.peorBloque?.destellosPorSegundoMax ?? 0);
+      }
+    });
+  }
+  res["parpadeo"] = { ...out, episodio_max: peorEpisodio, destellos_s: peorDestellos };
+}
+
+// ---------- rendimiento ----------
+async function modoRendimiento(c: Ctx, res: Json, cdpPage: Page): Promise<void> {
+  const dur = flagNum(c.args, "perf-dur", 20);
+  const warm = flagNum(c.args, "perf-warm", 3);
+  const rates = (flagStr(c.args, "throttle", "1,4,6") as string).split(",").map(Number);
+  const esc = flagStr(c.args, "perf-escenario", "lamp-cone-E") as string;
+  const scriptPath = flagStr(c.args, "script");
+  const script = scriptPath ? (JSON.parse(readFileSync(scriptPath, "utf8")) as { t: number; cmds: unknown[] }[]) : [];
+  const out: Json = {};
+  const cdp = await cdpPage.context().newCDPSession(cdpPage);
+  for (const rate of rates) {
+    await safe(c, `rendimiento/x${rate}`, async () => {
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate });
+      await call(c.page, "load", esc).catch(() => undefined);
+      await call(c.page, "startPerf").catch((e: unknown) => {
+        if (!(e instanceof NoDisponible)) throw e;
+      });
+      await sleep(warm * 1000);
+      await c.page.evaluate(() => {
+        const w = window as unknown as { __rafT?: number[]; __rafOn?: boolean };
+        w.__rafT = [];
+        w.__rafOn = true;
+        let last = performance.now();
+        const loop = (n: number): void => {
+          if (!w.__rafOn) return;
+          (w.__rafT as number[]).push(n - last);
+          last = n;
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      });
+      const t0 = Date.now();
+      let si = 0;
+      while (Date.now() - t0 < dur * 1000) {
+        await sleep(100);
+        const el = (Date.now() - t0) / 1000;
+        while (script.length && si < script.length && (script[si] as { t: number }).t <= el) {
+          await call(c.page, "input", (script[si] as { cmds: unknown[] }).cmds).catch(() => undefined);
+          si++;
+        }
+      }
+      const raf = await c.page.evaluate(() => {
+        const w = window as unknown as { __rafT?: number[]; __rafOn?: boolean };
+        w.__rafOn = false;
+        return w.__rafT ?? [];
+      });
+      const perf = await call<unknown>(c.page, "stopPerf").catch(() => undefined);
+      let hookTimes: number[] | undefined;
+      const extras: Json = {};
+      if (Array.isArray(perf) && perf.every((x) => typeof x === "number")) hookTimes = perf as number[];
+      else if (perf && typeof perf === "object") {
+        const o = perf as Record<string, unknown>;
+        for (const k of ["frameTimes", "frames", "ms", "dt"]) if (Array.isArray(o[k])) hookTimes = o[k] as number[];
+        for (const k of Object.keys(o)) if (!Array.isArray(o[k])) extras[k] = o[k];
+      }
+      out[`x${rate}`] = { fuente: hookTimes ? "stopPerf" : "requestAnimationFrame", ...summarizeFrameTimes(hookTimes ?? raf), rAF: summarizeFrameTimes(raf), extras };
+    });
+  }
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }).catch(() => undefined);
+  res["rendimiento"] = { ...out, aviso: "Medición de escritorio/headless: no sustituye a la del teléfono objetivo (AC-06)." };
+}
+
+// ---------- legibilidad ----------
+async function modoLegibilidad(c: Ctx, res: Json): Promise<void> {
+  const out: Json = {};
+  await safe(c, "legibilidad", async () => {
+    for (const reforzado of [false, true]) {
+      await call(c.page, "set", { highContrastInteractables: reforzado }).catch(() => undefined);
+      await loadScenario(c, "worst-case-dark");
+      const fin = await readPixels(c.page, "final");
+      const d = await call<Record<string, unknown>>(c.page, "describe");
+      const tile = typeof d["tile"] === "number" ? (d["tile"] as number) : 32;
+      const anillo = flagNum(c.args, "anillo", 3 * tile);
+      const medir = (clave: string, v: unknown): void => {
+        const r = toRect(v);
+        const key = reforzado ? `${clave}Reforzado` : clave;
+        if (!r) {
+          c.noDisp.push(`legibilidad/${key}: describe() no trae rectángulo`);
+          return;
+        }
+        out[key] = contrastOfRect(fin, r, anillo);
+      };
+      if (!reforzado) {
+        medir("daniel", d["player"] ?? d["jugador"]);
+        medir("salida", d["exit"] ?? d["salida"]);
+        const pr = toRect(d["player"] ?? d["jugador"]);
+        const muros = (d["muros"] ?? d["walls"]) as unknown[] | undefined;
+        if (pr && Array.isArray(muros)) {
+          const pcx = pr[0] + pr[2] / 2;
+          const pcy = pr[1] + pr[3] / 2;
+          const res2: number[] = [];
+          for (const m of muros) {
+            const r = toRect(m);
+            if (!r) continue;
+            const dx = Math.max(r[0] - pcx, 0, pcx - (r[0] + r[2]));
+            const dy = Math.max(r[1] - pcy, 0, pcy - (r[1] + r[3]));
+            if (Math.hypot(dx, dy) <= 3 * tile) {
+              const cr = contrastOfRect(fin, r, tile);
+              if (cr) res2.push(cr.ratio);
+            }
+          }
+          out["murosA3Tiles"] = res2.length ? { minimo: Math.min(...res2), muros: res2.length } : null;
+        }
+      }
+      medir("interactuable", d["interactable"] ?? d["interactuable"]);
+    }
+    await call(c.page, "set", { highContrastInteractables: false }).catch(() => undefined);
+  });
+  const g = (k: string): number | null => ((out[k] as { ratio: number } | null | undefined)?.ratio ?? null);
+  res["lectura"] = { ...out, daniel_ratio: g("daniel"), interactuable_ratio: g("interactuable"), interactuableReforzado_ratio: g("interactuableReforzado"), salida_ratio: g("salida"), umbral: 3 };
+}
+
+async function main(): Promise<void> {
+  const args = parseArgs(process.argv.slice(2), ["headful"]);
+  const ronda = flagNum(args, "ronda", 0);
+  const perfil = flagStr(args, "perfil", "ci") as Perfil;
+  const modos = (flagStr(args, "modos") ?? ALL_MODES.join(",")).split(",").map((s) => s.trim());
+  const escenarios = (flagStr(args, "escenarios") ?? DEFAULT_ESC.join(",")).split(",");
+  const outDir = resolve(flagStr(args, "out", "artifacts") as string, `ronda-${ronda}`);
+  mkdirSync(outDir, { recursive: true });
+
+  let url = flagStr(args, "url");
+  let preview: ChildProcess | undefined;
+  if (!url) {
+    const p = await startPreview();
+    url = p.url;
+    preview = p.child;
+  }
+  const launched = await launch(perfil);
+  const noDisp: string[] = [];
+  const res: Json = { ronda, fecha: new Date().toISOString(), url, perfil, navegador: { via: launched.via, version: launched.browser.version(), intentosFallidos: launched.intentos } };
+  try {
+    const ctx = await launched.browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => noDisp.push(`pageerror: ${e.message}`));
+    await page.goto(withParams(url));
+    const info = await readRendererInfo(page);
+    res["renderer"] = info;
+    assertHardware(perfil, info);
+    await waitReady(page);
+    const hookInfo = await call<Record<string, unknown>>(page, "info").catch(() => undefined);
+    res["info"] = hookInfo ?? null;
+    const dt = typeof hookInfo?.["dt"] === "number" ? (hookInfo["dt"] as number) : 1 / 60;
+    const c: Ctx = { page, outDir, args, noDisp, dt };
+
+    let palette;
+    try {
+      palette = paletteFromFile(loadPaletteFile(resolve("assets/palette.json")));
+    } catch {
+      palette = undefined;
+    }
+    let ref: Img | undefined;
+    const refPath = flagStr(args, "ref");
+    if (refPath) {
+      ref = await readImage(refPath);
+      const rr = flagStr(args, "ref-rect");
+      if (rr) {
+        const [x, y, w, h] = rr.split(",").map(Number) as [number, number, number, number];
+        ref = crop(ref, x, y, w, h);
+      }
+    }
+    if (modos.includes("fotos")) await modoFotos(c, escenarios, url, launched.browser, res, palette, ref);
+    if (modos.includes("hojas")) await modoHojas(c, res);
+    if (modos.includes("legibilidad")) await modoLegibilidad(c, res);
+    if (modos.includes("parpadeo")) await modoParpadeo(c, res);
+    if (modos.includes("rendimiento")) await modoRendimiento(c, res, page);
+    await ctx.close();
+  } finally {
+    res["noDisponible"] = noDisp;
+    writeFileSync(join(outDir, "metricas.json"), JSON.stringify(res, null, 2) + "\n");
+    await launched.browser.close();
+    preview?.kill();
+  }
+  console.log(`captura completa -> ${join(outDir, "metricas.json")} (no disponible: ${noDisp.length})`);
+}
+
+main().catch((e: unknown) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});
