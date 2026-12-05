@@ -59,7 +59,7 @@ Ejemplos (área disponible en horizontal, px físicos → escala → ancho lógi
 
 - **Orden de dibujo:** por la Y de la base de cada entidad (los pies), para que Daniel pase por delante y por detrás del mobiliario.
 - **Contorno:** 1 px oscuro (`N0`) en personajes e interactuables.
-- **Velocidades, rangos y radios:** se definen en tiles en `content/balance/`, no aquí. La hitbox de Daniel (20 × 12) es la propuesta para `content/balance/player.json` (archivo de William).
+- **Velocidades, rangos y radios:** se definen en tiles en `content/balance/`, no aquí. La hitbox de Daniel (20 × 12, pendiente de VS-12 y VS-01) es la propuesta de Visual para `content/balance/player.json` (archivo del rol Desarrollo, PLAN §2).
 
 ### Reglas de silueta
 
@@ -284,7 +284,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | Objetivo y palabra reciente (superior izquierda) | Margen 16 px arriba y a la izquierda | Ancho máx. 240 px; objetivo en 1 línea; palabra debajo, sólo 1,5 s |
 
 - **Área táctil mínima:** 48 × 48 px CSS; separación mínima entre áreas: 8 px. Los tres botones de la tabla están separados entre 30 y 39 px.
-- **Radio del stick:** el de 56 px es la propuesta visual; el valor que usa la entrada (`stickRadius`, `stickDeadZone`) va en `content/balance/input.json` (archivo de William) y debe coincidir con el dibujo.
+- **Radio del stick:** 56 px CSS, valor adoptado (decisión de Mario, 2026-12-05; se retira el 60 de D-01). El valor vive sólo en `content/balance/input.json` (`stickRadiusCssPx`, `stickDeadZoneRatio`; archivo del rol Desarrollo) y este documento lo cita.
 - **Comprobación:** con estas medidas, en un viewport 16:9 de 533 × 300 px CSS sin barras (escala ×2,5, DPR 3: el caso más justo), ningún control persistente entra en la zona central; la holgura más corta es de 2–3 px (botón de empuje y stick en reposo). En viewports más anchos o más altos la holgura crece. Por debajo de ese tamaño, ver [§10](#10-preguntas-abiertas).
 - **El stick flotante sí puede entrar en la zona central** si el jugador apoya el pulgar ahí. En ese caso la base se dibuja sólo como anillo, sin relleno y a ≤ 50 % de opacidad.
 - **Daniel bajo un control:** cuando la cámara se detiene en el borde de la sala, Daniel puede llegar a una esquina. Si el rectángulo de Daniel o del interactuable seleccionado cruza un control, ese control baja a opacidad reducida y sigue respondiendo al toque.
@@ -325,8 +325,8 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | VS-09 | **Ascensor en las referencias.** Las referencias conectan pisos con ascensor; GDD y narrativa usan escaleras. ¿El ascensor es decorado fuera de servicio? Se fija en cada layout de piso. | Mario | M1.2 |
 | VS-10 | **Palabras pintadas en rojo.** Las referencias pintan `NO` y `CERRAR` en rojo en la pared, cerca del rojo de peligro. ¿Qué color usa la pintura de las palabras? Mientras tanto, nunca `R2`. | Mario | M2.4 |
 | VS-11 | **Animaciones continuas y parpadeo.** Fuego, estática de TV y baliza de la azotea cambian de brillo de forma continua. ¿Les aplica el límite de episodios ≤ 2 s? Propuesta: sí al límite de ≤ 3 destellos por segundo (WCAG 2.3.1) siempre; sin destellos bruscos; con `Reducir parpadeo`, variación lenta. | Mario | Estilo de parpadeo (§9) |
-| VS-12 | **Hitbox de Daniel en `player.json`.** 20 × 12 px es la propuesta de este documento; el archivo es de William. | William | R-02 |
-| VS-13 | **Stick: ¿mitad izquierda o mitad inferior izquierda?** La spec de R-02 dice «mitad inferior izquierda»; este documento usa la mitad izquierda menos la franja superior de 72 px. Alinear la spec. | William + Mario | R-02 |
+| VS-12 | **Hitbox de Daniel en `player.json`.** Depende de VS-01: con 320 × 180 y tile 16, 10 × 6 px en los pies; con 640 × 360 y tile 32 (Daniel 32 × 48), por recalcular (este documento proponía 20 × 12). Visual propone el valor; el archivo es del rol Desarrollo ([PLAN §2](../PLAN.md)). | William (valor) · Mario (archivo) | VS-01, R-02 |
+| VS-13 | **Resuelta (2026-12-05).** Zona de activación del stick: la de §8.2 (mitad izquierda menos la franja superior de 72 px). La spec de R-02 ya la cita en lugar de «mitad inferior izquierda». | William + Mario | Cerrada |
 | VS-14 | **Fuente de UI.** Falta elegirla y registrar su licencia en `assets/manifest.json` (candidata: una sans de licencia OFL, o la del sistema). | Mario | R-04 |
 | VS-15 | **Interfaz en WebGL o en HTML.** [§4](#4-capas-de-render) pide interfaz a resolución nativa. El encargo pide todo en WebGL; la skill `anti-slop-game` recomienda HTML sobre el canvas por nitidez y accesibilidad. ¿Interfaz nativa en WebGL (fuente de mapa de bits propia con á é í ó ú ñ ü ¿ ¡) o capa HTML? | William + Mario | R-04 |
 | VS-16 | **Resuelta (2026-12-05): tile de 32 px, 640 × 360 lógicos.** Lo decide William como responsable de Visual. Queda la validación técnica de Mario (escalado y coste de render) en la [PR #2](https://github.com/Dejesumensaje/umbral/pull/2); si su medición en el dispositivo Primario no llega a 55 fps, se reabre. | William (decidido) · Mario (valida) | R-03 |
