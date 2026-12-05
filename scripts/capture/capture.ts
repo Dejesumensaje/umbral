@@ -1,7 +1,10 @@
 // Uso: node scripts/capture/capture.ts [--url URL | (usa vite preview sobre dist/)] --ronda N [--perfil ci|gpu]
-//   [--modos fotos,hojas,rendimiento,parpadeo,legibilidad] [--escenarios a,b] [--ref ref.png --ref-rect x,y,w,h]
-//   [--coste-s 60] [--coste-n 600] [--calidades alta,baja]   (modo «coste» → rendimiento.json)
-//   [--out artifacts] [--perf-dur 20] [--perf-warm 3] [--throttle 1,4,6] [--parpadeo-s 20] [--script entrada.json]
+//   [--modos fotos,hojas,legibilidad,parpadeo,rendimiento] [--escenarios a,b] [--ref ref.png --ref-rect x,y,w,h]
+//   [--out artifacts] [--parpadeo-s 20]
+//   Modo «rendimiento» (sonda de coste → rendimiento.json + metricas.json › rendimiento; valores por
+//   defecto en content/capture/medicion.json): [--pisos 1,2,3,4,5] [--calidades alta,baja] [--coste-s 60] [--coste-n 600]
+//   Modo «raf» (sólo si se pide; intervalos de rAF con limitación de CPU, NO es coste):
+//   [--perf-dur 20] [--perf-warm 3] [--throttle 1,4,6] [--perf-escenario id] [--script entrada.json]
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -18,7 +21,7 @@ import { call, NoDisponible, readPixels, waitReady } from "./hook.ts";
 import { launch, readRendererInfo, assertHardware, type Perfil } from "./launch.ts";
 import { contrastOfRect, contrastOfSilhouette, toRect, type Rect } from "./legibility.ts";
 import { summarizeFrameTimes } from "./lib/stats.ts";
-import { aggregateLevel, canvasBytes, DEFINICIONES, LONG_FRAME_MS, validez, type PerfRaw } from "../../src/Client/debug/perfProbe.ts";
+import { aggregateLevel, buildReport, parseMedicionConfig, rubricSummary, type Medida, type PerfRaw } from "../../src/Client/debug/perfReport.ts";
 
 /** Por defecto, todos los escenarios de content/capture/escenarios.json salvo los marcados `"foto": false`. */
 function defaultEscenarios(): string[] {
@@ -30,7 +33,8 @@ const VIEWPORTS: { w: number; h: number; dpr: number }[] = [
   { w: 844, h: 390, dpr: 3 },
   { w: 915, h: 412, dpr: 2.625 },
 ];
-const ALL_MODES = ["fotos", "hojas", "rendimiento", "parpadeo", "legibilidad", "coste"];
+/** Modos por defecto. «raf» sólo corre si se pide; «coste» es el nombre antiguo de «rendimiento». */
+const ALL_MODES = ["fotos", "hojas", "legibilidad", "parpadeo", "rendimiento"];
 
 type Json = Record<string, unknown>;
 
@@ -242,8 +246,8 @@ async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
   res["parpadeo"] = { ...out, episodio_max: peorEpisodio, destellos_s: peorDestellos };
 }
 
-// ---------- rendimiento ----------
-async function modoRendimiento(c: Ctx, res: Json, cdpPage: Page): Promise<void> {
+// ---------- raf (intervalos de rAF con limitación de CPU; no mide coste: RD-1) ----------
+async function modoRaf(c: Ctx, res: Json, cdpPage: Page): Promise<void> {
   const dur = flagNum(c.args, "perf-dur", 20);
   const warm = flagNum(c.args, "perf-warm", 3);
   const rates = (flagStr(c.args, "throttle", "1,4,6") as string).split(",").map(Number);
@@ -253,7 +257,7 @@ async function modoRendimiento(c: Ctx, res: Json, cdpPage: Page): Promise<void> 
   const out: Json = {};
   const cdp = await cdpPage.context().newCDPSession(cdpPage);
   for (const rate of rates) {
-    await safe(c, `rendimiento/x${rate}`, async () => {
+    await safe(c, `raf/x${rate}`, async () => {
       await cdp.send("Emulation.setCPUThrottlingRate", { rate });
       await call(c.page, "load", esc).catch(() => undefined);
       await call(c.page, "startPerf").catch((e: unknown) => {
@@ -301,52 +305,54 @@ async function modoRendimiento(c: Ctx, res: Json, cdpPage: Page): Promise<void> 
     });
   }
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }).catch(() => undefined);
-  res["rendimiento"] = { ...out, aviso: "Medición de escritorio/headless: no sustituye a la del teléfono objetivo (AC-06)." };
+  res["rafConLimiteCpu"] = { ...out, aviso: "Intervalos de requestAnimationFrame: a 60 Hz el p50 es el periodo del vsync, no el coste. No es M12 ni M13 y no vale para AC-06." };
 }
 
-// ---------- coste (rendimiento.json) ----------
-async function modoCoste(c: Ctx, perfil: Perfil, info: Json, renderer: Json, navegador: Json): Promise<void> {
+// ---------- rendimiento (sonda de coste → rendimiento.json) ----------
+async function modoRendimiento(c: Ctx, perfil: Perfil, res: Json, info: Json, renderer: Json, navegador: Json): Promise<void> {
+  const cfg = parseMedicionConfig(JSON.parse(readFileSync(resolve("content/capture/medicion.json"), "utf8")));
   const ci = perfil === "ci";
-  const segundos = flagNum(c.args, "coste-s", 60);
-  const n = flagNum(c.args, "coste-n", ci ? 120 : 600);
-  const calidades = (flagStr(c.args, "calidades", "alta,baja") as string).split(",");
-  const niveles: Json = {};
-  const avisos: string[] = [];
-  let gpuTimer = false;
-  for (const calidad of calidades) {
-    await safe(c, `coste/${calidad}`, async () => {
-      await call(c.page, "load", "perf-peor-caso");
-      const raw = await c.page.evaluate(async (o) => (window as unknown as { __capture: { perf: (x: unknown) => Promise<unknown> } }).__capture.perf(o), { calidad, segundos, calentamientoS: 3, fotogramasSinVsync: n });
-      const rep = aggregateLevel(raw as PerfRaw);
-      gpuTimer ||= rep.gpuTimer.disponible && rep.gpuTimer.resueltas > 0;
-      niveles[calidad] = rep;
-    });
+  const segundos = flagNum(c.args, "coste-s", cfg.segundos);
+  const n = flagNum(c.args, "coste-n", ci ? cfg.fotogramasSinVsyncSoftware : cfg.fotogramasSinVsync);
+  const calidades = (flagStr(c.args, "calidades", cfg.calidades.join(",")) as string).split(",");
+  const pisos = (flagStr(c.args, "pisos", cfg.pisos.join(",")) as string).split(",").map(Number);
+  const medidas: Medida[] = [];
+  for (const piso of pisos) {
+    for (const calidad of calidades) {
+      await safe(c, `rendimiento/piso-${piso}/${calidad}`, async () => {
+        await call(c.page, "load", cfg.escenario);
+        await call(c.page, "set", { floorGrade: piso });
+        const d = await call<Record<string, unknown>>(c.page, "describe");
+        if (d["floorGrade"] !== piso) throw new Error(`el piso ${piso} no se aplicó (describe().floorGrade = ${String(d["floorGrade"])})`);
+        const raw = await c.page.evaluate(async (o) => (window as unknown as { __capture: { perf: (x: unknown) => Promise<unknown> } }).__capture.perf(o), { calidad, segundos, calentamientoS: cfg.calentamientoS, fotogramasSinVsync: n });
+        const m: Medida = { piso, ...aggregateLevel(raw as PerfRaw, cfg) };
+        medidas.push(m);
+        const g = "p50" in m.gpuMs ? `${m.gpuMs.p50.toFixed(2)}/${m.gpuMs.p95.toFixed(2)}` : "n. d.";
+        console.log(`rendimiento piso ${piso} ${calidad}: cpu ${m.cpuMs.p50.toFixed(2)}/${m.cpuMs.p95.toFixed(2)} ms · gpu ${g} ms · sin vsync ${m.sinVsyncMs.porFotograma.p50.toFixed(2)} ms · dibujos ${m.llamadasDeDibujo.mediana}/${m.llamadasDeDibujo.maximo}`);
+      });
+    }
   }
-  const rstr = String((info["gpu"] as string | undefined) ?? (renderer["renderer"] as string | null) ?? "desconocido");
-  const proyecciones = VIEWPORTS.map((v) => {
-    const w = Math.round(v.w * v.dpr);
-    const h = Math.round(v.h * v.dpr);
-    return { viewportCss: `${v.w}x${v.h}`, dpr: v.dpr, canvasFisico: `${w}x${h}`, mbPorBufer: Math.round((canvasBytes(w, h) / 1048576) * 100) / 100, mbTripleBufer: Math.round(((3 * canvasBytes(w, h)) / 1048576) * 100) / 100 };
-  });
-  avisos.push("Otros agentes pueden usar la máquina a la vez: las cifras de tiempo pueden salir peores que en un equipo en reposo.");
-  avisos.push("Sin limitación de CPU (rate 1): el ×4 de Emulation sólo frena el hilo principal y no sustituye al móvil.");
-  if (ci) avisos.push("Perfil ci: render por software (SwiftShader). Tiempos NO válidos; sirven sólo para comprobar que la sonda funciona y para contar llamadas de dibujo.");
-  const out = {
-    ronda: flagNum(c.args, "ronda", 0),
-    fecha: new Date().toISOString(),
-    perfil,
-    build: info["sha"] ?? null,
-    escenario: "perf-peor-caso",
-    segundosPedidos: segundos,
-    umbralFotogramaLargoMs: LONG_FRAME_MS,
-    renderer: { cadena: rstr, vendor: info["vendor"] ?? renderer["vendor"] ?? null, pixi: info["pixiVersion"] ?? null, webgl: info["webglVersion"] ?? null, navegador },
-    validez: validez({ perfil: ci ? "ci" : "gpu", renderer: rstr, dispositivoPrimario: false, gpuTimerDisponible: gpuTimer }),
-    definiciones: DEFINICIONES,
-    niveles,
-    memoriaProyeccionMovil: { nota: "Búfer del canvas si la presentación fuera a la resolución física de estos móviles (dispositivos.md). Mismo juego, distinto canvas.", proyecciones },
-    avisos,
-  };
-  writeFileSync(join(c.outDir, "rendimiento.json"), JSON.stringify(out, null, 2) + "\n");
+  if (!medidas.length) {
+    res["rendimiento"] = { noDisponible: "la sonda de coste no devolvió ninguna medida (ver noDisponible)" };
+    return;
+  }
+  const cadena = String((info["gpu"] as string | undefined) ?? (renderer["renderer"] as string | null) ?? "desconocido");
+  const report = buildReport(
+    cfg,
+    {
+      fecha: new Date().toISOString(),
+      perfil,
+      build: (info["sha"] as string | undefined) ?? null,
+      ronda: flagNum(c.args, "ronda", 0),
+      segundosPedidos: segundos,
+      renderer: { cadena, vendor: info["vendor"] ?? renderer["vendor"] ?? null, pixi: info["pixiVersion"] ?? null, webgl: info["webglVersion"] ?? null, navegador },
+      pantalla: { canvasFisico: info["buffer"] ?? null },
+      declaradoPrimario: false,
+    },
+    medidas,
+  );
+  writeFileSync(join(c.outDir, "rendimiento.json"), JSON.stringify(report, null, 2) + "\n");
+  res["rendimiento"] = rubricSummary(report);
   console.log(`rendimiento.json escrito en ${c.outDir}`);
 }
 
@@ -474,8 +480,8 @@ async function main(): Promise<void> {
     if (modos.includes("hojas")) await modoHojas(c, res);
     if (modos.includes("legibilidad")) await modoLegibilidad(c, res);
     if (modos.includes("parpadeo")) await modoParpadeo(c, res);
-    if (modos.includes("rendimiento")) await modoRendimiento(c, res, page);
-    if (modos.includes("coste")) await modoCoste(c, perfil, hookInfo ?? {}, info as unknown as Json, { via: launched.via, version: launched.browser.version() });
+    if (modos.includes("raf")) await modoRaf(c, res, page);
+    if (modos.includes("rendimiento") || modos.includes("coste")) await modoRendimiento(c, perfil, res, hookInfo ?? {}, info as unknown as Json, { via: launched.via, version: launched.browser.version() });
     await ctx.close();
   } finally {
     res["noDisponible"] = noDisp;
