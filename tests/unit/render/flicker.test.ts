@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import light from "../../../content/balance/light.json";
 import { abruptTransitions, flickerEpisodes, flickerIntensity, type FlickerParams } from "../../../src/Game/Systems/flicker.ts";
 
-const p = light.flicker as FlickerParams;
+const p = light.flicker as unknown as FlickerParams; // el JSON tipa offFraction como number[], no como tupla
 const DT = 1 / 240;
 const SECONDS = 60;
 const SEEDS = [1, 7331, 42, 99991, 123456];

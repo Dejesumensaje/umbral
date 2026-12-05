@@ -76,4 +76,34 @@ describe("visibilityPolygon", () => {
     const out = bleedPolygon([{ x: 10, y: 0 }], 0, 0, 5);
     expect(out[0]).toEqual({ x: 15, y: 0 });
   });
+
+  it("los segmentos heredan el tipo de oclusor y el borde exterior cuenta como muro", () => {
+    // 1 = muro, 2 = prop.
+    const w = 5;
+    const h = 3;
+    const o = [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0];
+    const segs = segmentsFromGrid(o, w, h, T);
+    expect(segs.filter((s) => s.kind === 2)).toHaveLength(4);
+    expect(segs.filter((s) => s.kind === 1)).toHaveLength(4);
+  });
+
+  it("el sangrado sólo se aplica a impactos contra muros: no hay fuga detrás de un prop de 1 tile", () => {
+    // Prop de 1 × 1 en (3, 1); luz a su izquierda; el suelo justo detrás queda a oscuras.
+    const o = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const segs = segmentsFromGrid(o, 7, 3, T);
+    const ox = 16;
+    const oy = 48;
+    const poly = visibilityPolygon(ox, oy, segs, 400);
+    const wallOnly = bleedPolygon(poly, ox, oy, 16, (k) => k === 1);
+    const all = bleedPolygon(poly, ox, oy, 16);
+    // La cara oeste del prop está en x = 96: con sangrado general la luz entra 8 px en él;
+    // con sangrado sólo en muros, no. Detrás (x = 132) nunca hay luz.
+    expect(pointInPolygon(104, 48, wallOnly)).toBe(false);
+    expect(pointInPolygon(104, 48, all)).toBe(true);
+    expect(pointInPolygon(132, 48, wallOnly)).toBe(false);
+    // Los vértices sobre muros sí se desplazan.
+    const onWall = poly.findIndex((p) => p.kind === 1);
+    expect(onWall).toBeGreaterThanOrEqual(0);
+    expect(wallOnly[onWall]).not.toEqual(poly[onWall]);
+  });
 });

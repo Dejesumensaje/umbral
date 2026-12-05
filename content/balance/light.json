@@ -1,30 +1,91 @@
 {
-  "_nota": "R-03 render v1. Valores de partida; los marcados en el informe como «propuesto, a validar» no vienen de visual-style.md.",
-  "wallBleedPx": 40,
-  "lightHeadroom": 2,
-  "occlusionRadiusTiles": 8,
-  "halo": { "originOffsetPx": [0, -8], "radiusTiles": 5, "intensity": 0.9, "falloffExp": 1.4, "color": "#E8D6B0" },
+  "_nota": "R-03 render, ronda 1 (v2). Colores: ID de assets/palette.json o #RRGGBB. Valores de partida; ver informe para los «propuestos, a validar».",
+  "wallBleedPx": 16,
+  "_wallBleedPx": "Sólo en impactos contra muros (tapa); los props no reciben sangrado, así no hay fuga tras oclusores de 1 tile.",
+  "baseSampleOffsetPx": 4,
+  "_baseSampleOffsetPx": "Caras de muro norte y sprites altos toman la luz del suelo justo delante de su base (y + offset).",
+  "lightHeadroom": 3,
+  "_lightHeadroom": "Sube de 2 a 3 en la v2: el cono y las lámparas superan 1 sin recortar el tono.",
+  "halo": {
+    "originOffsetPx": [
+      0,
+      -4
+    ],
+    "radiusTiles": 4.5,
+    "intensity": 1.9,
+    "falloffExp": 2.2,
+    "color": "N7",
+    "outerColor": "W3",
+    "squashY": 0.8
+  },
+  "_halo": "Núcleo N7 brillante bajo los pies con caída rápida (falloffExp 2.2): el suelo que pisa Daniel queda claro y él se lee como silueta (luz-y-efectos §2). No ilumina a Daniel: la composición resta su propio halo y cono de su silueta.",
   "cone": {
-    "rangeTiles": 7,
-    "halfAngleDeg": 26,
-    "softnessDeg": 10,
-    "intensity": 1.1,
-    "falloffExp": 1.2,
-    "originOffsetPx": { "N": [0, -26], "E": [8, -12], "S": [0, -8], "W": [-8, -12] },
+    "rangeTiles": 10,
+    "halfAngleDeg": 30,
+    "softnessDeg": 8,
+    "intensity": 2.4,
+    "falloffExp": 0.55,
+    "originOffsetPx": {
+      "N": [
+        0,
+        -26
+      ],
+      "E": [
+        8,
+        -12
+      ],
+      "S": [
+        0,
+        -8
+      ],
+      "W": [
+        -8,
+        -12
+      ]
+    },
     "nearFadePx": 14,
-    "color": "#F3A11C"
+    "color": "W3",
+    "outerColor": "W3"
   },
-  "pointFalloffExp": 1.6,
+  "point": {
+    "falloffExp": 1.4,
+    "squashY": 1.0
+  },
   "legibility": {
-    "ambientMin": 0.055,
+    "ambientMin": 0.06,
     "ambientMinHighContrast": 0.1,
-    "playerBeacon": { "offsetYPx": -18, "radiusPx": 26, "minLight": 0.55 },
-    "interactableBeacon": { "radiusPx": 18, "minLight": 0.4, "minLightHighContrast": 0.6 },
-    "exitBeacon": { "radiusPx": 22, "minLight": 0.3 }
+    "playerBeacon": {
+      "offsetYPx": -8,
+      "radiusPx": 40,
+      "minLight": 0.9,
+      "silhouetteMinLight": 0.45
+    },
+    "interactableBeacon": {
+      "radiusPx": 18,
+      "minLight": 0.4,
+      "minLightHighContrast": 0.6
+    },
+    "exitBeacon": {
+      "radiusPx": 26,
+      "minLight": 0.35
+    }
   },
-  "bands": { "count": 7, "gamma": 0.5, "ditherAmount": 1.0 },
-  "vignette": { "innerRadius": 0.45, "outerRadius": 0.95, "maxDarken": 0.35 },
-  "grain": { "amount": 0.02, "fps": 12 },
+  "_legibility": "playerBeacon.minLight = suelo bajo Daniel; silhouetteMinLight = mínimo de su silueta (más bajo, para el contraste 3:1).",
+  "bands": {
+    "count": 5,
+    "gamma": 0.5,
+    "ditherAmount": 0.5
+  },
+  "_bands": "4–5 bandas con tramado ordenado (luz-y-efectos §1). Se cuantiza sólo la luz que supera al ambiente: el ambiente queda liso, sin trama.",
+  "vignette": {
+    "innerRadius": 0.5,
+    "outerRadius": 1.0,
+    "maxDarken": 0.22
+  },
+  "grain": {
+    "amount": 0.008,
+    "fps": 12
+  },
   "lowQualityLightScale": 0.5,
   "flicker": {
     "cycleS": 6.0,
@@ -33,12 +94,22 @@
     "episodeMaxS": 1.8,
     "maxEpisodeS": 2.0,
     "maxFlashesPerS": 3,
-    "slotS": 0.45,
-    "offFraction": [0.2, 0.55],
+    "slotS": 1.1,
+    "offFraction": [
+      0.2,
+      0.55
+    ],
     "baseIntensity": 1.0,
     "lowIntensity": 0.12,
     "marginS": 0.5,
-    "reduced": { "depth": 0.3, "durationS": 3.0 },
-    "limits": { "flashDelta": 0.1, "abruptS": 0.25 }
+    "reduced": {
+      "depth": 0.3,
+      "durationS": 3.0
+    },
+    "limits": {
+      "flashDelta": 0.1,
+      "abruptS": 0.25
+    },
+    "_slotS": "1,1 s (v2): cada ranura apaga al empezar y enciende tras offFraction; con ranuras > 1 s ninguna ventana de 1 s contiene más de 3 transiciones (criterio estricto de scripts/capture). Con 0,45 s salían 5/s."
   }
 }

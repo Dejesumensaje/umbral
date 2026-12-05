@@ -1,5 +1,17 @@
 {
-  "_nota": "R-03: periodo del pulso del interactuable seleccionado con contraste reforzado (visual-style §6: ≥ 1,5 s). Propuesto, a validar.",
+  "_nota": "R-03: marcas sin iluminar. Colores = IDs de assets/palette.json. Pulso ≥ 1,5 s (visual-style §6). Propuesto, a validar.",
   "selectionPulsePeriodS": 1.6,
-  "selectionPulseMinAlpha": 0.55
+  "selectionPulseMinAlpha": 0.55,
+  "colors": {
+    "selection": "W4",
+    "selectionOutline": "N0",
+    "exitPictogram": "G2",
+    "exitHousing": "G1",
+    "markOutline": "N0",
+    "occlusionOutline": "N7",
+    "lampLens": "W3"
+  },
+  "selection": { "padPx": 2, "bracketPx": 3, "bracketGapPx": 4 },
+  "exitSign": { "w": 14, "h": 10, "offsetYPx": 1, "_nota": "Sustituto del motor hasta que exista el asset de la señal de salida." },
+  "occlusionOutline": { "minCoveredFraction": 0.33, "_nota": "visual-style §3: más de un tercio tapado" }
 }

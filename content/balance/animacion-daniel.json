@@ -1,25 +1,39 @@
 {
-  "_nota": "R-03 rig v1 de Daniel (32×48, ancla en los pies). Provisional: otra ronda lo afina con medidas de vídeo.",
+  "_nota": "Daniel desde el atlas `daniel` (R-03 ronda 1). Ciclo de dos pasos = 47 px de avance (docs/design/art/daniel.md, «Medidas de movimiento»); 8 celdas por ciclo; fase por distancia recorrida. `rigSustituto` sólo se usa si el atlas no carga.",
+  "atlas": "daniel",
   "spriteSize": [32, 48],
-  "anchor": [16, 44],
+  "anchor": [16, 46],
+  "cyclePx": 47,
+  "framesPerCycle": 8,
   "walkSpeedPxPerS": 80,
-  "strideLengthPx": 28,
-  "bobPx": 1,
-  "legLiftPx": 2,
-  "legSwingPx": 3,
-  "armSwingPx": 1,
-  "idleBreathPeriodS": 2.6,
-  "idleBreathPx": 1,
-  "parts": {
-    "head": { "w": 10, "h": 11, "sideW": 9 },
-    "hairRows": 3,
-    "beardRows": 3,
-    "torso": { "w": 14, "h": 15, "sideW": 9 },
-    "arm": { "w": 3, "h": 12 },
-    "handRows": 2,
-    "leg": { "w": 5, "h": 13, "gap": 2 },
-    "bootRows": 3,
-    "backpack": { "w": 10, "h": 11, "sideDepth": 3 },
-    "lamp": { "w": 3, "h": 4 }
+  "frames": {
+    "walk": { "E": "daniel_caminar_e_{i}", "S": "daniel_caminar_s_{i}", "N": "daniel_caminar_n_{i}", "W": "daniel_caminar_e_{i}" },
+    "walkFlipX": { "E": false, "S": false, "N": false, "W": true },
+    "idle": { "S": "daniel_reposo_s", "N": "daniel_reposo_n", "E": "daniel_caminar_e_3", "W": "daniel_caminar_e_3" },
+    "idleFlipX": { "E": false, "S": false, "N": false, "W": true },
+    "idleLamp": { "S": "daniel_lampara_s", "N": "daniel_lampara_n", "E": "daniel_lampara_e", "W": "daniel_lampara_o" },
+    "idleLampFlipX": { "E": false, "S": false, "N": false, "W": false }
+  },
+  "huecosDelKit": ["reposo lateral sin lámpara: se usa daniel_caminar_e_3 (piernas juntas)", "caminar con lámpara: no hay celdas; se usa caminar sin lámpara"],
+  "rigSustituto": {
+    "strideLengthPx": 47,
+    "bobPx": 1,
+    "legLiftPx": 2,
+    "legSwingPx": 3,
+    "armSwingPx": 1,
+    "idleBreathPeriodS": 2.6,
+    "idleBreathPx": 1,
+    "parts": {
+      "head": { "w": 10, "h": 11, "sideW": 9 },
+      "hairRows": 3,
+      "beardRows": 3,
+      "torso": { "w": 14, "h": 15, "sideW": 9 },
+      "arm": { "w": 3, "h": 12 },
+      "handRows": 2,
+      "leg": { "w": 5, "h": 13, "gap": 2 },
+      "bootRows": 3,
+      "backpack": { "w": 10, "h": 11, "sideDepth": 3 },
+      "lamp": { "w": 3, "h": 4 }
+    }
   }
 }

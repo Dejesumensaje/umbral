@@ -16,12 +16,16 @@ import lobbyJson from "../../content/rooms/muestra-lobby.json";
 import { parseRoom, type Room } from "../Game/Content/room.ts";
 import { lerpCamera, splitCamera } from "../Game/Presentation/camera.ts";
 import { initDemo, stepDemo, type DemoCommand, type DemoContext, type DemoState } from "../Game/Presentation/demo.ts";
-import type { RigParams } from "../Game/Presentation/rig.ts";
 import type { PathSpec } from "../Game/Presentation/scriptedPath.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../Game/Settings.ts";
-import type { Atmosphere, LightConfig, RenderConfig, RenderFrame } from "../Render/config.ts";
+import type { Atmosphere, DanielConfig, LightConfig, RenderConfig, RenderFrame, UiConfig } from "../Render/config.ts";
 import { Pipeline } from "../Render/Pipeline.ts";
-import { ProceduralTileSource } from "../Render/world/ProceduralTileSource.ts";
+import { loadKit, proceduralKit, type KitSource } from "../Render/world/KitSource.ts";
+import { ProceduralKit } from "../Render/world/ProceduralKit.ts";
+import kitJson from "../../assets/atlas/kit-piso-1.json";
+import kitPng from "../../assets/atlas/kit-piso-1.png?url";
+import danielJson from "../../assets/atlas/daniel.json";
+import danielPng from "../../assets/atlas/daniel.png?url";
 import { fitPixel } from "./viewport.ts";
 
 export const ROOMS: Record<string, unknown> = { "muestra-lobby": lobbyJson };
@@ -29,11 +33,37 @@ export const ROOMS: Record<string, unknown> = { "muestra-lobby": lobbyJson };
 export const renderConfig: RenderConfig = {
   display,
   light: lightJson as unknown as LightConfig,
-  ui: uiJson,
-  rig: rigJson as unknown as RigParams,
-  rigAnchor: rigJson.anchor as [number, number],
+  ui: uiJson as unknown as UiConfig,
+  daniel: rigJson as unknown as DanielConfig,
   atmospheres: [piso1, piso2, piso3, piso4, piso5] as unknown as Atmosphere[],
 };
+
+function proceduralSource(): ProceduralKit {
+  return new ProceduralKit({
+    tile: display.tileSize,
+    floorBlockTiles: display.floorBlockTiles,
+    northWallBlockTiles: display.northWallBlockTiles,
+    wallCapPx: display.wallCapHeightPx,
+    wallFacePx: display.wallFaceHeightPx,
+  });
+}
+
+/**
+ * Kit de arte del piso 1 + Daniel desde el build de Vite. `?kit=procedural` fuerza el
+ * sustituto (para comparar); si un atlas falla, lo que falte sale del sustituto.
+ */
+export async function loadAppKit(renderer: WebGLRenderer, forceProcedural = false): Promise<KitSource> {
+  const proc = proceduralSource();
+  if (forceProcedural) return proceduralKit(proc, "forzado con ?kit=procedural");
+  return loadKit(
+    renderer,
+    [
+      { name: "kit-piso-1", pngUrl: kitPng, data: kitJson },
+      { name: "daniel", pngUrl: danielPng, data: danielJson },
+    ],
+    proc,
+  );
+}
 
 export const STEP_S = 1 / simulation.stepHz;
 
@@ -58,12 +88,15 @@ export class App {
   selectedInteractable: string | null = null;
   device = { width: display.internalWidth, height: display.internalHeight };
 
+  /** Sólo albedo (captura `albedo-plano`). */
+  flat = false;
   readonly renderer: WebGLRenderer;
+  readonly kit: KitSource;
 
-  constructor(renderer: WebGLRenderer) {
+  constructor(renderer: WebGLRenderer, kit: KitSource) {
     this.renderer = renderer;
-    const T = display.tileSize;
-    this.pipeline = new Pipeline(renderer, renderConfig, new ProceduralTileSource(T, display.sideWallCapPx));
+    this.kit = kit;
+    this.pipeline = new Pipeline(renderer, renderConfig, kit);
     this.loadRoom("muestra-lobby", true);
   }
 
@@ -71,7 +104,7 @@ export class App {
     const json = ROOMS[id];
     if (!json) throw new Error(`Sala desconocida: ${id}`);
     const T = display.tileSize;
-    this.room = parseRoom(json);
+    this.room = parseRoom(json, display.northWallBlockTiles);
     this.pipeline.setRoom(this.room);
     this.ctx = {
       path: demoPath(T),
@@ -119,6 +152,7 @@ export class App {
       floorGrade: b.floorGrade,
       settings: this.settings,
       selectedInteractable: this.selectedInteractable,
+      flat: this.flat,
     };
   }
 

@@ -18,6 +18,8 @@ export interface LightParams {
   cy: number;
   radius: number;
   color: [number, number, number];
+  outerColor?: [number, number, number];
+  squashY?: number;
   intensity: number;
   falloffExp: number;
   headroom: number;
@@ -41,6 +43,8 @@ export class LightMesh {
       uCenter: { value: new Float32Array(2), type: "vec2<f32>" },
       uRadius: { value: 1, type: "f32" },
       uLightColor: { value: new Float32Array(3), type: "vec3<f32>" },
+      uOuterColor: { value: new Float32Array(3), type: "vec3<f32>" },
+      uSquashY: { value: 1, type: "f32" },
       uIntensity: { value: 1, type: "f32" },
       uFalloffExp: { value: 1, type: "f32" },
       uDir: { value: new Float32Array([1, 0]), type: "vec2<f32>" },
@@ -85,6 +89,8 @@ export class LightMesh {
     c[1] = p.cy;
     u["uRadius"] = p.radius;
     (u["uLightColor"] as Float32Array).set(p.color);
+    (u["uOuterColor"] as Float32Array).set(p.outerColor ?? p.color);
+    u["uSquashY"] = p.squashY ?? 1;
     u["uIntensity"] = p.intensity;
     u["uFalloffExp"] = p.falloffExp;
     u["uHeadroom"] = p.headroom;

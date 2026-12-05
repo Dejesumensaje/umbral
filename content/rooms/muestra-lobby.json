@@ -1,108 +1,432 @@
 {
-  "id": "muestra-lobby",
-  "floor": 1,
-  "width": 24,
-  "height": 14,
-  "legend": {
-    "W": {
-      "tile": "muro",
-      "occludesLight": true
-    },
-    "X": {
-      "tile": "puerta-salida",
-      "occludesLight": true
-    },
-    "P": {
-      "tile": "columna",
-      "occludesLight": true
-    },
-    "C": {
-      "tile": "mostrador",
-      "occludesLight": false,
-      "faceHeightPx": 20,
-      "capHeightPx": 12
-    },
-    ".": {
-      "tile": "suelo-baldosa",
-      "occludesLight": false
-    },
-    "m": {
-      "tile": "suelo-moqueta",
-      "occludesLight": false
-    }
+ "id": "muestra-lobby",
+ "floor": 1,
+ "width": 24,
+ "height": 14,
+ "legend": {
+  "W": {
+   "tile": "muro",
+   "occludesLight": true
   },
-  "tiles": [
-    "WWWWWWWWWWWWWWWWWWWWWWWW",
-    "WWWWWWWWXWWWWWWWWWWWWWWW",
-    "W................WmmmmmW",
-    "W................WmmmmmW",
-    "W..P.........P...WmmmmmW",
-    "W................WmmmmmW",
-    "W................WmmmmmW",
-    "W.....CCCCC......WmmmmmW",
-    "W.................mmmmmW",
-    "W................WmmmmmW",
-    "W..P.........P...WmmmmmW",
-    "W................WmmmmmW",
-    "W................WmmmmmW",
-    "WWWWWWWWWWWWWWWWWWWWWWWW"
-  ],
-  "solid": [
-    "########################",
-    "########################",
-    "#................#.....#",
-    "#................#.....#",
-    "#..#.........#...#.....#",
-    "#................#.....#",
-    "#................#.....#",
-    "#.....#####......#.....#",
-    "#......................#",
-    "#................#.....#",
-    "#..#.........#...#.....#",
-    "#................#.....#",
-    "#................#.....#",
-    "########################"
-  ],
-  "lights": [
-    {
-      "id": "aplique-recepcion",
-      "kind": "point",
-      "x": 8.5,
-      "y": 5.5,
-      "radiusTiles": 5,
-      "intensity": 0.85,
-      "color": "#F3A11C"
-    },
-    {
-      "id": "emergencia-salida",
-      "kind": "emergency",
-      "x": 8.5,
-      "y": 2.5,
-      "radiusTiles": 4,
-      "intensity": 0.7,
-      "color": "#CFE0C8",
-      "flickerSeed": 7331
-    }
-  ],
-  "entities": [
-    {
-      "id": "llave-mantenimiento",
-      "kind": "interactable",
-      "x": 20.5,
-      "y": 4.5,
-      "sprite": "llave"
-    },
-    {
-      "id": "salida-escalera",
-      "kind": "exit",
-      "x": 8.5,
-      "y": 1.5,
-      "open": true
-    }
-  ],
-  "spawn": {
-    "x": 8.5,
-    "y": 10.5,
-    "facing": "N"
+  ".": {
+   "tile": "suelo",
+   "occludesLight": false
   }
+ },
+ "tiles": [
+  "WWWWWWWWWWWWWWWWWWWWWWWW",
+  "WWWWWWWWWWWWWWWWWWWWWWWW",
+  "W................W.....W",
+  "W................W.....W",
+  "W................W.....W",
+  "W................W.....W",
+  "W................W.....W",
+  "W................W.....W",
+  "W......................W",
+  "W......................W",
+  "W................W.....W",
+  "W................W.....W",
+  "W................W.....W",
+  "WWWWWWWWWWWWWWWWWWWWWWWW"
+ ],
+ "solid": [
+  "########################",
+  "########################",
+  "#................#.....#",
+  "#................#.....#",
+  "#................#.....#",
+  "#................#.....#",
+  "#................#.....#",
+  "#................#.....#",
+  "#......................#",
+  "#......................#",
+  "#................#.....#",
+  "#................#.....#",
+  "#................#.....#",
+  "########################"
+ ],
+ "floorGrid": {
+  "cellTiles": 2,
+  "legend": {
+   ".": "suelo_baldosa",
+   "p": "suelo_baldosa_papeles",
+   "g": "suelo_baldosa_grieta",
+   "m": "suelo_baldosa_mancha",
+   "f": "suelo_baldosa_felpudo",
+   "q": "suelo_moqueta",
+   "d": "suelo_madera"
+  },
+  "rows": [
+   ".........ddd",
+   "...p.....ddd",
+   "......g..ddd",
+   ".....m...ddd",
+   "........fddd",
+   ".qq......ddd",
+   ".qq......ddd"
+  ]
+ },
+ "northWalls": [
+  {
+   "x": 1,
+   "y": 0,
+   "frame": "muro_n_ventana"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "frame": "muro_n_liso"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "frame": "muro_n_ladrillo"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "frame": "muro_n_escalera"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "frame": "muro_n_ladrillo"
+  },
+  {
+   "x": 11,
+   "y": 0,
+   "frame": "muro_n_emergencia"
+  },
+  {
+   "x": 13,
+   "y": 0,
+   "frame": "muro_n_desconchado"
+  },
+  {
+   "x": 15,
+   "y": 0,
+   "frame": "muro_n_interruptor"
+  },
+  {
+   "x": 17,
+   "y": 0,
+   "frame": "muro_n_liso"
+  },
+  {
+   "x": 19,
+   "y": 0,
+   "frame": "muro_n_rejilla"
+  },
+  {
+   "x": 21,
+   "y": 0,
+   "frame": "muro_n_puerta_cerrada"
+  }
+ ],
+ "props": [
+  {
+   "id": "mostrador",
+   "sprite": "mostrador",
+   "x": 4,
+   "y": 7,
+   "footprint": [
+    2,
+    5,
+    4,
+    2
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "lampara-mesa",
+   "sprite": "lampara_mesa",
+   "x": 2.7,
+   "y": 5.6,
+   "footprint": null,
+   "occludesLight": false,
+   "sortOffsetPx": 60
+  },
+  {
+   "id": "radio",
+   "sprite": "radio",
+   "x": 5.4,
+   "y": 5.7,
+   "footprint": null,
+   "occludesLight": false,
+   "sortOffsetPx": 60
+  },
+  {
+   "id": "columna-1",
+   "sprite": "columna",
+   "x": 9.5,
+   "y": 6,
+   "footprint": [
+    9,
+    5,
+    1,
+    1
+   ],
+   "occludesLight": true
+  },
+  {
+   "id": "columna-2",
+   "sprite": "columna",
+   "x": 14.5,
+   "y": 6,
+   "footprint": [
+    14,
+    5,
+    1,
+    1
+   ],
+   "occludesLight": true
+  },
+  {
+   "id": "columna-3",
+   "sprite": "columna",
+   "x": 9.5,
+   "y": 11,
+   "footprint": [
+    9,
+    10,
+    1,
+    1
+   ],
+   "occludesLight": true
+  },
+  {
+   "id": "columna-4",
+   "sprite": "columna",
+   "x": 14.5,
+   "y": 11,
+   "footprint": [
+    14,
+    10,
+    1,
+    1
+   ],
+   "occludesLight": true
+  },
+  {
+   "id": "sofa",
+   "sprite": "sofa",
+   "x": 3.5,
+   "y": 12,
+   "footprint": [
+    2,
+    11,
+    3,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "sillon",
+   "sprite": "sillon",
+   "x": 6.5,
+   "y": 12,
+   "footprint": [
+    6,
+    11,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "mesa-baja",
+   "sprite": "mesa_baja",
+   "x": 3.5,
+   "y": 10,
+   "footprint": [
+    3,
+    9,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "planta-1",
+   "sprite": "planta",
+   "x": 1.5,
+   "y": 3,
+   "footprint": [
+    1,
+    2,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "planta-2",
+   "sprite": "planta",
+   "x": 16.5,
+   "y": 3,
+   "footprint": [
+    16,
+    2,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "planta-3",
+   "sprite": "planta",
+   "x": 1.5,
+   "y": 13,
+   "footprint": [
+    1,
+    12,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "buzones",
+   "sprite": "buzones",
+   "x": 10,
+   "y": 3,
+   "footprint": [
+    9,
+    2,
+    2,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "papelera",
+   "sprite": "papelera",
+   "x": 15.5,
+   "y": 3,
+   "footprint": [
+    15,
+    2,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "fregona",
+   "sprite": "fregona",
+   "x": 11.5,
+   "y": 11,
+   "footprint": [
+    11,
+    10,
+    1,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "reloj",
+   "sprite": "reloj",
+   "x": 6,
+   "y": 1,
+   "footprint": null,
+   "occludesLight": false,
+   "sortOffsetPx": 40
+  },
+  {
+   "id": "escritorio",
+   "sprite": "escritorio",
+   "x": 20,
+   "y": 4,
+   "footprint": [
+    19,
+    3,
+    2,
+    1
+   ],
+   "occludesLight": false
+  },
+  {
+   "id": "silla",
+   "sprite": "silla",
+   "x": 20,
+   "y": 5,
+   "footprint": null,
+   "occludesLight": false
+  },
+  {
+   "id": "archivador",
+   "sprite": "archivador",
+   "x": 22.5,
+   "y": 3,
+   "footprint": [
+    22,
+    2,
+    1,
+    1
+   ],
+   "occludesLight": true
+  },
+  {
+   "id": "cajas",
+   "sprite": "cajas",
+   "x": 21.5,
+   "y": 12,
+   "footprint": [
+    21,
+    11,
+    1,
+    1
+   ],
+   "occludesLight": true
+  }
+ ],
+ "lights": [
+  {
+   "id": "lampara-recepcion",
+   "kind": "point",
+   "x": 2.7,
+   "y": 5.5,
+   "radiusTiles": 7,
+   "intensity": 1.8,
+   "color": "W3",
+   "outerColor": "W2",
+   "squashY": 0.65,
+   "falloffExp": 0.9
+  },
+  {
+   "id": "emergencia-norte",
+   "kind": "emergency",
+   "x": 12,
+   "y": 2.3,
+   "radiusTiles": 3.5,
+   "intensity": 1.4,
+   "color": "W3",
+   "squashY": 0.65,
+   "falloffExp": 0.8,
+   "flickerSeed": 7331
+  }
+ ],
+ "entities": [
+  {
+   "id": "llave-mantenimiento",
+   "kind": "interactable",
+   "x": 4.6,
+   "y": 5.8,
+   "sprite": "llave",
+   "sortOffsetPx": 60
+  },
+  {
+   "id": "salida-escalera",
+   "kind": "exit",
+   "x": 8,
+   "y": 1.5,
+   "open": true
+  }
+ ],
+ "spawn": {
+  "x": 8,
+  "y": 11.5,
+  "facing": "N"
+ }
 }

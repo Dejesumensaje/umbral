@@ -1,13 +1,12 @@
-// Pasada 3: sceneRT = composición (albedo × luz con legibilidad, bandas, gradación,
-// viñeta, grano) y, encima, la capa emisiva sin iluminar: anillo del interactuable
-// seleccionado (W4), señal de salida (G2) y lente de la lámpara (W3).
-import { Container, RenderTexture, UniformGroup, type Renderer, type Shader } from "pixi.js";
-import type { Room } from "../../Game/Content/room.ts";
-import type { RigPart } from "../../Game/Presentation/rig.ts";
+// Pasada 3: sceneRT = composición (albedo × luz leída en la base de cada objeto alto, con
+// legibilidad, bandas, gradación, viñeta y grano) y, encima, la capa emisiva sin iluminar:
+// marca del interactuable seleccionado, señal de salida (sustituto del motor) y contorno de
+// Daniel cuando un objeto de delante lo tapa.
+import { Container, RenderTexture, Sprite, UniformGroup, type Renderer, type Shader, type Texture } from "pixi.js";
 import type { Atmosphere, RenderConfig, RenderFrame } from "../config.ts";
-import { hexToRgb01, pal } from "../palette.ts";
+import { colorRgb01, pal } from "../palette.ts";
 import compositeFrag from "../shaders/composite.frag?raw";
-import { RectPool } from "../world/RoomView.ts";
+import { RectPool, type DanielDraw, type RoomView } from "../world/RoomView.ts";
 import { quadGeometry, quadMesh } from "./quad.ts";
 
 export class CompositePass {
@@ -15,16 +14,19 @@ export class CompositePass {
   private readonly root = new Container();
   private readonly cam = new Container();
   private readonly emissive = new RectPool();
+  private readonly outline = new Sprite();
   private readonly uniforms: UniformGroup;
   private readonly mesh;
-  private room: Room | null = null;
+  private view: RoomView | null = null;
+  /** Último estado de la capa emisiva (para describe()). */
+  outlineVisible = false;
 
   private readonly renderer: Renderer;
   private readonly cfg: RenderConfig;
   private readonly rtW: number;
   private readonly rtH: number;
 
-  constructor(renderer: Renderer, cfg: RenderConfig, rtW: number, rtH: number, albedo: RenderTexture, light: RenderTexture) {
+  constructor(renderer: Renderer, cfg: RenderConfig, rtW: number, rtH: number, albedo: RenderTexture, base: RenderTexture, light: RenderTexture, lightH: number) {
     this.renderer = renderer;
     this.cfg = cfg;
     this.rtW = rtW;
@@ -32,13 +34,20 @@ export class CompositePass {
     this.sceneRT = RenderTexture.create({ width: rtW, height: rtH, resolution: 1, antialias: false, scaleMode: "linear" });
     this.uniforms = new UniformGroup({
       uRtSize: { value: new Float32Array([rtW, rtH]), type: "vec2<f32>" },
+      uLightSize: { value: new Float32Array([rtW, lightH]), type: "vec2<f32>" },
       uCamInt: { value: new Float32Array(2), type: "vec2<f32>" },
+      uBaseOffset: { value: 0, type: "f32" },
+      uProbe: { value: 0, type: "f32" },
       uAmbientMin: { value: 0, type: "f32" },
+      uAmbient: { value: new Float32Array(3), type: "vec3<f32>" },
       uAmbientTint: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
       uBeacon0: { value: new Float32Array(4), type: "vec4<f32>" },
       uBeacon1: { value: new Float32Array(4), type: "vec4<f32>" },
       uBeacon2: { value: new Float32Array(4), type: "vec4<f32>" },
       uBeacon3: { value: new Float32Array(4), type: "vec4<f32>" },
+      uPlayerBox: { value: new Float32Array(4), type: "vec4<f32>" },
+      uPlayerBase: { value: new Float32Array(2), type: "vec2<f32>" },
+      uSelfLight: { value: new Float32Array(3), type: "vec3<f32>" },
       uBandCount: { value: 0, type: "f32" },
       uBandGamma: { value: 1, type: "f32" },
       uDither: { value: 1, type: "f32" },
@@ -51,32 +60,46 @@ export class CompositePass {
       uGrainAmount: { value: 0, type: "f32" },
       uGrainSeed: { value: 0, type: "f32" },
       uHeadroom: { value: 1, type: "f32" },
+      uFlat: { value: 0, type: "f32" },
     });
-    this.mesh = quadMesh("umbral-composite", compositeFrag, { uAlbedo: albedo.source, uLight: light.source, compositeUniforms: this.uniforms }, quadGeometry(0, 0, rtW, rtH));
+    this.mesh = quadMesh(
+      "umbral-composite",
+      compositeFrag,
+      { uAlbedo: albedo.source, uLight: light.source, uBase: base.source, compositeUniforms: this.uniforms },
+      quadGeometry(0, 0, rtW, rtH),
+    );
     this.root.addChild(this.mesh, this.cam);
-    this.cam.addChild(this.emissive.container);
+    this.cam.addChild(this.emissive.container, this.outline);
   }
 
-  setRoom(room: Room): void {
-    this.room = room;
+  setRoom(view: RoomView): void {
+    this.view = view;
   }
 
   setLightSource(light: RenderTexture): void {
     (this.mesh.shader as Shader).resources["uLight"] = light.source;
   }
 
-  render(frame: RenderFrame, atmos: Atmosphere, margin: number, parts: readonly RigPart[]): RenderTexture {
+  render(frame: RenderFrame, atmos: Atmosphere, margin: number, daniel: DanielDraw | null, selfLight: readonly [number, number, number]): RenderTexture {
     const L = this.cfg.light;
     const T = this.cfg.display.tileSize;
+    const UI = this.cfg.ui;
+    const C = UI.colors;
     const hc = frame.settings.highContrastInteractables;
     const u = this.uniforms.uniforms as Record<string, unknown>;
     const camX = frame.cam.intX - margin;
     const camY = frame.cam.intY - margin;
     (u["uCamInt"] as Float32Array).set([camX, camY]);
+    u["uFlat"] = frame.flat ? 1 : 0;
+    u["uBaseOffset"] = L.baseSampleOffsetPx;
+    // Semilado de una huella de 1 tile: las sondas laterales quedan justo fuera de ella.
+    u["uProbe"] = T / 2;
     u["uAmbientMin"] = hc ? L.legibility.ambientMinHighContrast : L.legibility.ambientMin;
-    const amb = hexToRgb01(atmos.ambient.color);
+    const amb = colorRgb01(atmos.ambient.color);
     const ambMax = Math.max(...amb, 1e-6);
     (u["uAmbientTint"] as Float32Array).set(amb.map((c) => c / ambMax));
+    // Mismo ambiente que limpia el lightRT (LightPass), ya en unidades de luz.
+    (u["uAmbient"] as Float32Array).set(amb.map((c) => (c / ambMax) * atmos.ambient.intensity));
 
     const beacons = [0, 1, 2, 3].map((i) => u[`uBeacon${i}`] as Float32Array);
     for (const b of beacons) b.fill(0);
@@ -89,27 +112,22 @@ export class CompositePass {
     };
     const pb = L.legibility.playerBeacon;
     put(frame.player.x, frame.player.y + (pb.offsetYPx ?? 0), pb.radiusPx, pb.minLight);
-    const room = this.room;
+    if (daniel) {
+      (u["uPlayerBox"] as Float32Array).set([daniel.box.x, daniel.box.y, daniel.box.x + daniel.box.w, daniel.box.y + daniel.box.h]);
+      (u["uPlayerBase"] as Float32Array).set([daniel.y, pb.silhouetteMinLight ?? pb.minLight]);
+      (u["uSelfLight"] as Float32Array).set(selfLight);
+    }
+    const view = this.view;
+    const room = view?.room ?? null;
     const ib = L.legibility.interactableBeacon;
     const eb = L.legibility.exitBeacon;
-    const exitRects: { x: number; y: number; capH: number; open: boolean }[] = [];
+    const sign = view?.exitSign ?? null;
     if (room) {
-      for (const e of room.data.entities) {
+      for (const e of room.data.entities)
         if (e.kind === "interactable" && e.id === frame.selectedInteractable)
           put(e.x * T, e.y * T, ib.radiusPx, hc ? (ib.minLightHighContrast ?? ib.minLight) : ib.minLight);
-        if (e.kind === "exit") {
-          const col = Math.floor(e.x);
-          const row = Math.floor(e.y);
-          const ch = [...(room.data.tiles[row] ?? "")][col] ?? "";
-          const def = room.data.legend[ch];
-          const faceH = def?.faceHeightPx ?? this.cfg.display.wallFaceHeightPx;
-          const capH = def?.capHeightPx ?? this.cfg.display.wallCapHeightPx;
-          const top = (row + 1) * T - faceH - capH;
-          put(col * T + T / 2, top + (faceH + capH) / 2, eb.radiusPx, eb.minLight);
-          exitRects.push({ x: col * T, y: top, capH, open: e.open ?? false });
-        }
-      }
     }
+    if (sign) put(sign.x, sign.y + UI.exitSign.h / 2, eb.radiusPx, eb.minLight);
 
     u["uHeadroom"] = L.lightHeadroom;
     u["uBandCount"] = L.bands.count;
@@ -126,49 +144,68 @@ export class CompositePass {
     u["uGrainSeed"] = frame.settings.reduceFlicker ? 0 : Math.floor(frame.timeS * L.grain.fps) % 997;
     this.uniforms.update();
 
-    // Capa emisiva.
+    // Capa emisiva (no se dibuja en modo plano).
     this.cam.position.set(-camX, -camY);
     const em = this.emissive;
     em.begin();
-    const px = Math.round(frame.player.x);
-    const py = Math.round(frame.player.y);
-    for (const q of parts) if (q.emissive) em.rect(px + q.x, py + q.y, q.w, q.h, pal(q.color));
-
-    if (room) {
-      for (const e of room.data.entities) {
-        if (e.kind !== "interactable" || e.id !== frame.selectedInteractable) continue;
-        const cx = Math.round(e.x * T);
-        const cy = Math.round(e.y * T);
-        const pulse =
-          hc && !frame.settings.reduceFlicker
-            ? this.cfg.ui.selectionPulseMinAlpha +
-              (1 - this.cfg.ui.selectionPulseMinAlpha) * (0.5 + 0.5 * Math.cos((2 * Math.PI * frame.timeS) / this.cfg.ui.selectionPulsePeriodS))
-            : 1;
-        const x = cx - 10;
-        const y = cy - 7;
-        const w = 20;
-        const h = 14;
-        this.ring(x, y, w, h, pal("N0"), 1);
-        this.ring(x - 1, y - 1, w + 2, h + 2, pal("W4"), pulse);
-        if (hc) this.ring(x - 2, y - 2, w + 4, h + 4, pal("N0"), 1);
-        this.brackets(x - (hc ? 5 : 4), y - (hc ? 5 : 4), w + (hc ? 10 : 8), h + (hc ? 10 : 8), pal("W4"));
-      }
-      for (const r of exitRects) {
-        // Señal de salida sobre la tapa: carcasa G1, pictograma G2 (flecha si abierta, barras si no).
-        const sx = r.x + T / 2 - 7;
-        const sy = r.y + Math.max(0, Math.floor((r.capH - 10) / 2));
-        em.rect(sx - 1, sy - 1, 16, 12, pal("N0"));
-        em.rect(sx, sy, 14, 10, pal("G1"));
-        const g2 = pal("G2");
-        if (r.open) {
-          em.rect(sx + 6, sy + 2, 2, 7, g2);
-          em.rect(sx + 4, sy + 4, 6, 1, g2);
-          em.rect(sx + 5, sy + 3, 4, 1, g2);
-        } else {
-          em.rect(sx + 3, sy + 2, 2, 6, g2);
-          em.rect(sx + 9, sy + 2, 2, 6, g2);
-          em.rect(sx + 2, sy + 4, 10, 1, g2);
+    this.outlineVisible = false;
+    this.outline.visible = false;
+    if (!frame.flat) {
+      if (room) {
+        for (const e of room.data.entities) {
+          if (e.kind !== "interactable" || e.id !== frame.selectedInteractable) continue;
+          const placed = view?.placed.find((p) => p.id === e.id);
+          if (!placed) continue;
+          const pad = UI.selection.padPx;
+          const x = placed.x - pad;
+          const y = placed.y - pad;
+          const w = placed.frame.w + 2 * pad;
+          const h = placed.frame.h + 2 * pad;
+          const pulse =
+            hc && !frame.settings.reduceFlicker
+              ? UI.selectionPulseMinAlpha + (1 - UI.selectionPulseMinAlpha) * (0.5 + 0.5 * Math.cos((2 * Math.PI * frame.timeS) / UI.selectionPulsePeriodS))
+              : 1;
+          this.ring(x, y, w, h, pal(C.selectionOutline), 1);
+          this.ring(x - 1, y - 1, w + 2, h + 2, pal(C.selection), pulse);
+          if (hc) this.ring(x - 2, y - 2, w + 4, h + 4, pal(C.selectionOutline), 1);
+          const gap = UI.selection.bracketGapPx + (hc ? 1 : 0);
+          this.brackets(x - gap, y - gap, w + 2 * gap, h + 2 * gap, pal(C.selection), UI.selection.bracketPx);
         }
+      }
+      if (sign) {
+        // SUSTITUTO del motor hasta que exista el asset: carcasa G1 con borde, pictograma G2
+        // (flecha arriba si está abierta, barras si no).
+        const S = UI.exitSign;
+        const sx = sign.x - Math.floor(S.w / 2);
+        const sy = sign.y;
+        em.rect(sx - 1, sy - 1, S.w + 2, S.h + 2, pal(C.markOutline));
+        em.rect(sx, sy, S.w, S.h, pal(C.exitHousing));
+        const g2 = pal(C.exitPictogram);
+        const cx = sx + Math.floor(S.w / 2);
+        if (sign.open) {
+          em.rect(cx - 1, sy + 3, 2, S.h - 5, g2);
+          em.rect(cx - 3, sy + 4, 6, 1, g2);
+          em.rect(cx - 2, sy + 3, 4, 1, g2);
+          em.rect(cx - 1, sy + 2, 2, 1, g2);
+        } else {
+          em.rect(sx + 3, sy + 2, 2, S.h - 4, g2);
+          em.rect(sx + S.w - 5, sy + 2, 2, S.h - 4, g2);
+          em.rect(sx + 2, sy + Math.floor(S.h / 2), S.w - 4, 1, g2);
+        }
+      }
+      // Contorno de Daniel si más de una fracción de su silueta queda detrás de algo.
+      if (daniel?.frame && view && daniel.covered >= UI.occlusionOutline.minCoveredFraction) {
+        const tex: Texture = view.kit.outline(daniel.frame);
+        const o = this.outline;
+        o.texture = tex;
+        const [ax, ay] = this.cfg.daniel.anchor;
+        // La textura de contorno crece 1 px por lado: el ancla se desplaza 1 px.
+        o.anchor.set((ax + 1) / tex.width, (ay + 1) / tex.height);
+        o.position.set(daniel.x, daniel.y);
+        o.scale.x = daniel.flipX ? -1 : 1;
+        o.tint = pal(C.occlusionOutline);
+        o.visible = true;
+        this.outlineVisible = true;
       }
     }
     em.end();
@@ -185,9 +222,8 @@ export class CompositePass {
     em.rect(x + w - 1, y + 1, 1, h - 2, color, alpha);
   }
 
-  private brackets(x: number, y: number, w: number, h: number, color: number): void {
+  private brackets(x: number, y: number, w: number, h: number, color: number, k: number): void {
     const em = this.emissive;
-    const k = 3;
     for (const [bx, by, sx, sy] of [
       [x, y, 1, 1],
       [x + w - 1, y, -1, 1],
