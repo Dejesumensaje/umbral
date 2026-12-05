@@ -3,18 +3,19 @@
 > Léelo al empezar cada sesión y tras cada compactación. Se reescribe al cerrar cada ronda.
 > Protocolo: [PLAN §9](../../PLAN.md). Historial: [BITACORA.md](BITACORA.md). Hallazgos: [HALLAZGOS.md](HALLAZGOS.md). Generación: [FAL.md](FAL.md).
 
-**Actualizado:** 2026-12-05 (noche) · **Ronda actual:** 1 — Primera imagen, panel de críticos a medias · **Traspaso:** la sesión de William se quedó sin créditos; continúa la sesión de Mario desde la sección «Traspaso».
+**Actualizado:** 2026-12-05 (noche, sesión de Mario) · **Ronda actual:** 2 — correcciones en curso · Ronda 1 cerrada: **no pasa** (DL-1 y DL-2 bloqueantes; [diagnóstico](ronda-1/diagnostico.md)) · **Traspaso:** la sesión de Mario sigue desde la sección «Traspaso»; dónde va, en «Ronda 2 — en curso».
 
 ## Ramas y PR
 
 | Rama | Contenido | PR | Estado |
 |---|---|---|---|
-| `visual/R-03-kit-piso-1` | Dirección de arte, atmósfera de los 5 pisos, estilo v0.4, paleta v0.4, kit v1 (piso 1 + Daniel) y kit v2 (Vigía, Sombra, Ana, interactuables), registro de rondas, 4 informes de críticos | #5 borrador | En curso |
-| `feat/R-03-camara-luz` | Scaffold puente, herramientas (`scripts/`), render WebGL v2 con el kit, ajustes persistentes (sin enchufar); fusiona la rama visual | borrador (ver PR) | En curso |
-| `wip/R-03-particulas` | Partículas y niebla por piso, módulos nuevos sin enchufar | — | **Incompleta**: el constructor se cortó. Compila, 144 tests en verde, sin capturas ni revisión visual |
-| `wip/R-03-medicion` | Sonda de rendimiento (CPU, GPU, sin vsync), escenario de peor caso, `medicion.html` para el móvil | — | **Incompleta**: el constructor se cortó. Compila, 148 tests en verde, sin ejecutar la captura |
-| `fuentes/R-03-generacion` | Rama huérfana con hojas de generación, clips, medidas y herramientas locales que vivían en `artifacts/` | — | No se fusiona nunca. Ver su `LEEME.md` |
-| `docs/r03-enmienda` | Revisión G0 de la enmienda (sesión QA de Mario) | #3 borrador | Propone rechazar la G0 y partir R-03 en cuatro |
+| `visual/R-03-kit-piso-1` | Dirección de arte, estilo v0.5, kit v1, v2 y ronda 2 (Daniel desde clips v4, props redibujados), registro de rondas, cinco informes de la ronda 1, diagnóstico | #5 borrador | En curso |
+| `feat/R-03-camara-luz` | Render WebGL; fusiona partículas (`a5b4033`), kit de la ronda 2 (`8856be2`) y medición (`a1e60b1`). Punto de control del render de la ronda 2 en `970119b`, sin revisar | #9 borrador | En curso: constructor nuevo auditando y terminando la ronda 2. **Commits locales sin subir** desde `a5b4033` |
+| `wip/R-03-particulas` | Fusionada en `feat/R-03-camara-luz` | — | Cerrada (se puede borrar) |
+| `wip/R-03-medicion` | Sonda por pasada, cinco pisos y dos calidades, `medicion.html` (`4b80cb9`); fusionada | — | Cerrada (se puede borrar) |
+| `fuentes/R-03-generacion` | Rama huérfana con hojas, clips, medidas y herramientas locales | — | No se fusiona nunca. Ver su `LEEME.md` |
+
+Árboles de la sesión de Mario: `../umbral-wt/{render,kit,particulas,medicion}`. Las fuentes de generación están copiadas en `../umbral-wt/render/artifacts/` con las rutas de `tools/*.mjs` cambiadas a este equipo.
 
 ## Decisiones vigentes
 
@@ -27,7 +28,7 @@
 - Trabajo en paralelo: un árbol de git por constructor, archivos disjuntos, parche de integración corto, y el orquestador fusiona. El pipeline de assets lo hace un agente barato; los críticos se lanzan en cuanto tienen material.
 - Tope de generación 75 USD; gastado ≈ 1,22 USD (los clips han entrado en el cupo gratuito).
 
-## Ronda 1 — dónde se quedó
+## Ronda 1 — dónde se quedó (histórico)
 
 | Tarea | Estado |
 |---|---|
@@ -43,6 +44,18 @@
 | Caminar de Daniel v2 y con lámpara | Clips generados y **medidos** (`video/medidas/*-v2.json`, `*-lampara-*.json` en la rama de fuentes); **falta cortar las celdas** |
 | Partículas y niebla | Rama `wip/R-03-particulas`, incompleta |
 | Medición real de rendimiento | Rama `wip/R-03-medicion`, incompleta |
+
+## Ronda 2 — en curso
+
+| Tarea | Estado |
+|---|---|
+| Panel de la ronda 1: crítico Diseño y lectura, diagnóstico, `HALLAZGOS.md` | Hecho (`1dcef3d`). Rechazada por DL-1 (obstáculos a ≤ 3 tiles, 1,00–1,44) y DL-2 (señal de salida, 1,38) |
+| (d) Docs: `amenazas.md` (Vigía v2, embestida) y `visual-style.md` v0.5 (8 + 56) | Hecho (`c653f44`). §5.1, §6, §7.2 y VS-19 quedan por alinear (William) |
+| (c) Kit: props, tiles y Sombra | Hecho (`70fa518`): ES-1, ES-2, ES-5, ES-7, ES-8, ES-9. **ES-4 (abrigo del Vigía) sin hacer**: la paleta no tiene gris verdoso; hacen falta `#2E3A3A`, `#4F6262`, `#667A7A`, `#7D9191` (decisión de William) |
+| (c) Kit: Daniel | Hecho (`a613de5`): 55 celdas desde los clips v4 (sin `ffmpeg`: AVFoundation), caminar con lámpara, reposo lateral, subpaleta cerrada (ES-6). Al este desliza 0,58 px con `cyclePx` 21. **No cumple**: separación de pies N/S de 5–8 px (objetivo 12–16) y ~2 px de deslizamiento al sur con un ciclo común |
+| (b) Medición | Hecho (`4b80cb9`, fusionado). M5: 0,7 ms de GPU por fotograma; `baja` ahorra un 5 %. La captura con GPU salió a 30 Hz (batería al 7 %): repetir enchufado. `medicion.html` sin probar en un móvil |
+| (a) Render | En curso. El primer constructor se cortó por falta de crédito; dejó luz, balizas de lectura, señal de 24 × 16, veto al parpadeo, ajustes y datos de Daniel (`970119b`, 237 tests). Un constructor nuevo lo audita y lo termina |
+| Cierre de la ronda 2: capturas, críticos de Estilo, Diseño y lectura, Movimiento y Accesibilidad; diagnóstico | Pendiente del render |
 
 ## Hallazgos de la ronda 1 (resumen; detalle en cada informe)
 
