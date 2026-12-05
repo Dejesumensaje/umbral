@@ -1,7 +1,7 @@
 # R-02 — Movimiento, colisión y controles
 
 **Estado:** propuesta
-**Responsable:** William — Desarrollo (agente Fable)   **Revisor:** Mario — QA
+**Responsable:** Mario — Desarrollo (agente Fable)   **Revisor:** William — QA
 **Casos de uso GDD:** CU-02
 
 **Objetivo:** Daniel (rectángulo temporal) se mueve en una sala de prueba con teclado y stick táctil, se desliza por las paredes y nunca las atraviesa.

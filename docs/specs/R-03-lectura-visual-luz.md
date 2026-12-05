@@ -1,8 +1,8 @@
 # R-03 — Lectura visual y luz
 
-**Estado:** en curso (carril visual de Mario; G0 pendiente de William)
-**Responsable:** Mario — Visual (rama `visual/R-03-estilo-kit`) · William — render (rama `feat/R-03-camara-luz`)
-**Revisor:** William revisa lo visual; Mario revisa lo técnico (QA cruzada)
+**Estado:** en curso (William; G0 de la enmienda pendiente de Mario)
+**Responsable:** William — Visual (rama `visual/R-03-estilo-kit`) y render en borrador (rama `feat/R-03-camara-luz`, que Mario revisa y adopta; ver [PLAN §5.1](../PLAN.md))
+**Revisor:** Mario (G0 y G3)
 **Casos de uso GDD:** — (base de CU-05)
 
 **Objetivo:** la sala de prueba se ve oscura y tensa en un móvil real, pero Daniel, las paredes cercanas y un interactuable marcado se distinguen siempre, con y sin `Reducir parpadeo`.
