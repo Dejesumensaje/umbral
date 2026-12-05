@@ -9,18 +9,28 @@
 
 **Historia:** Como jugador, quiero una escena oscura que pueda leer para sentir tensión sin perder el control.
 
+> **Enmienda 2026-12-05 (William, pendiente de G0 de Mario).** El alcance crece para fijar el lenguaje visual y el motor de render antes de producir pisos ([PLAN §5.1](../PLAN.md)). Lo añadido va marcado con «(enm.)». Motivo: sin dirección de arte fijada y sin verla dentro del motor, cada piso posterior se haría a ciegas.
+
 ## Alcance
 - `docs/design/visual-style.md` (Visual): tamaño de tile, escala de sprites, paleta base y paleta por piso (borrador), contraste mínimo, áreas seguras de UI.
+- (enm.) Dirección de arte documentada en `docs/design/art/` (Daniel y animaciones, amenazas, arquitectura, luz y efectos, interactuables) y atmósfera por piso en `docs/design/floors/`; investigación de referentes en `docs/design/research/`.
+- (enm.) Referencias generadas con varias alternativas por frente; la elegida se fija en `assets/source/refs/LOCK.md` antes de producir los assets de ese frente.
 - Kit temporal: tiles de suelo/pared, Daniel con silueta reconocible, un interactuable marcador. Registrados en `assets/manifest.json` con `placeholder: true`.
+- (enm.) El kit se amplía: Daniel (reposo, caminar, interactuar, con lámpara), hoja y bucle de movimiento de Vigía y Sombra, silueta de Ana, kit del piso 1 (suelos, muros, puerta, ventana, props) y mini-kit de los pisos 2–5 (suelo, muro, tres props). Todo sigue con `placeholder: true` hasta que el equipo decida licencias de imágenes generadas.
 - Cámara que sigue a Daniel con suavizado y se detiene en los límites de la sala.
 - Capa de luz en PixiJS (máscara/gradiente primero; filtro sólo si el rendimiento lo permite): ambiente mínimo + halo alrededor de Daniel + cono de lámpara (sólo visual; la mecánica de lámpara es R-04).
+- (enm.) Todo el render del juego en WebGL (PixiJS forzado a WebGL, sólo GLSL). La luz se resuelve con un *lightmap* y oclusión de muros; hay dos niveles de calidad y el nivel bajo equivale al gradiente simple previsto arriba, como salida si el móvil objetivo no llega al umbral de FPS.
+- (enm.) Partículas y niebla (polvo, vapor, brasas, lluvia) y un preajuste de atmósfera por piso, cada uno con una sala de muestra definida como datos.
+- (enm.) Herramientas de desarrollo: proceso de imágenes a rejilla y paleta fijada, verificador de conformidad de assets y captura de evidencia. Sus dependencias son sólo de desarrollo y requieren ADR-002 (Mario).
 - Parpadeo de una luz de emergencia: episodios ≤ 2 s, nunca durante una transición.
 - Ajuste `Reducir parpadeo` en pausa: sustituye cambios bruscos por transiciones lentas.
 - Ajuste de contraste reforzado para interactuables.
 - Medición de FPS visible en modo debug.
 
 ## Fuera de alcance
-- Arte definitivo, animaciones completas, audio.
+- Arte definitivo, animaciones completas, audio. (enm.) El kit ampliado sigue siendo temporal: sirve para fijar el lenguaje, no como arte final.
+- (enm.) IA y percepción de Vigía y Sombra (R-05/R-06): aquí sólo su aspecto y su movimiento en bucle.
+- (enm.) Layouts jugables de los pisos y tilesets completos de los pisos 2–5 (R-06…R-08).
 - Transiciones entre salas/pisos (R-06).
 
 ## Contrato de datos/API
@@ -28,6 +38,9 @@
 - `Settings`: `reduceFlicker: boolean`, `highContrastInteractables: boolean` (persisten en `localStorage`).
 - `content/balance/light.json`: intensidades, radios, duración máxima de parpadeo (≤ 2 s), destellos por segundo (≤ 3), suavizado de cámara.
 - Esquema de `assets/manifest.json`: `id`, `path`, `size`, `author`, `license`, `source`, `placeholder`.
+- (enm.) `content/balance/display.json` añade `internalWidth: 640`, `internalHeight: 360` y `tileSize: 32` (propuesta de Visual; Mario valida que cuadra con el escalado de R-01).
+- (enm.) `content/balance/atmosphere.json`: un preajuste por piso (gradación, luz ambiente, partículas). `Settings` añade `quality: 'alta' | 'baja'`.
+- (enm.) Paleta fijada en `assets/palette.json`; los assets del kit sólo usan colores de esa paleta.
 
 ## Criterios de aceptación
 1. **AC-01** — Given la sala más oscura, When QA la juega en el móvil objetivo con brillo al 50 %, Then distingue a Daniel, las paredes a ≤ 3 tiles y el interactuable en todo momento.
@@ -35,8 +48,12 @@
 3. **AC-03** — Given parpadeo activo, When se mide, Then ningún episodio supera 2 s ni produce más de 3 destellos por segundo.
 4. **AC-04** — Given `Reducir parpadeo` activado, When ocurre el evento de parpadeo, Then la luz varía de forma suave sin cambios bruscos.
 5. **AC-05** — Given contraste reforzado, When se activa, Then el interactuable es identificable sin depender sólo del color (forma/contorno/movimiento).
-6. **AC-06** — Given la escena con todas las luces, When corre en el móvil objetivo, Then mantiene el objetivo de FPS que QA fije (propuesto: ≥ 50 FPS sostenidos).
+6. **AC-06** — Given la escena con todas las luces, When corre en el móvil objetivo, Then mantiene el objetivo de FPS que QA fije (propuesto: ≥ 50 FPS sostenidos). (enm.) Se adopta el umbral de [`docs/qa/dispositivos.md`](../qa/dispositivos.md) §3: ≥ 55 fps en el dispositivo Primario, en al menos uno de los dos niveles de calidad (resuelve P-01).
 7. **AC-07** — Given cada asset del kit, When se revisa el manifiesto, Then tiene autor, licencia y `placeholder: true`.
+8. **AC-08** (enm.) — Given cualquier asset del kit, When corre el verificador, Then el 100 % de sus píxeles opacos pertenece a la paleta fijada y sus celdas miden lo que declara `visual-style.md`.
+9. **AC-09** (enm.) — Given una captura a escala entera con la cámara en reposo, When se analiza, Then cada píxel de arte ocupa un bloque uniforme (sin desenfoque ni tamaños de píxel mezclados en la capa del mundo).
+10. **AC-10** (enm.) — Given las cinco salas de muestra, When un revisor que no las construyó las ve en escala de grises, Then distingue cada piso por algo más que el color (luz, partículas, materiales o silueta de props).
+11. **AC-11** (enm.) — Given el navegador sin WebGL, When carga, Then se muestra un aviso legible en lugar de un canvas vacío.
 
 ## Casos límite
 - Pantallas de alta densidad (DPR 3): píxel nítido, sin difuminado.
@@ -45,8 +62,12 @@
 
 ## Evidencia esperada
 - Capturas con/sin `Reducir parpadeo` y con/sin contraste reforzado; lectura de FPS en móvil real; `visual-style.md` revisado por QA.
+- (enm.) Registro de rondas en `docs/qa/rondas/` (informes de críticos, `metricas.json` por ronda) y salida del verificador de assets.
 
 ## Dependencias y riesgos
 - R-01 cerrada; R-02 recomendable (para moverse por la sala).
 - Riesgo: el shader/máscara de luz cuesta demasiado en móviles medios → probar primero un gradiente precalculado.
 - Revisar cumplimiento WCAG 2.3.1 (tres destellos) para el parpadeo.
+- (enm.) El render se construye en borrador en `feat/R-03-camara-luz`; si R-01 no está disponible, arranca con un scaffold puente sustituible. Riesgo: retrabajo al rebasar sobre R-01/R-02 reales.
+- (enm.) Las láminas de `docs/design/references/` contradicen al GDD en varios puntos (ver PR). Manda el GDD; no se resuelve en código.
+- (enm.) Riesgo de alcance: esta receipt deja de ser pequeña. Si G0 lo rechaza, lo marcado «(enm.)» se separa en una receipt nueva sin tocar el resto.
