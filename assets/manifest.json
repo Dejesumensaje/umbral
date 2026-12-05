@@ -3,220 +3,386 @@
   "nota": "Esquema provisional; lo fija Desarrollo (PLAN v2, D-E). Todo el kit es placeholder hasta decidir licencias.",
   "assets": [
     {
-      "id": "columna",
-      "path": "tiles/piso-1/columna.png",
+      "id": "atlas_daniel",
+      "path": "atlas/daniel.png",
       "size": [
         32,
-        64
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "scripts/assets/pack-atlas.ts",
+      "atlas": "atlas/daniel.json"
     },
     {
-      "id": "muro_n_desconchado",
-      "path": "tiles/piso-1/muro_n_desconchado.png",
-      "size": [
-        64,
-        64
-      ],
+      "id": "atlas_kit_piso_1",
+      "path": "atlas/kit-piso-1.png",
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "scripts/assets/pack-atlas.ts",
+      "atlas": "atlas/kit-piso-1.json"
     },
     {
-      "id": "muro_n_emergencia",
-      "path": "tiles/piso-1/muro_n_emergencia.png",
+      "id": "daniel_caminar_e_0",
+      "path": "sprites/daniel/daniel_caminar_e_0.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_escalera",
-      "path": "tiles/piso-1/muro_n_escalera.png",
+      "id": "daniel_caminar_e_1",
+      "path": "sprites/daniel/daniel_caminar_e_1.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_interruptor",
-      "path": "tiles/piso-1/muro_n_interruptor.png",
+      "id": "daniel_caminar_e_2",
+      "path": "sprites/daniel/daniel_caminar_e_2.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_ladrillo",
-      "path": "tiles/piso-1/muro_n_ladrillo.png",
+      "id": "daniel_caminar_e_3",
+      "path": "sprites/daniel/daniel_caminar_e_3.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_liso",
-      "path": "tiles/piso-1/muro_n_liso.png",
+      "id": "daniel_caminar_e_4",
+      "path": "sprites/daniel/daniel_caminar_e_4.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_puerta_abierta",
-      "path": "tiles/piso-1/muro_n_puerta_abierta.png",
+      "id": "daniel_caminar_e_5",
+      "path": "sprites/daniel/daniel_caminar_e_5.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_puerta_cerrada",
-      "path": "tiles/piso-1/muro_n_puerta_cerrada.png",
+      "id": "daniel_caminar_e_6",
+      "path": "sprites/daniel/daniel_caminar_e_6.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_rejilla",
-      "path": "tiles/piso-1/muro_n_rejilla.png",
+      "id": "daniel_caminar_e_7",
+      "path": "sprites/daniel/daniel_caminar_e_7.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
-      "id": "muro_n_ventana",
-      "path": "tiles/piso-1/muro_n_ventana.png",
+      "id": "daniel_caminar_n_0",
+      "path": "sprites/daniel/daniel_caminar_n_0.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_baldosa",
-      "path": "tiles/piso-1/suelo_baldosa.png",
+      "id": "daniel_caminar_n_1",
+      "path": "sprites/daniel/daniel_caminar_n_1.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_baldosa_felpudo",
-      "path": "tiles/piso-1/suelo_baldosa_felpudo.png",
+      "id": "daniel_caminar_n_2",
+      "path": "sprites/daniel/daniel_caminar_n_2.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_baldosa_grieta",
-      "path": "tiles/piso-1/suelo_baldosa_grieta.png",
+      "id": "daniel_caminar_n_3",
+      "path": "sprites/daniel/daniel_caminar_n_3.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_baldosa_mancha",
-      "path": "tiles/piso-1/suelo_baldosa_mancha.png",
+      "id": "daniel_caminar_n_4",
+      "path": "sprites/daniel/daniel_caminar_n_4.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_baldosa_papeles",
-      "path": "tiles/piso-1/suelo_baldosa_papeles.png",
+      "id": "daniel_caminar_n_5",
+      "path": "sprites/daniel/daniel_caminar_n_5.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_madera",
-      "path": "tiles/piso-1/suelo_madera.png",
+      "id": "daniel_caminar_n_6",
+      "path": "sprites/daniel/daniel_caminar_n_6.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
     },
     {
-      "id": "suelo_moqueta",
-      "path": "tiles/piso-1/suelo_moqueta.png",
+      "id": "daniel_caminar_n_7",
+      "path": "sprites/daniel/daniel_caminar_n_7.png",
       "size": [
-        64,
-        64
+        32,
+        48
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "fotogramas del clip 01a24710-1265 (Daniel de espaldas)"
+    },
+    {
+      "id": "daniel_caminar_s_0",
+      "path": "sprites/daniel/daniel_caminar_s_0.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_1",
+      "path": "sprites/daniel/daniel_caminar_s_1.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_2",
+      "path": "sprites/daniel/daniel_caminar_s_2.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_3",
+      "path": "sprites/daniel/daniel_caminar_s_3.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_4",
+      "path": "sprites/daniel/daniel_caminar_s_4.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_5",
+      "path": "sprites/daniel/daniel_caminar_s_5.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_6",
+      "path": "sprites/daniel/daniel_caminar_s_6.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_caminar_s_7",
+      "path": "sprites/daniel/daniel_caminar_s_7.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_lampara_e",
+      "path": "sprites/daniel/daniel_lampara_e.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_lampara_n",
+      "path": "sprites/daniel/daniel_lampara_n.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_lampara_o",
+      "path": "sprites/daniel/daniel_lampara_o.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_lampara_s",
+      "path": "sprites/daniel/daniel_lampara_s.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_reposo_n",
+      "path": "sprites/daniel/daniel_reposo_n.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+    },
+    {
+      "id": "daniel_reposo_s",
+      "path": "sprites/daniel/daniel_reposo_s.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
     },
     {
       "id": "archivador",
@@ -399,290 +565,220 @@
       "source": "assets/source/kit/piso-1-props.recortes.json (hoja 01a24708-fcc1)"
     },
     {
-      "id": "daniel_caminar_e_0",
-      "path": "sprites/daniel/daniel_caminar_e_0.png",
+      "id": "columna",
+      "path": "tiles/piso-1/columna.png",
       "size": [
         32,
-        48
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_1",
-      "path": "sprites/daniel/daniel_caminar_e_1.png",
+      "id": "muro_n_desconchado",
+      "path": "tiles/piso-1/muro_n_desconchado.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_2",
-      "path": "sprites/daniel/daniel_caminar_e_2.png",
+      "id": "muro_n_emergencia",
+      "path": "tiles/piso-1/muro_n_emergencia.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_3",
-      "path": "sprites/daniel/daniel_caminar_e_3.png",
+      "id": "muro_n_escalera",
+      "path": "tiles/piso-1/muro_n_escalera.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_4",
-      "path": "sprites/daniel/daniel_caminar_e_4.png",
+      "id": "muro_n_interruptor",
+      "path": "tiles/piso-1/muro_n_interruptor.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_5",
-      "path": "sprites/daniel/daniel_caminar_e_5.png",
+      "id": "muro_n_ladrillo",
+      "path": "tiles/piso-1/muro_n_ladrillo.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_6",
-      "path": "sprites/daniel/daniel_caminar_e_6.png",
+      "id": "muro_n_liso",
+      "path": "tiles/piso-1/muro_n_liso.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_e_7",
-      "path": "sprites/daniel/daniel_caminar_e_7.png",
+      "id": "muro_n_puerta_abierta",
+      "path": "tiles/piso-1/muro_n_puerta_abierta.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_0",
-      "path": "sprites/daniel/daniel_caminar_s_0.png",
+      "id": "muro_n_puerta_cerrada",
+      "path": "tiles/piso-1/muro_n_puerta_cerrada.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_1",
-      "path": "sprites/daniel/daniel_caminar_s_1.png",
+      "id": "muro_n_rejilla",
+      "path": "tiles/piso-1/muro_n_rejilla.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_2",
-      "path": "sprites/daniel/daniel_caminar_s_2.png",
+      "id": "muro_n_ventana",
+      "path": "tiles/piso-1/muro_n_ventana.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_3",
-      "path": "sprites/daniel/daniel_caminar_s_3.png",
+      "id": "suelo_baldosa_felpudo",
+      "path": "tiles/piso-1/suelo_baldosa_felpudo.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_4",
-      "path": "sprites/daniel/daniel_caminar_s_4.png",
+      "id": "suelo_baldosa_grieta",
+      "path": "tiles/piso-1/suelo_baldosa_grieta.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_5",
-      "path": "sprites/daniel/daniel_caminar_s_5.png",
+      "id": "suelo_baldosa_mancha",
+      "path": "tiles/piso-1/suelo_baldosa_mancha.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_6",
-      "path": "sprites/daniel/daniel_caminar_s_6.png",
+      "id": "suelo_baldosa_papeles",
+      "path": "tiles/piso-1/suelo_baldosa_papeles.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_caminar_s_7",
-      "path": "sprites/daniel/daniel_caminar_s_7.png",
+      "id": "suelo_baldosa",
+      "path": "tiles/piso-1/suelo_baldosa.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_lampara_e",
-      "path": "sprites/daniel/daniel_lampara_e.png",
+      "id": "suelo_madera",
+      "path": "tiles/piso-1/suelo_madera.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
-      "id": "daniel_lampara_n",
-      "path": "sprites/daniel/daniel_lampara_n.png",
+      "id": "suelo_moqueta",
+      "path": "tiles/piso-1/suelo_moqueta.png",
       "size": [
-        32,
-        48
+        64,
+        64
       ],
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
-    },
-    {
-      "id": "daniel_lampara_o",
-      "path": "sprites/daniel/daniel_lampara_o.png",
-      "size": [
-        32,
-        48
-      ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
-      "license": "Pendiente (harness §4)",
-      "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
-    },
-    {
-      "id": "daniel_lampara_s",
-      "path": "sprites/daniel/daniel_lampara_s.png",
-      "size": [
-        32,
-        48
-      ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
-      "license": "Pendiente (harness §4)",
-      "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
-    },
-    {
-      "id": "daniel_reposo_n",
-      "path": "sprites/daniel/daniel_reposo_n.png",
-      "size": [
-        32,
-        48
-      ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
-      "license": "Pendiente (harness §4)",
-      "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
-    },
-    {
-      "id": "daniel_reposo_s",
-      "path": "sprites/daniel/daniel_reposo_s.png",
-      "size": [
-        32,
-        48
-      ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
-      "license": "Pendiente (harness §4)",
-      "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas.recortes.json (hoja 01a246fd-8739) y fotogramas de los clips 01a24705-f5a1 y 01a24705-f55c"
-    },
-    {
-      "id": "atlas_kit_piso_1",
-      "path": "atlas/kit-piso-1.png",
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
-      "license": "Pendiente (harness §4)",
-      "placeholder": true,
-      "source": "scripts/assets/pack-atlas.ts",
-      "atlas": "atlas/kit-piso-1.json"
-    },
-    {
-      "id": "atlas_daniel",
-      "path": "atlas/daniel.png",
-      "size": [
-        32,
-        48
-      ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
-      "license": "Pendiente (harness §4)",
-      "placeholder": true,
-      "source": "scripts/assets/pack-atlas.ts",
-      "atlas": "atlas/daniel.json"
+      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     }
   ]
 }
