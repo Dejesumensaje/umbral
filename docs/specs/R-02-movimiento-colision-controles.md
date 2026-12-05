@@ -16,7 +16,7 @@
 - Icono de pausa placeholder arriba a la derecha (visual-style §8.2) que emite `Pause`. `Pause` conmuta: pausa y reanuda.
 - Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; paso de tiempo fijo.
 - Colisión AABB por ejes separados contra una rejilla de tiles sólidos. Sólo separación por ejes, sin corrección de esquina.
-- Sala de prueba de colisión como fixture del rol Desarrollo en `tests/fixtures/`, con el formato de `room.schema.json` (tarea D1.1 del [PLAN](../PLAN.md)); no es diseño de nivel. Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
+- Sala de prueba de colisión en `content/levels/sala-prueba.json`, validada con `room.schema.json` (tarea D1.1 del [PLAN](../PLAN.md)). Es fixture del rol Desarrollo, no diseño de nivel; vive en `content/` porque la preview la carga (AC-05, AC-06, overlay D1.3) y los niveles son datos (AGENTS.md). Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
 - Bloqueo de scroll, zoom (pellizco y doble toque), pull-to-refresh y pulsación larga sobre el área de juego, incluidas las barras `N0`.
 - Pausa real: el update del núcleo no avanza. Contador de ticks del núcleo en el overlay `?debug` de R-01.
 
@@ -66,6 +66,6 @@
 |---|---|---|---|
 | VS-12 | Hitbox de Daniel en `player.json`. **Condicional a VS-01 (pendiente):** con la propuesta A (tile 16 px, 320×180) sería 10×6 px en los pies; con la B (tile 32 px, 640×360, Daniel 32×48) queda por recalcular (visual-style propone 20×12). No se fija valor hasta cerrar VS-01. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
 | D-01 (radio) | **Cerrada (2026-12-05, Mario).** Radio 56 px CSS; D-01 (60) se retira. Valor sólo en `content/balance/input.json`; visual-style §8.2 lo cita. (No confundir con VS-13 de visual-style, que trata de la zona del stick, no del radio) | Mario | Cerrada |
-| Sala | **Cerrada (2026-12-05, Mario).** La sala de prueba es del rol Desarrollo: fixture de colisión, no diseño de nivel. Contradicción PLAN D1.1 / §2 corregida | Mario | Cerrada |
+| Sala | **Cerrada (2026-12-05, Mario).** La sala de prueba es del rol Desarrollo: fixture de colisión, no diseño de nivel, en `content/levels/sala-prueba.json` como excepción de PLAN §2. Contradicción PLAN D1.1 / §2 corregida | Mario | Cerrada |
 | Dueño (como R-01 C-7) | **Cerrada (2026-12-05, Mario).** `content/balance/simulation.json` es del rol Desarrollo; el rol Visual aprueba los valores visuales. Añadido a [PLAN §2](../PLAN.md) | Mario | Cerrada |
 | P-04 | **Cerrada (2026-12-05).** Modelos en [dispositivos.md](../qa/dispositivos.md); faltan sólo las versiones, que salen de `?debug` | Mario | Cerrada. G2/G3 de AC-05, AC-06, AC-07 (táctil) esperan las capturas |
