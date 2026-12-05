@@ -871,6 +871,102 @@
       "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
     },
     {
+      "id": "vigia_caminar_e_0",
+      "path": "sprites/vigia/vigia_caminar_e_0.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_1",
+      "path": "sprites/vigia/vigia_caminar_e_1.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_2",
+      "path": "sprites/vigia/vigia_caminar_e_2.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_3",
+      "path": "sprites/vigia/vigia_caminar_e_3.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_4",
+      "path": "sprites/vigia/vigia_caminar_e_4.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_5",
+      "path": "sprites/vigia/vigia_caminar_e_5.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_6",
+      "path": "sprites/vigia/vigia_caminar_e_6.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
+      "id": "vigia_caminar_e_7",
+      "path": "sprites/vigia/vigia_caminar_e_7.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+    },
+    {
       "id": "vigia_alerta_s",
       "path": "sprites/vigia/vigia_alerta_s.png",
       "size": [
