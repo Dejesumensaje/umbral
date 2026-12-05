@@ -8,7 +8,7 @@ Asignación, ramas y orden de trabajo: [PLAN.md](PLAN.md). Cada persona actualiz
 | ADR-001 | Stack y renderer (TS + Vite + PixiJS + Vitest) | aceptada | William | [ADR-001](adr/ADR-001-stack-y-renderer.md) | — | Versiones exactas se fijan en R-01 |
 | R-01 | Base publicable | propuesta | William | [spec](specs/R-01-base-publicable.md) | — | Conectar repo a Netlify (requiere humano) |
 | R-02 | Movimiento, colisión y controles | propuesta | William | [spec](specs/R-02-movimiento-colision-controles.md) | — | Falta tamaño de tile (Visual) |
-| R-03 | Lectura visual y luz | propuesta | Mario (+ William en render) | [spec](specs/R-03-lectura-visual-luz.md) | — | Dispositivo móvil objetivo sin definir |
+| R-03 | Lectura visual y luz | **en curso** (carril visual, Mario: M0.1 `visual-style.md` v0) · render de William sin empezar | Mario (+ William en render) | [spec](specs/R-03-lectura-visual-luz.md) | rama `visual/R-03-estilo-kit` | G0 pendiente de William; dispositivo móvil objetivo sin definir |
 | R-04 | Interacción y progreso | sin spec | William | — | — | — |
 | R-05 | Amenaza y palabra-pista | sin spec | William | — | — | — |
 | R-06 | Conexión de pisos y contenido 1–2 | sin spec | William | — | — | — |

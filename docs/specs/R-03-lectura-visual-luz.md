@@ -1,6 +1,6 @@
 # R-03 — Lectura visual y luz
 
-**Estado:** propuesta
+**Estado:** en curso (carril visual de Mario; G0 pendiente de William)
 **Responsable:** Mario — Visual (rama `visual/R-03-estilo-kit`) · William — render (rama `feat/R-03-camara-luz`)
 **Revisor:** William revisa lo visual; Mario revisa lo técnico (QA cruzada)
 **Casos de uso GDD:** — (base de CU-05)
