@@ -20,29 +20,33 @@
 - Aviso para girar el dispositivo cuando la orientación es vertical **y** el puntero principal es táctil (`(orientation: portrait) and (pointer: coarse)`). Una ventana de escritorio más alta que ancha no lo muestra.
 - Modo debug con el parámetro de URL `debug` (`?debug`): overlay en la capa de UI con sha corto, viewport CSS, DPR y escala. El sha corto se escribe además siempre en consola.
 - Un test unitario trivial del núcleo puro.
+- **Cambio de alcance (D-02, cierra P-02):** iOS se verifica en dos modos, pestaña de Safari y abierto desde la pantalla de inicio. Motivo: quien llega por un enlace no instala el juego. Para el segundo modo entra sólo lo mínimo: manifest web (`display: standalone`) y los metadatos de Apple que necesite la versión de iOS del dispositivo.
 
 ## Fuera de alcance
 - Movimiento, entrada, sprites, audio, luz (R-02/R-03).
-- Dominio propio, analítica, PWA, service worker.
+- Dominio propio, analítica, service worker, modo offline, instalación en Android, icono de pantalla de inicio (asset de William cuando exista).
 
 ## Contrato de datos/API
 - Scripts npm: `dev`, `build`, `preview`, `test`, `typecheck`.
 - `content/balance/display.json`: `designWidth: 1280`, `designHeight: 720`.
 - `content/text/ui.json` (nombre propuesto): claves `title` y `rotateNotice`. Mario escribe el esquema mínimo; William escribe los textos ([PLAN §2](../PLAN.md)) y pasan por `anti-slop-game`.
 - Parámetro de URL `debug`: activa el overlay. R-02 y R-03 lo reutilizan.
+- `public/manifest.webmanifest` (`name: "Umbral"`, `display: standalone`) y metadatos de Apple en `index.html`.
 
 ## Criterios de aceptación
 1. **AC-01** — Given un clon limpio y la versión de Node de `.nvmrc`, When se ejecuta `npm ci` y `npm run build`, Then termina sin errores y produce `dist/`.
 2. **AC-02** — Given una PR abierta, When termina CI, Then `typecheck`, `test` y `build` pasan, Netlify publica una deploy preview enlazada en la PR y su log muestra la versión de Node de `.nvmrc`.
-3. **AC-03** — Given la preview en horizontal en los roles Primario y Compatibilidad iOS de [dispositivos.md](../qa/dispositivos.md), When carga, Then el canvas 16:9 ocupa el máximo posible sin deformarse ni provocar scroll.
+3. **AC-03** — Given la preview en horizontal en el rol Primario de [dispositivos.md](../qa/dispositivos.md) (Chrome), When carga, Then el canvas 16:9 ocupa el máximo posible sin deformarse ni provocar scroll.
 4. **AC-04** — Given la preview en escritorio (Chrome y Firefox), When se redimensiona la ventana o cambia el DPR (zoom del navegador, otro monitor), Then el canvas se reajusta manteniendo 16:9 sin desbordar.
-5. **AC-05** — Given la preview en vertical en Primario y Compatibilidad iOS, When carga, Then aparece el aviso de girar; al girar a horizontal desaparece, se ve el canvas y la escala corresponde al nuevo viewport. En escritorio, una ventana más alta que ancha no muestra el aviso.
+5. **AC-05** — Given la preview en vertical en Primario y en Compatibilidad iOS (pestaña de Safari), When carga, Then aparece el aviso de girar; al girar a horizontal desaparece, se ve el canvas y la escala corresponde al nuevo viewport. En escritorio, una ventana más alta que ancha no muestra el aviso.
 6. **AC-06** — Given la preview, When se inspecciona la consola, Then aparece el sha corto del build y coincide con el commit de cabeza de la PR; con `?debug` también se ve en el overlay.
 7. **AC-07** — Given un archivo en `src/Game/` que importe `pixi.js` o un módulo de fuera de `src/Game/`, o que use `window` o `document`, When corre CI, Then falla con un mensaje que nombra el archivo.
+8. **AC-08** — Given la preview en una pestaña de Safari del rol Compatibilidad iOS, en horizontal y con las barras de Safari visibles, When carga y cuando las barras se ocultan o reaparecen, Then el canvas se ve entero, sin scroll ni nada tapado por las barras, y la escala corresponde al viewport visible según [visual-style §2](../design/visual-style.md).
+9. **AC-09** — Given la preview añadida a la pantalla de inicio del rol Compatibilidad iOS, When se abre desde su icono, Then se abre sin barras del navegador; en horizontal se ve el canvas con la escala de visual-style §2 y en vertical aparece el aviso de girar.
 
 ## Casos límite
-- Barra de direcciones del móvil que aparece/desaparece (`dvh`/`visualViewport`).
-- Notch y áreas seguras (`env(safe-area-inset-*)`).
+- Barras del navegador que aparecen/desaparecen (`dvh`/`visualViewport`): se recalcula (AC-08).
+- Notch y áreas seguras: `viewport-fit=cover`; el mundo puede quedar bajo la muesca, la UI respeta `env(safe-area-inset-*)` (visual-style §2).
 - DPR alto: el búfer se dimensiona en px físicos y el navegador nunca reescala el canvas por un factor no entero. Si hace falta limitarlo por rendimiento, se usa la regla de [render-notas §3](../design/research/render-notas-tecnicas.md) (divisor entero); el umbral se decide con datos de R-03.
 - Cambio de DPR en caliente (zoom, otro monitor): se recalcula (AC-04).
 - Refresh directo en la URL de preview.
@@ -50,7 +54,7 @@
 ## Evidencia esperada
 - Salida de CI enlazada y URL de preview.
 - `npm test`: núcleo trivial y frontera (AC-07, con un fixture que el detector debe nombrar). Log de CI de una rama de sonda que viola la frontera.
-- Capturas con `?debug`: móvil horizontal y vertical, escritorio a dos tamaños; vídeo corto de redimensionado.
+- Capturas con `?debug`: Primario en horizontal y vertical; Compatibilidad iOS en pestaña (barras visibles y ocultas) y desde la pantalla de inicio (horizontal y vertical); escritorio a dos tamaños. Vídeo corto de redimensionado.
 - Lista de verificación: ADR-001 completa y coherente con `.nvmrc`, `engines` y lockfile; carpetas del harness §8; scripts en `README.md`; refresh directo en la preview sin error; tiempo de carga de la preview anotado (informativo, línea base de [GDD §9](../design/gdd.md)).
 - Los AC que citan un rol de dispositivo no pasan G2/G3 mientras su modelo esté «pendiente» en `dispositivos.md` (P-04).
 
@@ -58,9 +62,10 @@
 - ADR-001 aceptada.
 - Textos `title` y `rotateNotice` de William. Hasta entonces, placeholder marcado como tal.
 - Conectar el repo a Netlify requiere acceso de un humano a la cuenta; el agente prepara `netlify.toml` y documenta el paso.
+- Riesgo (AC-09): no está confirmado que iOS permita fijar la orientación horizontal al abrir desde la pantalla de inicio. Se prueba en el dispositivo y se anota en el receipt; el AC no depende de ello.
 
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
-| P-04 | Modelos de Primario y Compatibilidad iOS | Mario | G2/G3 de AC-03 y AC-05 |
+| P-04 | Modelos de Primario y Compatibilidad iOS | Mario | G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
 | C-7 | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
