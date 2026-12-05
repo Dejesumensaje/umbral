@@ -11,3 +11,4 @@ Una fila por tarea de agente o decisión del orquestador. Resultado: `mantenido`
 | 2026-12-05 | 0 | Planificador técnico (sólo lectura) | — | Informe volcado en `docs/design/research/render-notas-tecnicas.md` | ver siguiente commit | mantenido |
 | 2026-12-05 | 0 | Orquestador | `visual/R-03-estilo-kit` | `docs/design/visual-style.md` v0 (tile 32, interno 640×360, celdas, paleta v0, luz, áreas seguras) | ver siguiente commit | pendiente de validación de Mario |
 | 2026-12-05 | 0 | Orquestador | `visual/R-03-estilo-kit` | Fusión con `3606c2e` de Mario: `docs/design/visual-style.md` v0.3 (base v0.2 de Mario + escala 32 px / 640×360 + datos medidos). Mi v0 queda descartada | commit de fusión | pendiente de confirmar VS-16 |
+| 2026-12-05 | 0 | Orquestador | `visual/R-03-estilo-kit` | Spec R-03 (enm.): referencias de movimiento en vídeo y animación procedural; `ESTADO.md`, `FAL.md` (partidas de gasto) | ver siguiente commit | mantenido |

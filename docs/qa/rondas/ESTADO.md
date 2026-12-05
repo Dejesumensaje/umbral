@@ -20,6 +20,9 @@
 - `visual-style.md` v0.3 fusiona la v0.2 de Mario (tile 16, 320×180) con la propuesta de 32 px / 640×360. **Decisión abierta VS-16: confirmar 32 o 16 antes de producir el kit.** Daniel 32×48, hitbox propuesta 20×12.
 - Umbral de FPS: ≥ 55 en el dispositivo Primario (`docs/qa/dispositivos.md`, P-01).
 - Assets generados: `placeholder: true` hasta decidir licencias.
+- **Vídeo como referencia de movimiento** (aclaración de William, 2026-12-05): diseño fijado → clip corto → frames → medidas → animación procedural en el motor (personajes como piezas de píxel; efectos como shaders y partículas). Los clips no son assets.
+- **Volver a investigar** si los constructores se atascan por referencias malas o datos que faltan; se anota en la bitácora como vuelta a la ronda 0.
+- Las herramientas (assets, captura, vídeo) se arreglan o se mejoran cuando no rinden; cada cambio de herramienta es una fila de bitácora.
 - Tope de gasto en generación de imágenes: 75 USD. Gastado: 0 USD (ver [FAL.md](FAL.md)).
 
 ## Ronda 0 — tareas
