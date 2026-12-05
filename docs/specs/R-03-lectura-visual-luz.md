@@ -1,25 +1,27 @@
 # R-03 — Lectura visual y luz
 
 **Estado:** en curso (William; G0 de la enmienda pendiente de Mario)
-**Responsable:** William — Visual (rama `visual/R-03-estilo-kit`) y render en borrador (rama `feat/R-03-camara-luz`, que Mario revisa y adopta; ver [PLAN §5.1](../PLAN.md))
+**Responsable:** William — Visual (ramas `visual/R-03-estilo-kit`, ya fusionada, y `visual/R-03-kit-piso-1`) y render en borrador (rama `feat/R-03-camara-luz`, que Mario revisa y adopta; ver [PLAN §5.1](../PLAN.md))
 **Revisor:** Mario (G0 y G3)
 **Casos de uso GDD:** — (base de CU-05)
 
-**Objetivo:** la sala de prueba se ve oscura y tensa en un móvil real, pero Daniel, las paredes cercanas y un interactuable marcado se distinguen siempre, con y sin `Reducir parpadeo`.
+**Objetivo:** la sala de prueba se ve oscura y tensa en un móvil real, pero Daniel, las paredes cercanas, un interactuable marcado y la salida se distinguen siempre, con y sin `Reducir parpadeo`.
 
 **Historia:** Como jugador, quiero una escena oscura que pueda leer para sentir tensión sin perder el control.
 
 > **Enmienda 2026-12-05 (William, pendiente de G0 de Mario).** El alcance crece para fijar el lenguaje visual y el motor de render antes de producir pisos ([PLAN §5.1](../PLAN.md)). Lo añadido va marcado con «(enm.)». Motivo: sin dirección de arte fijada y sin verla dentro del motor, cada piso posterior se haría a ciegas.
+>
+> **Revisión G0 (sesión QA de Mario, PR #3, 2026-12-05): propone rechazar la enmienda y repartirla en cuatro receipts.** No es firme hasta que Mario la revise. Respuesta de William, por hallazgo: B-2 resuelto (PLAN v2 en `main`); B-5, B-6 y B-7 aplicados en este texto, marcados «(G0)»; B-4 aplicado en AC-06, con dos preguntas abiertas; **B-1 (partir la receipt), B-3 (ADR) y B-8 (qué queda «en curso») esperan decisión de William y Mario.**
 
 ## Alcance
 - `docs/design/visual-style.md` (Visual): tamaño de tile, escala de sprites, paleta base y paleta por piso (borrador), contraste mínimo, áreas seguras de UI.
 - (enm.) Dirección de arte documentada en `docs/design/art/` (Daniel y animaciones, amenazas, arquitectura, luz y efectos, interactuables) y atmósfera por piso en `docs/design/floors/`; investigación de referentes en `docs/design/research/`.
 - (enm.) Referencias generadas con varias alternativas por frente; la elegida se fija en `assets/source/refs/LOCK.md` antes de producir los assets de ese frente.
-- Kit temporal: tiles de suelo/pared, Daniel con silueta reconocible, un interactuable marcador. Registrados en `assets/manifest.json` con `placeholder: true`.
+- Kit temporal: tiles de suelo/pared, Daniel con silueta reconocible, un interactuable marcador y una señal de salida (G0, B-7). Registrados en `assets/manifest.json` con `placeholder: true`.
 - (enm.) El kit se amplía: Daniel (reposo, caminar, interactuar, con lámpara), hoja y bucle de movimiento de Vigía y Sombra, silueta de Ana, kit del piso 1 (suelos, muros, puerta, ventana, props) y mini-kit de los pisos 2–5 (suelo, muro, tres props). Todo sigue con `placeholder: true` hasta que el equipo decida licencias de imágenes generadas.
 - Cámara que sigue a Daniel con suavizado y se detiene en los límites de la sala.
 - Capa de luz en PixiJS (máscara/gradiente primero; filtro sólo si el rendimiento lo permite): ambiente mínimo + halo alrededor de Daniel + cono de lámpara (sólo visual; la mecánica de lámpara es R-04).
-- (enm.) Todo el render del juego en WebGL (PixiJS forzado a WebGL, sólo GLSL). La luz se resuelve con un *lightmap* y oclusión de muros; hay dos niveles de calidad y el nivel bajo equivale al gradiente simple previsto arriba, como salida si el móvil objetivo no llega al umbral de FPS.
+- (enm.) Todo el render del mundo en WebGL (PixiJS forzado a WebGL, sólo GLSL); la interfaz en WebGL o en HTML es VS-15, sin decidir. La luz se resuelve con un *lightmap* y oclusión de muros; hay dos niveles de calidad y el nivel bajo equivale al gradiente simple previsto arriba, como salida si el móvil objetivo no llega al umbral de FPS.
 - (enm.) Referencias de movimiento en vídeo: a partir de cada diseño fijado se genera un clip corto (caminar, reposo e interactuar de Daniel; desplazamiento de Vigía y Sombra; fuego, vapor, lluvia, parpadeo). Los clips son referencia, no assets: se extraen sus frames, se miden (periodo del ciclo, zancada, balanceo, fase de brazos y piernas) y esos datos alimentan la animación del motor.
 - (enm.) Animación procedural: los personajes se montan con piezas de píxel (cabeza, torso, brazos, piernas, mochila, lámpara) animadas por datos de poses, no por hojas de frames pintados. Fuego, vapor, lluvia y agua se resuelven con shaders y partículas ajustados contra el clip de referencia. Si en la ronda 1 la marioneta de píxel no alcanza la lectura de las láminas, se vuelve a frames y se anota.
 - (enm.) Herramientas para lo anterior: extracción de frames y hoja de contacto de un clip, medición de ciclo, y comparación lado a lado entre el clip y la animación del motor.
@@ -41,17 +43,17 @@
 - `Settings`: `reduceFlicker: boolean`, `highContrastInteractables: boolean` (persisten en `localStorage`).
 - `content/balance/light.json`: intensidades, radios, duración máxima de parpadeo (≤ 2 s), destellos por segundo (≤ 3), suavizado de cámara.
 - Esquema de `assets/manifest.json`: `id`, `path`, `size`, `author`, `license`, `source`, `placeholder`.
-- (enm.) `content/balance/display.json` añade `internalWidth: 640`, `internalHeight: 360` y `tileSize: 32` (propuesta de Visual; Mario valida que cuadra con el escalado de R-01).
-- (enm.) `content/balance/atmosphere.json`: un preajuste por piso (gradación, luz ambiente, partículas). `Settings` añade `quality: 'alta' | 'baja'`.
+- (enm.) (G0, B-5) `content/balance/display.json` es contrato de R-01: sus claves (`logicalHeight`, `minLogicalWidth`, `maxLogicalWidth`, `maxIntegerScaleLoss`) las fija esa spec. Valores de `visual-style.md` §1–§2: tile 32 y 640×360 (VS-16 resuelta y validada por cálculo); el ancho 640–800 sigue abierto (VS-01). El scaffold puente usa claves provisionales (`internalWidth`, `internalHeight`, `tileSize`) que se sustituyen al rebasar sobre R-01. Dueño del archivo: pregunta abierta en R-01.
+- (enm.) Preajustes de atmósfera, uno por piso (gradación, luz ambiente, partículas). El borrador los tiene en `content/atmosphere/piso-N.json`; el nombre definitivo y el dueño se deciden al adoptar el render (pregunta abierta). `Settings` añade `quality: 'alta' | 'baja'`.
 - (enm.) Paleta fijada en `assets/palette.json`; los assets del kit sólo usan colores de esa paleta.
 
 ## Criterios de aceptación
-1. **AC-01** — Given la sala más oscura, When QA la juega en el móvil objetivo con brillo al 50 %, Then distingue a Daniel, las paredes a ≤ 3 tiles y el interactuable en todo momento.
+1. **AC-01** — Given la sala más oscura, When QA la juega en el móvil objetivo con brillo al 50 %, Then distingue a Daniel, las paredes a ≤ 3 tiles, el interactuable y la señal de salida en todo momento (G0, B-7).
 2. **AC-02** — Given Daniel cerca de un borde de sala, When se mueve, Then la cámara no muestra el exterior de la sala.
 3. **AC-03** — Given parpadeo activo, When se mide, Then ningún episodio supera 2 s ni produce más de 3 destellos por segundo.
 4. **AC-04** — Given `Reducir parpadeo` activado, When ocurre el evento de parpadeo, Then la luz varía de forma suave sin cambios bruscos.
 5. **AC-05** — Given contraste reforzado, When se activa, Then el interactuable es identificable sin depender sólo del color (forma/contorno/movimiento).
-6. **AC-06** — Given la escena con todas las luces, When corre en el móvil objetivo, Then mantiene el objetivo de FPS que QA fije (propuesto: ≥ 50 FPS sostenidos). (enm.) Se adopta el umbral de [`docs/qa/dispositivos.md`](../qa/dispositivos.md) §3: ≥ 55 fps en el dispositivo Primario, en al menos uno de los dos niveles de calidad (resuelve P-01).
+6. **AC-06** (G0, B-4) — Given la escena de rendimiento (todas las luces de [`docs/qa/dispositivos.md`](../qa/dispositivos.md) §3 más el preajuste de atmósfera más caro; cuál es se sabrá al medir los cinco), When corre en el dispositivo Primario, Then el FPS medio es ≥ 55 y no hay caídas por debajo de 55 de más de 1 s en el nivel de calidad por defecto, y ese nivel cumple AC-01, AC-03, AC-04 y AC-05. Preguntas abiertas: la definición de «sostenido» (P-03, Mario; «1 s» es la propuesta de la G0) y cuál es el nivel por defecto y cómo se elige.
 7. **AC-07** — Given cada asset del kit, When se revisa el manifiesto, Then tiene autor, licencia y `placeholder: true`.
 8. **AC-08** (enm.) — Given cualquier asset del kit, When corre el verificador, Then el 100 % de sus píxeles opacos pertenece a la paleta fijada y sus celdas miden lo que declara `visual-style.md`.
 9. **AC-09** (enm.) — Given una captura a escala entera con la cámara en reposo, When se analiza, Then cada píxel de arte ocupa un bloque uniforme (sin desenfoque ni tamaños de píxel mezclados en la capa del mundo).
@@ -71,6 +73,7 @@
 - R-01 cerrada; R-02 recomendable (para moverse por la sala).
 - Riesgo: el shader/máscara de luz cuesta demasiado en móviles medios → probar primero un gradiente precalculado.
 - Revisar cumplimiento WCAG 2.3.1 (tres destellos) para el parpadeo.
-- (enm.) El render se construye en borrador en `feat/R-03-camara-luz`; si R-01 no está disponible, arranca con un scaffold puente sustituible. Riesgo: retrabajo al rebasar sobre R-01/R-02 reales.
+- (enm.) (G0, B-6) El render se construye en borrador en `feat/R-03-camara-luz` sobre un scaffold puente sustituible. El puente sólo sirve para las rondas y no implementa alcance de R-02: Daniel se mueve con un recorrido guionizado y con comandos del gancho de captura. Los AC de render (AC-02…AC-06, AC-09, AC-11) se verifican para G2/G3 con la rama rebasada sobre R-01, y sobre R-02 para AC-02, ya en `main`. Riesgo: retrabajo al rebasar.
+- (G0, B-4) Orden de construcción: la G0 pide medir primero el nivel bajo (gradiente) en el Primario y dejar el *lightmap* con oclusión como nivel alto. El borrador empezó por el *lightmap*; el nivel bajo y su medición en el móvil quedan pendientes y condicionan AC-06. Si el nivel bajo no llega a 55 fps se abre un ADR; el umbral no se baja.
 - (enm.) Las láminas de `docs/design/references/` contradicen al GDD en varios puntos (ver PR). Manda el GDD; no se resuelve en código.
 - (enm.) Riesgo de alcance: esta receipt deja de ser pequeña. Si G0 lo rechaza, lo marcado «(enm.)» se separa en una receipt nueva sin tocar el resto.
