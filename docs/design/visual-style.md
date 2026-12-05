@@ -1,6 +1,6 @@
 # Estilo visual — Umbral
 
-> **Estado:** v0.3 (2026-12-05). Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
+> **Estado:** v0.4 (2026-12-05; añade rampas de albedo §5.1 ter y muro norte de 48 px). Base v0.3: Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
 > **Dueño:** William (Visual). **Revisa:** Mario (viabilidad técnica: escalado, coste de render, que las medidas sirvan a R-01 y R-02).
 > **Fuente de verdad:** este documento manda sobre medidas visuales. El GDD manda sobre reglas de juego; si chocan, va a [§10](#10-preguntas-abiertas). Las imágenes de `references/` son contexto de lectura, no reglas ni assets.
 > Los valores de luz (intensidades, radios, tiempos de parpadeo) no van aquí: van en `content/balance/light.json` (M1.4). Aquí sólo la intención y los mínimos de legibilidad que esos valores deben cumplir.
@@ -78,7 +78,7 @@ Cada figura se reconoce por su forma en negro sobre gris, sin color.
 
 | Muro | Dibujo | Colisión |
 |---|---|---|
-| Norte (al fondo) | Cara frontal de 32 px (`N3`) + tapa de 16 px (`N6`) | El tile de la cara |
+| Norte (al fondo) | Cara frontal de **48 px** (`N3`) + tapa de 16 px (`N6`): 64 px, dos tiles. Puertas y ventanas de 32 × 48 dentro de la cara (confirmado por William el 2026-12-05, [VS-19](#10-preguntas-abiertas)) | Las dos filas de tile que ocupa |
 | Laterales y sur | Sólo tapa, 16 px de grosor visual | Tile completo |
 
 La tapa de un muro sur se dibuja por encima de Daniel cuando él está detrás; entonces aplica la regla de oclusión de arriba.
@@ -152,6 +152,23 @@ El análisis de las láminas midió 55 colores en ocho rampas (hormigón, marron
 | Rojo y violeta de Ana en la lámina del piso 5 | `#c24e4d`, `#89536c` | **No se adoptan** (VS-07): Ana usa `A1` |
 
 En la ronda 1 las dos fuentes se reconcilian en un único `assets/palette.json` (base + rampas, con ID). Desde entonces el verificador exige que el 100 % de los píxeles opacos de cada asset pertenezca a él (spec R-03, AC-08). La conformidad se mide en los assets, no en la imagen final: la luz del motor mezcla colores a propósito.
+
+
+### 5.1 ter Rampas de albedo (v0.4)
+
+La paleta base no alcanza para pintar materiales con luz plana: al cuantizar, la tapicería roja caía en ámbar y las juntas de baldosa en naranja. Estas rampas se midieron (k-medias en OKLab) sobre las hojas de luz plana del kit del piso 1 y entran en `assets/palette.json` como colores de asset. No son semánticas: ninguna sustituye a un color reservado.
+
+| ID | Hex | Uso |
+|---|---|---|
+| `T1`–`T4` | `#41222A` `#5A3035` `#794447` `#8E5753` | Tapicería (sofás y sillones) |
+| `P1`–`P2` | `#555830` `#818542` | Hojas de planta |
+| `C1`–`C4` | `#726F67` `#A19786` `#ADA498` `#D6CBB7` | Hormigón medio, baldosa clara, remate, papel |
+| `M4`–`M5` | `#916544` `#A07947` | Madera clara, cartón |
+| `B1`–`B2` | `#4F3E32` `#7F624F` | Ladrillo |
+| `K1` | `#3C4650` | Moqueta y cristal fríos |
+| `D5`–`D6` | `#DF9362` `#68553F` | Piel en luz; mochila y cuero |
+
+Los assets normales se cuantizan contra la paleta **sin** los reservados (`W4`, `R2`, `G2`, `S1`, `S2`, `A1`), para que un prop no pueda caer por accidente en un color semántico.
 
 ### 5.2 Acento por piso (borrador)
 
@@ -332,6 +349,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | VS-16 | **Resuelta (2026-12-05): tile de 32 px, 640 × 360 lógicos.** Lo decide William como responsable de Visual. Queda la validación técnica de Mario (escalado y coste de render) en la [PR #2](https://github.com/Dejesumensaje/umbral/pull/2); si su medición en el dispositivo Primario no llega a 55 fps, se reabre. | William (decidido) · Mario (valida) | R-03 |
 | VS-17 | **Escala fraccionaria.** La v0.2 prohibía escalar el mundo por un factor no entero. La v0.3 lo permite con *sharp-bilinear* cuando el entero pierde más de un 8 %. Validar en el móvil real que no se percibe temblor ni píxeles desiguales. | Mario | R-01 / R-03 |
 | VS-18 | **Umbral de «pierde ≤ 8 %».** Es una propuesta; va a `content/balance/display.json`. | Mario | R-01 |
+| VS-19 | **Resuelta (2026-12-05): cara del muro norte de 48 px + tapa de 16 px (dos tiles).** Antes 32 px: con Daniel en celda de 32 × 48 las puertas quedaban más bajas que él. Cuesta una fila de suelo por cada muro norte. Los dos valores van en `content/balance/display.json`. | William (decidido) | R-03 (ronda 1) |
 
 > Los nombres de la columna «Quién decide» en VS-01…VS-14 son los de la v0.2, escritos con la asignación anterior. Con el plan v2 ([PR #1](https://github.com/Dejesumensaje/umbral/pull/1)), lo visual lo decide William y lo técnico Mario.
 

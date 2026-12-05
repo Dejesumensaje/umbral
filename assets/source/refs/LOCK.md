@@ -36,7 +36,7 @@ Sirven para el AC-10 (cinco atmósferas distinguibles en escala de grises).
 
 | Piso | Forma del espacio | Textura dominante | Fuente de luz | Efecto en movimiento |
 |---|---|---|---|---|
-| 1 Lobby | Sala central amplia con cuartos laterales | Baldosa grande, mostrador curvo | Una lámpara de mesa; emergencia que parpadea | Polvo en el haz |
+| 1 Lobby | Sala central amplia con cuartos laterales | Baldosa cuadrada en rejilla regular, mostrador curvo | Una lámpara de mesa; emergencia que parpadea | Polvo en el haz |
 | 2 Apartamentos | Pasillo largo y estrecho con puertas | Papel pintado a rayas, alfombra | Televisor (fría, temblorosa) | Nieve del televisor |
 | 3 Servicio | Sala partida por agua | Rejilla metálica, tuberías | Apliques enrejados | Vapor, reflejos del agua |
 | 4 Planta quemada | Habitaciones rotas alrededor de un hueco | Hollín, ladrillo visto | Fuego (inestable) | Pavesas, humo |

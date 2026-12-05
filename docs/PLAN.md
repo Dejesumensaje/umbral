@@ -1,4 +1,6 @@
-# Plan de trabajo — Mario y William
+# Plan de trabajo — William y Mario (v2)
+
+> **v2 (2026-12-05).** Corrige la asignación —William lleva Visual y Mario Desarrollo; la v1 los tenía invertidos—, reparte el alcance ampliado «lenguaje visual + motor WebGL» (§5.1) y añade el protocolo de rondas (§9). Los identificadores de tarea pasan a ir por rol: **V** = Visual, **D** = Desarrollo (antes M/W).
 
 Cómo avanzamos los dos en paralelo sin pisarnos. Complementa al [harness](harness.md) (proceso) y a [STATUS.md](STATUS.md) (estado real). Si este plan y STATUS no coinciden, manda STATUS.
 
@@ -6,55 +8,60 @@ Cómo avanzamos los dos en paralelo sin pisarnos. Complementa al [harness](harne
 
 | Persona | Rol principal | Además | Revisa (QA) | Subagentes que usa |
 |---|---|---|---|---|
-| **Mario** | Visual | Contenido: layouts de pisos, datos de niveles, textos del juego | Las receipts de William | `visual` para producir, `qa` para revisar |
-| **William** | Desarrollo | Build, CI, Netlify, esquemas de datos | Las receipts de Mario | `desarrollo` para producir, `qa` para revisar |
+| **William** | Visual | Contenido: layouts de pisos, datos de niveles, textos del juego | Las receipts de Mario | `visual` para producir, `qa` para revisar |
+| **Mario** | Desarrollo | Build, CI, Netlify, esquemas de datos | Las receipts de William | `desarrollo` para producir, `qa` para revisar |
 
 Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** Nos comunicamos por contratos (esquemas, layouts, specs), no editando archivos ajenos.
+
+**Excepción acordada para R-03 (trabajo en conjunto):** la sesión de William construye también el render WebGL (cámara, luz, partículas) y las herramientas de assets y captura, porque los críticos visuales necesitan ver el lenguaje visual dentro del motor. Ese código vive en carpetas de Mario, así que entra **sólo como PR en borrador**: Mario lo revisa, lo adopta o lo reemplaza, y pasa a ser suyo al llegar a `main`. Nadie hace merge de una PR propia.
 
 ## 2. Propiedad de archivos
 
 | Ruta | Dueño | El otro… |
 |---|---|---|
-| `src/`, `tests/unit/`, `tests/integration/`, `scripts/` | William | Lee y revisa; no edita |
-| `package.json`, lockfile, `vite.config.*`, `tsconfig.*`, `.nvmrc` | William | No edita (dependencias sólo vía ADR) |
-| `.github/workflows/`, `netlify.toml`, `docs/adr/` | William | Revisa |
-| `content/**/*.schema.json` (esquemas) | William | Pide cambios en la PR o en la reunión diaria |
-| `content/levels/`, `content/text/`, `content/words/` (datos) | Mario | William no edita valores; CI los valida con el esquema |
-| `content/balance/player.json`, `input.json`, `enemies.json`, `items.json` | William | Mario propone valores en la PR |
-| `content/balance/light.json`, `ui.json` | Mario | William propone valores en la PR |
-| `docs/design/visual-style.md`, `docs/design/floors/`, `docs/design/ui.md` | Mario | Revisa la viabilidad técnica |
-| `docs/design/references/` (infografías por piso; guía de lectura, no assets) | Mario | Las consulta; no las edita |
-| `assets/` y `assets/manifest.json` | Mario | No edita |
+| `src/`, `tests/unit/`, `tests/integration/`, `scripts/` | Mario | Lee y revisa; no edita |
+| `src/Render/`, `src/Client/` (sólo lo de R-03), `scripts/assets/`, `scripts/capture/` | Mario (los revisa y adopta) | William los propone como PR en borrador en `feat/R-03-camara-luz` (excepción de §1) |
+| `package.json`, lockfile, `vite.config.*`, `tsconfig.*`, `.nvmrc` | Mario | No edita (dependencias sólo vía ADR) |
+| `.github/workflows/`, `netlify.toml`, `docs/adr/` | Mario | Revisa |
+| `content/**/*.schema.json` (esquemas) | Mario | Pide cambios en la PR o en la reunión diaria |
+| `content/levels/`, `content/text/`, `content/words/` (datos) | William | Mario no edita valores; CI los valida con el esquema |
+| `content/balance/player.json`, `input.json`, `enemies.json`, `items.json` | Mario | William propone valores en la PR |
+| `content/balance/light.json`, `ui.json` | William | Mario propone valores en la PR |
+| `docs/design/visual-style.md`, `docs/design/floors/`, `docs/design/ui.md`, `docs/design/art/`, `docs/design/research/` | William | Revisa la viabilidad técnica |
+| `docs/design/references/` (infografías por piso; guía de lectura, no assets) | William | Las consulta; no las edita |
+| `assets/` y `assets/manifest.json` (incluye `assets/source/refs/`: referencias generadas y fijadas) | William | No edita |
 | `docs/specs/R-XX-*.md` | Responsable de la receipt (tabla §4) | Revisa G0 |
 | `docs/receipts/R-XX/` | El responsable crea el borrador | El revisor completa «Estado QA» y los gates |
 | `docs/qa/`, `tests/manual/` | Quien escribe el archivo (archivos nuevos, nunca editar el del otro) | — |
+| `docs/qa/dispositivos.md` | Mario (ya escrito, V0.2) | William propone cambios en la PR |
+| `docs/qa/rondas/` (estado, bitácora y hallazgos de las rondas, §9) | William | Mario lo lee al empezar su sesión; añade hallazgos en archivos nuevos |
 | `AGENTS.md`, `CLAUDE.md`, `docs/harness.md`, `docs/design/gdd.md`, `docs/design/narrative.md`, este plan | Compartidos | Sólo por PR `docs/…` aprobada por ambos |
 | `docs/STATUS.md` | Compartido | Cada uno actualiza **sólo sus filas**, dentro de su PR |
 
 ## 3. Reglas para no pisarnos
 
-1. **Ramas:** Mario usa `visual/R-XX-slug`; William, `feat/R-XX-slug`. Duran menos de 2 días. Cada mañana, `git pull --rebase origin main`.
+1. **Ramas:** William usa `visual/R-XX-slug`; Mario, `feat/R-XX-slug`. Duran menos de 2 días. Cada mañana, `git pull --rebase origin main`.
 2. **Una spec, dos ramas.** Cuando una receipt tiene trabajo de ambos (R-03, R-06, R-07, R-08), cada uno abre su rama sobre la misma spec. La receipt se cierra cuando las dos PR están en `main` y los AC pasan.
 3. **Orden de merge:** lo que el otro consume entra primero. Esquema antes que datos; `visual-style.md` antes que el render que lo usa.
-4. **Contratos primero, en PR pequeñas:** William publica el esquema (aunque sea mínimo) antes de que Mario escriba datos. Mario publica el layout ASCII con medidas antes de que William programe la mecánica de esa sala.
-5. **Nadie espera:** William avanza con rectángulos de color si faltan sprites; Mario diseña en ASCII o Markdown si falta el esquema. Los placeholders se marcan como tales.
-6. **Sesiones de agente separadas:** una sesión por persona y por receipt. La sesión de Mario no toca `src/`; la de William no toca `assets/` ni datos de `content/levels/`.
+4. **Contratos primero, en PR pequeñas:** Mario publica el esquema (aunque sea mínimo) antes de que William escriba datos. William publica el layout ASCII con medidas antes de que Mario programe la mecánica de esa sala.
+5. **Nadie espera:** Mario avanza con rectángulos de color si faltan sprites; William diseña en ASCII o Markdown si falta el esquema. Los placeholders se marcan como tales.
+6. **Sesiones de agente separadas:** una sesión por persona y por receipt. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`.
 7. **QA cruzada:** el revisor de cada receipt es siempre la otra persona, en su propia sesión, con el subagente `qa`.
 8. **Si necesitas un cambio en un archivo del otro**, lo pides en su PR o en la reunión diaria. No lo editas tú.
 
 ## 4. Receipts: responsable, ramas y revisor
 
-| Receipt | Responsable (spec y cierre) | Rama de Mario | Rama de William | Revisor G3 |
+| Receipt | Responsable (spec y cierre) | Rama de William | Rama de Mario | Revisor G3 |
 |---|---|---|---|---|
-| R-01 Base publicable | William | — | `feat/R-01-base` | Mario |
-| R-02 Movimiento y colisión | William | — | `feat/R-02-movimiento` | Mario |
-| R-03 Lectura visual y luz | Mario | `visual/R-03-estilo-kit` | `feat/R-03-camara-luz` | William (lo visual) / Mario (lo técnico) |
-| R-04 Interacción y progreso | William | `visual/R-04-ui-objetos` | `feat/R-04-interaccion` | Mario |
-| R-05 Amenaza y palabra | William | `visual/R-05-vigia-textos` | `feat/R-05-vigia` | Mario |
-| R-06 Pisos 1–2 conectados | William | `visual/R-06-pisos-1-2` | `feat/R-06-pisos-guardado` | Mario |
-| R-07 Pisos 3–4 | Mario | `visual/R-07-pisos-3-4` | `feat/R-07-tabla-fuego` | William |
-| R-08 Piso 5 y finales | Mario | `visual/R-08-azotea-tablero` | `feat/R-08-tablero-finales` | William |
-| R-09 Pase de lanzamiento | William | `qa/R-09-accesibilidad` | `qa/R-09-rendimiento` | Ambos, cruzado |
+| R-01 Base publicable | Mario | — | `feat/R-01-base` | William |
+| R-02 Movimiento y colisión | Mario | — | `feat/R-02-movimiento` | William |
+| R-03 Lectura visual y luz | William | `visual/R-03-estilo-kit` y `feat/R-03-camara-luz` (borrador para Mario) | — (revisa y adopta `feat/R-03-camara-luz`) | Mario |
+| R-04 Interacción y progreso | Mario | `visual/R-04-ui-objetos` | `feat/R-04-interaccion` | William |
+| R-05 Amenaza y palabra | Mario | `visual/R-05-vigia-textos` | `feat/R-05-vigia` | William |
+| R-06 Pisos 1–2 conectados | Mario | `visual/R-06-pisos-1-2` | `feat/R-06-pisos-guardado` | William |
+| R-07 Pisos 3–4 | William | `visual/R-07-pisos-3-4` | `feat/R-07-tabla-fuego` | Mario |
+| R-08 Piso 5 y finales | William | `visual/R-08-azotea-tablero` | `feat/R-08-tablero-finales` | Mario |
+| R-09 Pase de lanzamiento | Mario | `qa/R-09-accesibilidad` | `qa/R-09-rendimiento` | Ambos, cruzado |
 
 **Pipeline de specs:** mientras se implementa la receipt N, su responsable escribe la spec de la siguiente que le toca y el otro la revisa (G0). Así nunca se empieza sin spec.
 
@@ -64,85 +71,107 @@ Cada fase tiene dos carriles paralelos y termina en un **punto de encuentro** (H
 
 ### Fase 0 — Arranque
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M0.1** `visual-style.md` v0: **tamaño de tile** (desbloquea R-02), escala de Daniel, paleta base, áreas seguras de UI (zona del stick y de los botones), contraste mínimo | **W0.1** Conectar el repo a Netlify (o pedírselo a quien administre la cuenta) |
-| **M0.2** `docs/qa/dispositivos.md`: móvil objetivo (uno que tengamos a mano), navegadores y umbral de FPS | **W0.2** R-01: scaffold, versiones en ADR-001, CI, `netlify.toml`, canvas 1280×720 |
-| **M0.3** Revisar G0 de R-01 y R-02 y pasarlas a «en curso» | **W0.3** Revisar `visual-style.md`: el tile cuadra con 1280×720 y con el escalado pixel-perfect |
+| **V0.1** `visual-style.md` v0: **tamaño de tile** (desbloquea R-02), escala de Daniel, paleta base, áreas seguras de UI (zona del stick y de los botones), contraste mínimo | **D0.1** Conectar el repo a Netlify (o pedírselo a quien administre la cuenta) |
+| **V0.2** `docs/qa/dispositivos.md`: móvil objetivo, navegadores y umbral de FPS — **hecho por Mario** (commit `ca17c4c`); faltan los modelos exactos y resolver P-01…P-04 | **D0.2** R-01: scaffold, versiones en ADR-001, CI, `netlify.toml`, canvas 1280×720 |
+| **V0.3** Revisar G0 de R-01 y R-02 y pasarlas a «en curso» | **D0.3** Revisar `visual-style.md`: el tile cuadra con 1280×720 y con el escalado pixel-perfect |
 
 **H0:** R-01 en `main` con preview funcionando y tamaño de tile fijado → empieza R-02.
 
+### 5.1 Alcance ampliado — lenguaje visual y motor WebGL (corre en paralelo a las fases 0 y 1)
+
+El encargo completo pide investigar referentes, fijar una dirección de arte en siete frentes (identidad, Daniel, amenazas, arquitectura, cinco pisos, luz y efectos, interactuables) y construir el motor de render, todo en WebGL, con rondas de construir → criticar → corregir. Reparto:
+
+| William (Visual) | Mario (Desarrollo) |
+|---|---|
+| **V-A** Investigación de referentes y síntesis de principios en `docs/design/research/referentes.md` | **D-A** R-01 completa: scaffold, versiones en ADR-001, CI, `netlify.toml`, Netlify conectado |
+| **V-B** `visual-style.md` v0 el primer día: tile, resolución interna, celdas de sprite (desbloquea R-02) | **D-B** R-02 completa: comandos, movimiento, colisión, teclado, stick, bloqueo de scroll |
+| **V-C** Dirección de arte en `docs/design/art/` (Daniel, amenazas, arquitectura, luz y efectos, interactuables) y atmósfera por piso en `docs/design/floors/` | **D-C** Esquemas: `content/levels/room.schema.json` y esquema de `assets/manifest.json` |
+| **V-D** Referencias generadas, varias alternativas por frente; se elige y se **fija** antes de producir assets (`assets/source/refs/LOCK.md`) | **D-D** G0 de la spec R-03 enmendada; ADR-002 para las dependencias de desarrollo que proponga William (captura y proceso de imágenes) |
+| **V-E** Kit del piso 1 (Daniel, tiles, props, señales) y mini-kit + atmósfera de los pisos 2–5; todo en el manifiesto con `placeholder: true` hasta decidir licencias | **D-E** Revisar y adoptar `feat/R-03-camara-luz`; rebasarlo sobre R-01/R-02 reales si arrancó con scaffold puente |
+| **V-F** Render WebGL de R-03 en borrador: cámara, *lightmap* con oclusión, partículas, niebla, gradación por piso, parpadeo y ajustes de accesibilidad | **D-F** Revisión G3 de las PR de William; merges a `main` |
+| **V-G** Paneles de críticos por ronda y registro en `docs/qa/rondas/` | **D-G** Modelos exactos en `dispositivos.md` y prueba en móvil real, junto con William |
+
+**Decisiones propuestas por Visual que Mario valida en la PR:** tile 32×32, render interno 640×360 escalado ×2 a 1280×720 (múltiplos enteros cuando el viewport lo permita), Daniel en celda 32×48 con caja de colisión menor.
+
+**Scaffold puente:** si `feat/R-01-base` no está en `origin` cuando el render lo necesite, `feat/R-03-camara-luz` empieza con un scaffold mínimo que sigue la spec R-01 y va marcado como sustituible. Mario lo adopta como base de R-01 o lo reemplaza.
+
+**Las láminas de `docs/design/references/` son guía de lectura.** Llevan el título antiguo y contradicen al GDD en varios puntos (ascensor, diálogo en recepción, Vigía en el piso 4, falta el piso 2 y la Sombra). Manda el GDD; la lista completa va en la PR de `visual/R-03-estilo-kit` para decidirla juntos.
+
+**H0.1:** primera imagen del piso 1 dentro del motor, revisada por los dos contra las láminas.
+
 ### Fase 1 — Núcleo jugable (R-02, R-03)
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M1.1** Kit temporal: Daniel, suelo, pared e interactuable, registrados en `assets/manifest.json` | **W1.1** Primero, una PR pequeña con `content/levels/room.schema.json` y la sala de prueba |
-| **M1.2** `floors/piso-1-lobby.md`: ASCII, rutas, punto seguro, patrulla del Vigía, posición de llave, `NO` y escalera | **W1.2** R-02: comandos, movimiento, colisión, teclado, stick y bloqueo de scroll |
-| **M1.3** QA de R-02 en el móvil real (AC-05, AC-06) | **W1.3** Overlay de depuración con colisiones visibles, para que Mario valide sus layouts |
-| **M1.4** R-03 (rama visual): `visual-style.md` final y valores de `light.json` | **W1.4** R-03 (rama feat): cámara por sala, capa de luz PixiJS, parpadeo y ajustes con persistencia |
-| **M1.5** Escribir la spec de R-07 (adelantada, porque es de contenido) | **W1.5** Escribir la spec de R-04 |
+| **V1.1** Kit temporal: Daniel, suelo, pared e interactuable, registrados en `assets/manifest.json` | **D1.1** Primero, una PR pequeña con `content/levels/room.schema.json` y la sala de prueba |
+| **V1.2** `floors/piso-1-lobby.md`: ASCII, rutas, punto seguro, patrulla del Vigía, posición de llave, `NO` y escalera | **D1.2** R-02: comandos, movimiento, colisión, teclado, stick y bloqueo de scroll |
+| **V1.3** QA de R-02 en el móvil real (AC-05, AC-06) | **D1.3** Overlay de depuración con colisiones visibles, para que William valide sus layouts |
+| **V1.4** R-03: `visual-style.md` final, valores de `light.json` y render en borrador (§5.1, V-F) | **D1.4** R-03: revisar y adoptar el render (cámara por sala, capa de luz PixiJS, parpadeo y ajustes con persistencia) |
+| **V1.5** Escribir la spec de R-07 (adelantada, porque es de contenido) | **D1.5** Escribir la spec de R-04 |
 
 **H1:** R-03 cerrada. **Jugamos 5 minutos juntos en el móvil real.** Si el tacto o la legibilidad fallan, se corrigen antes de seguir (harness §14).
 
 ### Fase 2 — Interacción y amenaza (R-04, R-05) → vertical slice del piso 1
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M2.1** `docs/design/ui.md`: prompt contextual (icono + verbo), inventario de 4 espacios, bitácora, pausa. Va **antes** de la parte de UI de R-04 | **W2.1** R-04: interactuables, prioridad de interacción, inventario, llave, lámpara y un bloqueo (CU-03, CU-04) |
-| **M2.2** Sprites de llave, lámpara, puerta abierta/cerrada y Vigía | **W2.2** Esquemas de `content/words/` y `content/text/` |
-| **M2.3** `content/levels/piso-1.json` a partir del ASCII | **W2.3** R-05: Vigía (patrulla y visión), empuje con 2 usos, reinicio en punto seguro, palabra en la bitácora (CU-06) |
-| **M2.4** Textos del piso 1 (nota «Tú cerraste la puerta», radio, `NO`), revisados con `anti-slop-game` | **W2.4** Spec de R-06 |
-| **M2.5** Decisiones de R-04 junto con William: ¿la bitácora pausa el mundo? ¿la defensa ocupa inventario? | |
-| **M2.6** Fuente y licencias de audio (antes de R-05) | |
+| **V2.1** `docs/design/ui.md`: prompt contextual (icono + verbo), inventario de 4 espacios, bitácora, pausa. Va **antes** de la parte de UI de R-04 | **D2.1** R-04: interactuables, prioridad de interacción, inventario, llave, lámpara y un bloqueo (CU-03, CU-04) |
+| **V2.2** Sprites de llave, lámpara, puerta abierta/cerrada y Vigía | **D2.2** Esquemas de `content/words/` y `content/text/` |
+| **V2.3** `content/levels/piso-1.json` a partir del ASCII | **D2.3** R-05: Vigía (patrulla y visión), empuje con 2 usos, reinicio en punto seguro, palabra en la bitácora (CU-06) |
+| **V2.4** Textos del piso 1 (nota «Tú cerraste la puerta», radio, `NO`), revisados con `anti-slop-game` | **D2.4** Spec de R-06 |
+| **V2.5** Decisiones de R-04 junto con Mario: ¿la bitácora pausa el mundo? ¿la defensa ocupa inventario? | |
+| **V2.6** Fuente y licencias de audio (antes de R-05) | |
 
 **H2:** **vertical slice del piso 1** de principio a fin en la preview. Lo prueba alguien que no sea ninguno de los dos.
 
 ### Fase 3 — Pisos 1–2 conectados (R-06)
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M3.1** `floors/piso-2-apartamentos.md` y `content/levels/piso-2.json` | **W3.1** Escaleras, fundido, punto de entrada y conservación del estado (CU-07) |
-| **M3.2** Marcas que sólo revela la lámpara, sprite de la Sombra y paleta del piso 2 | **W3.2** Sombra: oscuridad, reacción a luz y ruido (CU-05) |
-| **M3.3** Textos de Irene y `VUELVAS`; Ana como voz breve | **W3.3** Guardado local y `Continuar` (CU-01) |
-| **M3.4** Spec de R-08 | **W3.4** Validación de contenido en CI: IDs, conexiones entre pisos, sin soft-lock por datos |
+| **V3.1** `floors/piso-2-apartamentos.md` y `content/levels/piso-2.json` | **D3.1** Escaleras, fundido, punto de entrada y conservación del estado (CU-07) |
+| **V3.2** Marcas que sólo revela la lámpara, sprite de la Sombra y paleta del piso 2 | **D3.2** Sombra: oscuridad, reacción a luz y ruido (CU-05) |
+| **V3.3** Textos de Irene y `VUELVAS`; Ana como voz breve | **D3.3** Guardado local y `Continuar` (CU-01) |
+| **V3.4** Spec de R-08 | **D3.4** Validación de contenido en CI: IDs, conexiones entre pisos, sin soft-lock por datos |
 
 **H3:** jugamos los 2 pisos juntos. Se deciden ajustes antes de producir los pisos 3–5; es lo más barato de cambiar.
 
-### Fase 4 — Pisos 3–4 (R-07, responsable Mario)
+### Fase 4 — Pisos 3–4 (R-07, responsable William)
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M4.1** Layouts y JSON de los pisos 3 y 4 | **W4.1** Hueco + tabla, fuego + extintor y bloqueos de vapor o agua |
-| **M4.2** Sprites: máquinas, vapor, agua, fuego, tabla, extintor | **W4.2** Vigía en corredor estrecho; Sombra + fuego (decidir si el fuego la atrae) |
-| **M4.3** Textos de Tomás y Lía; recuerdo de Sergio y Ana; `A` y `CERRAR` | **W4.3** Test de integración de la ruta crítica 1→4 sin soft-lock |
+| **V4.1** Layouts y JSON de los pisos 3 y 4 | **D4.1** Hueco + tabla, fuego + extintor y bloqueos de vapor o agua |
+| **V4.2** Sprites: máquinas, vapor, agua, fuego, tabla, extintor | **D4.2** Vigía en corredor estrecho; Sombra + fuego (decidir si el fuego la atrae) |
+| **V4.3** Textos de Tomás y Lía; recuerdo de Sergio y Ana; `A` y `CERRAR` | **D4.3** Test de integración de la ruta crítica 1→4 sin soft-lock |
 
-### Fase 5 — Piso 5 y finales (R-08, responsable Mario)
+### Fase 5 — Piso 5 y finales (R-08, responsable William)
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M5.1** Layout de la azotea; presencia de Ana (nunca como enemiga) | **W5.1** Lógica del tablero: sólo acepta posiciones correctas y da una pista sutil (CU-08) |
-| **M5.2** UI del tablero (arrastrar y tocar) y botones `Transmitir` / `Destruir registro` con confirmación clara | **W5.2** Elección final, epílogos, créditos y reinicio (CU-09) |
-| **M5.3** Textos de los epílogos Revelar y Callar, y créditos | **W5.3** Test de integración de la ruta completa con ambos finales |
+| **V5.1** Layout de la azotea; presencia de Ana (nunca como enemiga) | **D5.1** Lógica del tablero: sólo acepta posiciones correctas y da una pista sutil (CU-08) |
+| **V5.2** UI del tablero (arrastrar y tocar) y botones `Transmitir` / `Destruir registro` con confirmación clara | **D5.2** Elección final, epílogos, créditos y reinicio (CU-09) |
+| **V5.3** Textos de los epílogos Revelar y Callar, y créditos | **D5.3** Test de integración de la ruta completa con ambos finales |
 
 ### Fase 6 — Lanzamiento (R-09)
 
-| Mario | William |
+| William | Mario |
 |---|---|
-| **M6.1** Recorrido completo en el móvil: contraste, parpadeo, tamaño de texto, controles | **W6.1** Rendimiento: carga < 2 s, FPS en el móvil objetivo, cambio de piso |
-| **M6.2** Licencias en el manifiesto; nada con `placeholder: true` en producción | **W6.2** Smoke test de Netlify: URL directa, refresh, versión visible |
-| **M6.3** Auditoría de todos los textos con `anti-slop-game` (modo Diagnose) | **W6.3** Duración 25–35 min con un tester externo (GDD §9) |
+| **V6.1** Recorrido completo en el móvil: contraste, parpadeo, tamaño de texto, controles | **D6.1** Rendimiento: carga < 2 s, FPS en el móvil objetivo, cambio de piso |
+| **V6.2** Licencias en el manifiesto; nada con `placeholder: true` en producción | **D6.2** Smoke test de Netlify: URL directa, refresh, versión visible |
+| **V6.3** Auditoría de todos los textos con `anti-slop-game` (modo Diagnose) | **D6.3** Duración 25–35 min con un tester externo (GDD §9) |
 
 ## 6. Dependencias entre los dos
 
 | Entrega | De → a | Antes de |
 |---|---|---|
-| Tamaño de tile | Mario → William | R-02 |
-| Esquema de nivel + overlay de colisiones | William → Mario | `piso-1.json` (M2.3) |
-| `ui.md` (prompt, inventario, bitácora) | Mario → William | UI de R-04 |
-| Esquemas de palabras y textos | William → Mario | Textos del piso 1 (M2.4) |
-| Layout ASCII del piso N | Mario → William | Mecánicas específicas de ese piso |
-| URL de preview por PR | William → Mario | Toda QA en el móvil |
-| Sprites definitivos | Mario → William | Nunca bloquea: hay placeholders |
+| Tamaño de tile | William → Mario | R-02 |
+| Esquema de nivel + overlay de colisiones | Mario → William | `piso-1.json` (V2.3) |
+| `ui.md` (prompt, inventario, bitácora) | William → Mario | UI de R-04 |
+| Esquemas de palabras y textos | Mario → William | Textos del piso 1 (V2.4) |
+| Layout ASCII del piso N | William → Mario | Mecánicas específicas de ese piso |
+| URL de preview por PR | Mario → William | Toda QA en el móvil |
+| Sprites definitivos | William → Mario | Nunca bloquea: hay placeholders |
 
 ## 7. Ritmo
 
@@ -154,11 +183,33 @@ Cada fase tiene dos carriles paralelos y termina en un **punto de encuentro** (H
 ## 8. Cómo arrancar cada sesión de Claude
 
 ```text
-Mario:   «Trabajamos R-03 rama visual/R-03-estilo-kit. Usa el subagente visual.
+William:   «Trabajamos R-03 rama visual/R-03-estilo-kit. Usa el subagente visual.
           Lee AGENTS.md, docs/PLAN.md y la spec. No toques src/ ni package.json.»
 
-William: «Trabajamos R-01 rama feat/R-01-base. Usa el subagente desarrollo.
+Mario: «Trabajamos R-01 rama feat/R-01-base. Usa el subagente desarrollo.
           Lee AGENTS.md, docs/PLAN.md y la spec. No toques assets/ ni content/levels/.»
 
 Revisión: «Revisa la PR #N de R-XX con el subagente qa. Tú no escribiste este código.»
 ```
+
+## 9. Rondas construir → criticar → corregir
+
+Se aplican al alcance de §5.1 y a cualquier receipt con resultado visual.
+
+1. **Construir.** Cada tarea de un agente constructor es un commit identificable en su rama.
+2. **Capturar.** Un script genera fotos por escenario de luz, hojas de contacto de animación y métricas objetivas: conformidad de paleta, rejilla de píxel, contraste de la silueta de Daniel, destellos por segundo y tiempos de frame.
+3. **Criticar.** Agentes nuevos, que no escribieron ese código, puntúan contra las láminas y el GDD en cinco frentes: estilo, diseño y lectura, movimiento, rendimiento, accesibilidad y código.
+4. **Diagnosticar.** Se priorizan los hallazgos y se decide qué se corrige en la ronda siguiente.
+5. **Revertir lo que empeora.** Si una métrica cae respecto a la ronda anterior sin ganancia que lo compense, o un crítico marca regresión, se hace `git revert` de ese commit (no `reset`) y se anota.
+
+**Registro** en `docs/qa/rondas/` (rama `visual/R-03-estilo-kit`):
+
+| Archivo | Contenido |
+|---|---|
+| `ESTADO.md` | Estado global: ronda actual, cabezas de rama, PR, hallazgos abiertos, siguiente acción. Se lee al empezar cada sesión y se reescribe al cerrar cada ronda |
+| `BITACORA.md` | Sólo añadir: fecha, ronda, agente, rama, archivos, commit, resultado (mantenido / revertido) |
+| `HALLAZGOS.md` | ID, ronda, crítico, métrica, severidad, evidencia, estado, commit que lo arregla |
+| `RUBRICA.md` | Criterios y umbrales de cada crítico |
+| `ronda-N/` | Informes de críticos, diagnóstico, `metricas.json` y una hoja de contacto reducida |
+
+Las rondas no sustituyen a los gates: una receipt se sigue cerrando con G0–G4 y revisión de la otra persona.
