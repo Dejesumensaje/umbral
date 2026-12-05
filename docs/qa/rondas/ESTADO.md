@@ -1,67 +1,105 @@
 # Estado de las rondas — lenguaje visual + motor (R-03)
 
 > Léelo al empezar cada sesión y tras cada compactación. Se reescribe al cerrar cada ronda.
-> Protocolo: [PLAN §9](../../PLAN.md). Historial: [BITACORA.md](BITACORA.md). Hallazgos: [HALLAZGOS.md](HALLAZGOS.md).
+> Protocolo: [PLAN §9](../../PLAN.md). Historial: [BITACORA.md](BITACORA.md). Hallazgos: [HALLAZGOS.md](HALLAZGOS.md). Generación: [FAL.md](FAL.md).
 
-**Actualizado:** 2026-12-05 (tarde) · **Ronda actual:** 1 — Primera imagen (en curso) · Ronda 0 cerrada
+**Actualizado:** 2026-12-05 (noche) · **Ronda actual:** 1 — Primera imagen, panel de críticos a medias · **Traspaso:** la sesión de William se quedó sin créditos; continúa la sesión de Mario desde la sección «Traspaso».
 
 ## Ramas y PR
 
 | Rama | Contenido | PR | Estado |
 |---|---|---|---|
-| `docs/plan-v2` | Plan v2, roles y reparto | #1 | **Fusionada** en `main` |
-| `visual/R-03-estilo-kit` | Estilo v0.3, enmienda de la spec, referencias fijadas, registro de rondas | #2 | **Fusionada** en `main` (11:27). No recibe más commits |
-| `docs/g0-r01-r02-decisiones` | G0 de R-01 y R-02, validación de la escala de 32 px, layout del piso 1 (Mario) | #4 | **Fusionada** en `main` |
-| `docs/r03-enmienda` | Revisión G0 de la enmienda de R-03 (sesión QA de Mario) | #3 borrador | Propone **rechazar** la G0 y partir R-03 en cuatro. Espera respuesta de William |
-| `visual/R-03-kit-piso-1` | Dirección de arte, atmósfera de los cinco pisos, estilo v0.4, kit v1 del piso 1 y Daniel, paleta v0.4 | borrador (ver bitácora) | En curso. Sustituye a la rama visual anterior |
-| `feat/R-03-camara-luz` | Scaffold puente + herramientas + render WebGL v1 (árbol `../umbral-render`; fusiona la rama visual) | — (se abre al cerrar la ronda 1) | En curso, sin publicar |
-| `feat/R-01-base`, `feat/R-02-movimiento` | De Mario | — | No están en `origin` |
+| `visual/R-03-kit-piso-1` | Dirección de arte, atmósfera de los 5 pisos, estilo v0.4, paleta v0.4, kit v1 (piso 1 + Daniel) y kit v2 (Vigía, Sombra, Ana, interactuables), registro de rondas, 4 informes de críticos | #5 borrador | En curso |
+| `feat/R-03-camara-luz` | Scaffold puente, herramientas (`scripts/`), render WebGL v2 con el kit, ajustes persistentes (sin enchufar); fusiona la rama visual | borrador (ver PR) | En curso |
+| `wip/R-03-particulas` | Partículas y niebla por piso, módulos nuevos sin enchufar | — | **Incompleta**: el constructor se cortó. Compila, 144 tests en verde, sin capturas ni revisión visual |
+| `wip/R-03-medicion` | Sonda de rendimiento (CPU, GPU, sin vsync), escenario de peor caso, `medicion.html` para el móvil | — | **Incompleta**: el constructor se cortó. Compila, 148 tests en verde, sin ejecutar la captura |
+| `fuentes/R-03-generacion` | Rama huérfana con hojas de generación, clips, medidas y herramientas locales que vivían en `artifacts/` | — | No se fusiona nunca. Ver su `LEEME.md` |
+| `docs/r03-enmienda` | Revisión G0 de la enmienda (sesión QA de Mario) | #3 borrador | Propone rechazar la G0 y partir R-03 en cuatro |
 
 ## Decisiones vigentes
 
-- Reparto híbrido (PLAN §5.1): William hace lenguaje visual + render de R-03 en borrador; Mario R-01, R-02, esquemas, G0/G3 y merges.
-- **Tile de 32 px, 640×360 lógicos** (VS-16, resuelta por William; validada por cálculo por Mario en `docs/qa/validacion-escala-32px.md`; falta la medición de 55 fps). Daniel 32×48 (ancla [16,46], hitbox propuesta 20×12), Vigía 32×64, Sombra 48×32, Ana 32×48.
-- **Muro norte de 64 px** (VS-19, confirmada por William): remate de 16 + cara de 48. Laterales y sur, sólo remate. Baldosa de 16 px (2×2 por tile).
-- **Referencias fijadas** en [`assets/source/refs/LOCK.md`](../../../assets/source/refs/LOCK.md). Cada una vale sólo para lo que indica su fila.
-- Proyección: cenital ¾ ortogonal con muros frontales. **Nunca isométrica**; los prompts lo dicen de forma explícita y llevan una referencia fijada como entrada.
-- **Paleta v0.4** (`assets/palette.json`, 56 colores). El albedo se pinta con luz plana y se cuantiza contra la paleta sin los colores reservados (`W4` interactuable, `R2` peligro, `G2` salida, `S1`/`S2` Sombra, `A1` Ana).
-- Movimiento: clip → frames → medidas → animación. La fase del ciclo depende de la **distancia recorrida** (un ciclo de dos pasos ≈ 47 px), no del tiempo. El oeste es el este en espejo. Medidas en `docs/design/art/daniel.md` y `amenazas.md`.
-- Umbral de FPS: ≥ 55 en el dispositivo Primario (`docs/qa/dispositivos.md`).
-- Assets generados: `placeholder: true` hasta decidir licencias.
-- Las herramientas se arreglan cuando no rinden; cada cambio es una fila de bitácora. Si los constructores se atascan por referencias malas, se vuelve a investigar.
-- Tope de gasto en generación: 75 USD. Gastado: 0,94 USD (ver [FAL.md](FAL.md)).
-- Sólo el orquestador ejecuta git. **Antes de cada commit se comprueba la rama** (`git status -sb`): el desvío de hoy vino de no hacerlo tras un cambio de rama externo.
+- Reparto (PLAN §5.1): William, lenguaje visual + render de R-03 en borrador; Mario, R-01, R-02, esquemas, G0/G3 y merges. **Desde el traspaso, la sesión de Mario implementa parte de R-03: el G3 de lo que implemente lo cierra William o una sesión QA que no escribió ese código** (G0, hallazgo B-8).
+- Tile 32 px, 640×360 lógicos (VS-16). Daniel 32×48 (ancla [16,46]), Vigía 32×64, Sombra 48×32, Ana 32×48.
+- Muro norte de 2 tiles. **El crítico de Estilo midió las referencias y gana el kit (remate 8 + cara 56), no la guía (16 + 48)**: hay que corregir `visual-style.md` §3, no el kit.
+- Referencias fijadas en [`assets/source/refs/LOCK.md`](../../../assets/source/refs/LOCK.md). Proyección cenital ¾ ortogonal, **nunca isométrica**.
+- Paleta v0.4 (56 colores). Albedo con luz plana; los assets se cuantizan sin los colores reservados (`W4`, `R2`, `G2`, `S1`, `S2`, `A1`).
+- Movimiento: clip → fotogramas → medidas → celdas o animación por datos. La fase del ciclo sale de la distancia recorrida. El oeste es el este en espejo.
+- Trabajo en paralelo: un árbol de git por constructor, archivos disjuntos, parche de integración corto, y el orquestador fusiona. El pipeline de assets lo hace un agente barato; los críticos se lanzan en cuanto tienen material.
+- Tope de generación 75 USD; gastado ≈ 1,22 USD (los clips han entrado en el cupo gratuito).
 
-## Ronda 1 — tareas
+## Ronda 1 — dónde se quedó
 
-| Tarea | Quién | Estado |
-|---|---|---|
-| Scaffold puente | Constructor Sonnet | Hecho (`f22d2c5`) |
-| Herramientas: assets, captura, vídeo | Constructor Sonnet + arreglo del orquestador | Hecho (`3146672`, `78e46ff`) |
-| Render WebGL v1 | Constructor Opus | Hecho (`fa2c2b2`), con defectos declarados |
-| Clips de movimiento → frames → medidas | Orquestador | Hecho (Daniel lado, frente y espalda; Vigía). Falta la embestida de la Sombra |
-| Dirección de arte y atmósfera por piso | Agentes visuales Sonnet | Hecho (`71d0a00`) |
-| Kit v1: Daniel + piso 1 → pipeline → atlas + manifiesto | Orquestador | Hecho (`01c2bd9`, `70313d1`); `assets:check` OK, 65 assets |
-| Llevar el kit a la rama de render | Orquestador | **Siguiente** |
-| Integrar el kit en la sala de muestra y corregir los defectos del render v1 | Constructor Opus | Pendiente |
-| Capturas + métricas + panel de 5 críticos + `ronda-1/diagnostico.md` | Críticos nuevos | Pendiente |
-| PR en borrador de `feat/R-03-camara-luz` | Orquestador | Pendiente (al cerrar la ronda) |
+| Tarea | Estado |
+|---|---|
+| Render v2 con el kit (`46ebee1`) | Hecho y verificado: typecheck, 120 tests, build. Capturas en `artifacts/ronda-1/render-v2/` (local; se regeneran con `npm run build && npm run capture -- --ronda 1`) |
+| Kit v2: Vigía (+ caminar desde clip v2), Sombra, Ana, interactuables | Hecho, `assets:check` OK (107 assets) |
+| Ajustes persistentes, aviso sin WebGL, pérdida de contexto | Fusionado en `feat/R-03-camara-luz`, **sin enchufar** en `main.ts`/`app.ts` |
+| Crítico Accesibilidad y código | Hecho: `ronda-1/accesibilidad-codigo.md` (sobre la v1) |
+| Crítico Rendimiento | Hecho: `ronda-1/rendimiento.md` |
+| Crítico Movimiento | Hecho: `ronda-1/movimiento.md` |
+| Crítico Estilo | Hecho: `ronda-1/estilo.md` |
+| **Crítico Diseño y lectura** | **Falta**: se cortó sin escribir informe. Relanzar |
+| `ronda-1/diagnostico.md` y `HALLAZGOS.md` | **Falta** |
+| Caminar de Daniel v2 y con lámpara | Clips generados y **medidos** (`video/medidas/*-v2.json`, `*-lampara-*.json` en la rama de fuentes); **falta cortar las celdas** |
+| Partículas y niebla | Rama `wip/R-03-particulas`, incompleta |
+| Medición real de rendimiento | Rama `wip/R-03-medicion`, incompleta |
 
-## Hallazgos abiertos
+## Hallazgos de la ronda 1 (resumen; detalle en cada informe)
 
-Ninguno del panel todavía. Defectos conocidos del render v1 (los declara el constructor): escena demasiado oscura frente a las láminas; la cara del muro norte se ilumina desde el plano del suelo; la sombra sale de la celda base y no de la columna dibujada; fuga de luz de ~8 px tras una columna de 1 tile; tramado y grano fuertes; el aplique cálido se funde con el cono; falta el contorno de oclusión de Daniel.
+Ningún crítico ha marcado bloqueantes. Los mayores:
+
+- **Estilo (render):** el núcleo del cono satura a casi blanco (ES-15; limitar a `L2 #FADF9E`); la luz cálida cubre el 27 % del cuadro frente al 3,5 % de la referencia, con cuatro focos que compiten (ES-17); la sombra ambiente es gris lavanda (30,29,41) en vez de casi negra `#0f1019` (ES-16); las gradaciones de los pisos 2 y 5 casi no se distinguen (ES-18, ΔE 5,6).
+- **Estilo (kit):** `cajas` y la `fregona` están en isométrico (ES-1); la fregona lleva `W3` pintado (ES-5); `sombra_retroceso` tiene púas (ES-2); `ana_frente_cabizbaja` se lee como fantasma de J-horror (ES-3, posible bloqueante; lo decide Diseño o Narrativa); Daniel usa ~25 colores por celda, con una franja naranja en el pecho de las celdas sur (ES-6: recuantizar con una subpaleta cerrada); abrigo del Vigía demasiado oscuro y con estrías (ES-4); columna que se lee hueca (ES-7); `muro_tapa` plana, sin la cadena de bloques del remate (ES-8); moqueta plana y madera que parece pizarra (ES-9).
+- **Movimiento:** deslizamiento del pie de 2,4 px al este y ~6 px al norte y al sur, cuando el objetivo es ≤ 1 (MV-1, MV-2: las celdas abren poco los pies; los clips v4 se pidieron para eso); no hay caminar con lámpara (MV-4); el modo `Reducir parpadeo` dura 3 s, por encima del tope de 2 s (MV-9: `durationS` 2,0 y `depth` 0,2); con `slotS` 1,1 el parpadeo se lee como corte de luz (MV-8, necesita decisión del GDD). La cámara cumple: jitter de 0,12 px y AC-02 sin salir de la sala.
+- **Rendimiento:** el nivel `baja` sólo ahorra un 12–14 % (RD-7); la escena medida no es el peor caso (RD-2); las cifras son el periodo del vsync y no el coste (RD-1); nada de lo medido vale para AC-06 en el móvil (RD-3).
+- **Accesibilidad y código:** los ajustes no persistían (ya resuelto en la rama, falta enchufarlo); `Reducir parpadeo` y el contraste reforzado sólo existen con `?debug` (AC-2); falta el veto al parpadeo en transiciones y con input crítico (AC-3); hay AC sin test (AC-5); no hay CI (AC-6); el anillo y el glifo de salida tienen las medidas escritas en el código (AC-7).
+- **Métricas que recalibrar:** M4 (proporción de oscuridad) da 94 %, pero la referencia `lobby-luz.jpg` mide 93 % con la misma definición, así que el objetivo de 55–80 % está mal puesto. M3 (distancia de histograma) sigue sin calcular.
 
 ## Pendiente de las personas
 
-- **William: responder a la G0 de la PR #3.** Lo que pide: partir R-03 en cuatro (B-1), declarar dependencias sin ADR (B-3: sólo WebGL, herramientas, vídeo, servicio de generación), rehacer AC-06 (B-4), añadir la salida al objetivo y a AC-01 (B-7), y acotar el estado «en curso» a lo no enmendado (B-8). B-2 y B-5 ya están resueltas por las fusiones de hoy (PLAN v2 en `main`, VS-16 resuelta).
-- **William y Mario: muros del layout del piso 1** (P1-18). El mapa usa muros de 1 tile y VS-19 pide 2 en el lado norte.
-- Mario: ADR-002 (`sharp`, `playwright`, `@types/node`; ffmpeg como binario del sistema para los clips) y enmienda de ADR-001 (sólo WebGL); claves y dueño de `display.json` y de los preajustes de atmósfera.
-- William y Mario: forma de la lámpara (linterna o farol), ascensor (el layout de Mario lo pone como decorado fuera de servicio, P1-11), rojo en el piso 5.
-- Acentos de `visual-style.md` §5.2 que aún no están en la paleta; reserva de `R2` frente a extintor y baliza.
+- **William y Mario:**
+  - Velocidad de Daniel (MV-3): a 80 px/s cada paso dura 0,29 s y los clips dan 0,5–0,77 s. Propuesta del crítico: unos 48 px/s. El GDD no la fija.
+  - Ana de frente (ES-3): retirar la celda o enseñar parte de la cara.
+  - Qué cuenta como «destello» para el parpadeo (MV-8).
+- **William:**
+  - Responder a la G0 de la PR #3: partir R-03 (B-1), los ADR (B-3) y qué queda «en curso» (B-8). B-4…B-7 ya están aplicados en la spec.
+  - P1-18: con muros de 1 tile no cabe la cara de 2 filas del muro norte.
+- **Mario:**
+  - ADR-002 (`sharp`, `playwright`, `@types/node`; ffmpeg como binario del sistema; servicio de generación fuera de `package.json`) y la enmienda de ADR-001 (sólo WebGL).
+  - Modelos del dispositivo Primario (P-04) y prueba en el móvil real con `medicion.html`.
+- Lámpara (linterna o farol), ascensor y rojo en el piso 5 (`LOCK.md`, «Por decidir»).
 
-## Siguiente acción
+## Traspaso — instrucción para la sesión de Mario
 
-1. Publicar `visual/R-03-kit-piso-1` y abrir su PR en borrador.
-2. Fusionarla en `feat/R-03-camara-luz` y comprobar `npm run assets:check` allí.
-3. Reanudar al constructor de render: kit real en la sala de muestra (bloques de 64×64, props ordenados en Y, Daniel con fase por distancia) y defectos de la lista.
-4. `npm run build` + `npm run capture -- --ronda 1`, métricas y panel de cinco críticos.
+Pega esto como encargo a tu sesión (Claude Fable), con el repo `umbral` clonado:
+
+> Continúa la ronda 1 de R-03 de Umbral en el punto en que la dejó la sesión de William. Lee, en este orden: `AGENTS.md`, `docs/qa/rondas/ESTADO.md` (este archivo), `docs/qa/rondas/RUBRICA.md` y los cuatro informes de `docs/qa/rondas/ronda-1/`. Trabaja en paralelo: un `git worktree` por constructor, con archivos disjuntos. El pipeline de assets va con un modelo barato, el render y los shaders con el más capaz, y cada crítico es un agente nuevo que no ve el razonamiento de quien construyó. Sólo el orquestador ejecuta git. Antes de cada commit, comprueba la rama con `git status -sb`. Commits `R-03: …` y PR en borrador.
+>
+> 1. **Preparar.**
+>    - `git fetch` y crea árboles para `feat/R-03-camara-luz` (base del render), `visual/R-03-kit-piso-1`, `wip/R-03-particulas` y `wip/R-03-medicion`.
+>    - Copia la rama huérfana `fuentes/R-03-generacion` dentro de `artifacts/` como explica su `LEEME.md`.
+>    - En el árbol del render: `npm ci`, `npm run typecheck && npm test && npm run build`, y regenera las capturas con `npm run capture -- --ronda 1` (usa el Chromium que ya tengas en la caché de Playwright).
+> 2. **Cerrar el panel de la ronda 1.**
+>    - Lanza el crítico «Diseño y lectura» (rúbrica §3) sobre las capturas `ambient-only`, `halo`, `worst-case-dark`, `high-contrast`, `emergency-flicker(-reduced)`, `oclusion-columna`, `lamp-cone-{N,E,S,W}` y `grade-piso-1`. Que mida él mismo el contraste de Daniel, el interactuable, la salida y los muros a ≤ 3 tiles: `metricas.json` mide medias de rectángulo y da 2,0 / 1,3 / 1,5 / 1,03, y el constructor da 3,5–6,4 de silueta. Informe en `ronda-1/diseno-lectura.md`.
+>    - Después escribe `ronda-1/diagnostico.md`: qué se corrige en la ronda 2, qué se revierte (con `git revert`) y qué se recalibra (M4, M3).
+>    - Pasa todos los hallazgos a `HALLAZGOS.md`.
+> 3. **Ronda 2, en paralelo:**
+>    - **(a) Render** (`feat/R-03-camara-luz`):
+>      - ES-15, ES-16, ES-17 y ES-18. Los valores van a `content/balance/light.json` y `content/atmosphere/`.
+>      - MV-9 y el veto al parpadeo en transiciones (AC-3).
+>      - Un nivel `baja` real (RD-7: gradiente sin polígonos de visibilidad).
+>      - Enchufar los ajustes: el parche está en la descripción de la PR de `feat/R-03-camara-luz`.
+>      - Fusionar y enchufar `wip/R-03-particulas` (sin parche escrito: va después de la composición con luz y antes de la viñeta y el escalado final).
+>    - **(b) Medición:** termina `wip/R-03-medicion`, ejecuta la captura con el escenario de peor caso y fusiónala.
+>    - **(c) Kit:**
+>      - Redibujar o regenerar `cajas` y `fregona` en ¾ ortogonal (ES-1, ES-5), `muro_tapa` (ES-8), `columna` (ES-7), `suelo_moqueta` y `suelo_madera` (ES-9), y `sombra_retroceso` sin púas (ES-2).
+>      - Recuantizar Daniel con una subpaleta cerrada (ES-6).
+>      - Rampa propia para el abrigo del Vigía (ES-4).
+>      - Cortar las celdas de caminar de Daniel desde los clips `video/v4` (ya medidos). Objetivo: deslizamiento ≤ 1 px. Añade `daniel_caminar_lampara_{e,s,n}_0…7` y `daniel_reposo_e`.
+>      - Si regeneras algo, que sea con referencias fijadas como entrada y diciendo «not isometric» de forma explícita. Registra cada trabajo en `FAL.md`.
+>    - **(d) Docs:** pasa las medidas del Vigía v2 y de la embestida de la Sombra (`assets/source/kit/kit-2.procedencia.json`) a `docs/design/art/amenazas.md`, y corrige `visual-style.md` §3 (remate de 8 + cara de 56).
+> 4. **Cerrar la ronda 2:**
+>    - Nuevas capturas, críticos de Estilo y de los criterios con métricas cambiadas, y diagnóstico.
+>    - Actualiza `ESTADO.md` y `BITACORA.md` al cerrar cada tarea, no al final.
+>
+> No resuelvas en código lo que figura como «Pendiente de las personas»: anótalo en la PR. Lo que implementes tú no lo apruebas tú (G3: William o una sesión QA distinta).
