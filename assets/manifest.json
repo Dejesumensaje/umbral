@@ -649,6 +649,18 @@
       "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
     },
     {
+      "id": "muro_tapa",
+      "path": "tiles/piso-1/muro_tapa.png",
+      "size": [
+        32,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "Derivado de muro_n_liso (filas medias del remate) con artifacts/tools/kit-remates.mjs"
+    },
+    {
       "id": "muro_n_puerta_abierta",
       "path": "tiles/piso-1/muro_n_puerta_abierta.png",
       "size": [
