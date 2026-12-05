@@ -4,7 +4,7 @@
 
 **Spec:** [../../specs/R-01-base-publicable.md](../../specs/R-01-base-publicable.md)
 **Estado QA:** _(lo rellena el revisor)_
-**Build/commit:** cambios sin commit sobre `eefd058` en `feat/R-01-base` (el sha que muestran las capturas locales es `eefd058` porque el árbol aún no tiene commit)   **PR:** _pendiente_   **Preview:** _pendiente: Netlify sin conectar_
+**Build/commit:** `d7df1a8` en `feat/R-01-base`, más el merge de `main` (2026-12-05: decisiones P-04, D-04, FPS y dueños; ADR-002). Las capturas headless muestran `eefd058` porque se hicieron antes del commit   **PR:** [#7](https://github.com/Dejesumensaje/umbral/pull/7)   **Preview:** **falla**. Netlify está conectado (cuenta de William), pero el deploy preview de la PR termina en error ([deploy](https://app.netlify.com/projects/umbral-videogame/deploys/6b144613d9905c454169a3ab)); el log sólo lo ve el dueño de la cuenta
 **Entorno de las pruebas locales:** macOS (darwin arm64), Node 24.17.0, npm 11.13.0, Chrome headless 158 (WebGL por software, no GPU real). Firefox headless no arrancó en este entorno (sandbox).
 **Verificado por:** _(lo rellena el revisor)_
 
@@ -35,7 +35,7 @@
 
 - [x] **Tests automatizados** (ver «Comandos ejecutados»): 5 archivos, 34 tests.
 - [x] **Evidencia visual headless** en [`headless/`](headless/). Chrome headless con WebGL por software. **No sustituye a las capturas de dispositivo real** que pide la spec.
-- [ ] Capturas en dispositivo real con `?debug` (Primario horizontal y vertical; iOS pestaña con barras visibles y ocultas; iOS pantalla de inicio horizontal y vertical; escritorio a dos tamaños) y vídeo de redimensionado: **pendientes** (Mario, tras conectar Netlify y fijar P-04).
+- [ ] Capturas en dispositivo real con `?debug` (Primario horizontal y vertical; iOS pestaña con barras visibles y ocultas; iOS pantalla de inicio horizontal y vertical; escritorio a dos tamaños) y vídeo de redimensionado: **pendientes**. Modelos fijados (P-04, cerrada); falta una preview que abrir en el móvil. Mientras Netlify falle, ver «Prueba en móvil sin Netlify».
 - [ ] Log de CI de una rama de sonda que viola la frontera: **pendiente** (requiere push). Cómo: rama `probe/R-01-frontera` con `src/Game/sonda.ts` que haga `import { Sprite } from 'pixi.js'` y use `window`; CI debe fallar en `typecheck` (capa 1) y en `test` (capa 2) nombrando `src/Game/sonda.ts`. La rama no se fusiona.
 
 ### Comandos ejecutados (salida resumida real)
@@ -103,18 +103,18 @@ Con emulación CDP (`setDeviceMetricsOverride`) la línea «lienzo» del overlay
 | ID | Resultado esperado | Resultado observado (borrador del responsable) | Estado |
 |---|---|---|---|
 | AC-01 | `npm ci` + `npm run build` con Node de `.nvmrc` terminan y producen `dist/` | Hecho en local desde limpio con Node 24.17.0 (salida arriba) | Verificado en local; falta el clon limpio del revisor |
-| AC-02 | CI verde y deploy preview de Netlify enlazada con Node de `.nvmrc` en el log | `ci.yml` y `netlify.toml` preparados; nada ejecutado en GitHub ni Netlify | **Pendiente** (PR + Netlify conectado) |
-| AC-03 | Primario (Chrome) horizontal con `?debug`: escala y ancho lógico según la regla, patrón sin deformar, sin scroll, sobrante `N0` | La regla está cubierta por AC-10; en headless el patrón es exacto a escala entera y el sobrante es `N0` | **Pendiente** (dispositivo; P-04) |
+| AC-02 | CI verde y deploy preview de Netlify enlazada con Node de `.nvmrc` en el log | CI de la PR #7 en verde: `typecheck, test, build` ([run 47546510940](https://github.com/Dejesumensaje/umbral/actions/runs/47546510940)); el log muestra `node: v24.17.0` (= `.nvmrc`). El deploy preview de Netlify **falla**: no hay enlace publicado ni log de Node de Netlify | **Pendiente** (parte de Netlify: William revisa el log) |
+| AC-03 | Primario (Chrome y Samsung Internet) horizontal con `?debug`: escala y ancho lógico según la regla, patrón sin deformar, sin scroll, sobrante `N0` | La regla está cubierta por AC-10; en headless el patrón es exacto a escala entera y el sobrante es `N0` | **Pendiente** (captura en el S23, los dos navegadores; necesita preview) |
 | AC-04 | Escritorio Chrome y Firefox: recalcula al redimensionar o cambiar DPR, sin deformar ni desbordar | Chrome headless: recalcula al cambiar tamaño y DPR. Firefox no se pudo probar aquí | **Pendiente** (Chrome y Firefox reales, vídeo) |
-| AC-05 | Aviso al estar en vertical en Primario e iOS; desaparece al girar; en escritorio una ventana alta no lo muestra | Emulación CDP: aviso en vertical táctil; desaparece al girar y recalcula; ventana de escritorio alta sin aviso | **Pendiente** (dispositivos) |
+| AC-05 | Aviso al estar en vertical en Primario e iOS; desaparece al girar; en escritorio una ventana alta no lo muestra | Emulación CDP: aviso en vertical táctil; desaparece al girar y recalcula; ventana de escritorio alta sin aviso | **Pendiente** (S23 y iPhone 14; necesita preview) |
 | AC-06 | El sha corto en consola coincide con la cabeza de la PR; con `?debug` también en el overlay | Local: `eefd058` en consola y overlay (= `git rev-parse --short HEAD`). En Netlify sale de `COMMIT_REF` | Verificado en local; **pendiente** en la preview |
 | AC-07 | Un archivo de `src/Game/` que importe `pixi.js` o algo de fuera, o use `window`/`document`, hace fallar CI nombrando el archivo | Sonda local: fallan las dos capas y nombran `src/Game/sonda.ts`. El fixture lo nombra el test | Verificado en local; **pendiente** el log de CI de la rama de sonda |
-| AC-08 | Safari iOS en pestaña con barras: canvas entero, sin scroll, recalcula al ocultar o mostrar barras | Escucha `visualViewport.resize/scroll`; no probado en iOS | **Pendiente** (iPhone; P-04) |
-| AC-09 | iPhone desde la pantalla de inicio: sin barras; en vertical, «Gira el móvil» | Manifest + metadatos Apple listos; no probado | **Pendiente** (iPhone) |
+| AC-08 | Safari iOS en pestaña con barras: canvas entero, sin scroll, recalcula al ocultar o mostrar barras | Escucha `visualViewport.resize/scroll`; no probado en iOS | **Pendiente** (iPhone 14; necesita preview) |
+| AC-09 | iPhone desde la pantalla de inicio: sin barras; en vertical, «Gira el móvil» | Manifest + metadatos Apple listos; no probado | **Pendiente** (iPhone 14; necesita preview) |
 | AC-10 | Cada fila de la tabla de visual-style §2 → escala, tipo y ancho lógico | `viewport.test.ts`: las 8 filas, también búfer y sobrante (coinciden con [validacion-escala-32px.md](../../qa/validacion-escala-32px.md) §1) | Verificado en local (test) |
-| AC-11 | Viewport CSS, DPR y UA de iOS (pestaña, barras visibles) y Primario; mínimo soportado | El overlay muestra esos datos; falta medir | **Pendiente** (dispositivos; P-04; D-04 si un viewport es más estrecho y el otro más bajo) |
+| AC-11 | Viewport CSS, DPR y UA de iOS (pestaña, barras visibles) y Primario (Chrome y Samsung Internet); mínimo soportado por dimensión (D-04) | El overlay muestra esos datos; falta medir | **Pendiente** (S23 e iPhone 14; necesita preview) |
 
-Mínimo soportado medido (AC-11): _pendiente_. Con los dos valores, se pide a William que lo lleve a visual-style §2.
+Mínimo soportado medido (AC-11): _pendiente_. Se compara por dimensión (D-04, cerrada): ancho mínimo = el menor de los anchos y alto mínimo = el menor de los altos, entre la pestaña de Safari del iPhone 14 y Chrome y Samsung Internet del S23. Con los valores, se pide a William que lo lleve a visual-style §2.
 
 ## Gates
 
@@ -130,17 +130,29 @@ Mínimo soportado medido (AC-11): _pendiente_. Con los dos valores, se pide a Wi
 - [ ] Entrada táctil y teclado: no aplica en R-01 (sin entrada)
 - [ ] Ruta crítica anterior afectada: no aplica (primera receipt de código)
 
-## Pasos de Netlify para Mario (requiere acceso humano a la cuenta)
+## Netlify: qué falta (dueño de la cuenta: William)
 
-1. En Netlify: **Add new project → Import an existing project → GitHub** y autoriza la app de Netlify sobre `Dejesumensaje/umbral` (sólo ese repo).
-2. Rama de producción: `main`. Netlify lee `netlify.toml`: comando `npm run build`, publicación `dist`, `NODE_VERSION = 24.17.0`. No pongas otro comando ni otra versión en la UI: el archivo manda.
-3. **Project configuration → Build & deploy → Continuous deployment → Deploy Previews**: «Any pull request against your production branch». Activa también los comentarios en la PR (Netlify bot), así el enlace queda en la PR (AC-02).
-4. Lanza el primer deploy. En el log debe aparecer `Now using node v24.17.0`; guarda ese tramo para AC-02.
-5. Abre la PR de `feat/R-01-base` y espera la preview: `https://deploy-preview-<n>--<proyecto>.netlify.app/?debug`. Comprueba en consola `[umbral] build <sha7>` = cabeza de la PR (AC-06).
-6. Anota la URL de preview en este receipt y en STATUS.md (tu fila).
-7. Para AC-02/AC-07 abre después la rama de sonda (ver «Evidencia») y enlaza el log de CI fallido.
+Netlify ya está conectado al repo: la PR #7 dispara un deploy preview, pero falla. Mario no tiene acceso al log; lo revisa William.
 
-**Capturas que faltan (Mario):** registrar en `dispositivos.md` los modelos de Primario e iOS (P-04) con el overlay `?debug`: Primario en horizontal y vertical; iPhone en pestaña de Safari con barras visibles y ocultas; iPhone desde la pantalla de inicio en horizontal y vertical (anotar si iOS deja fijar la horizontal; riesgo de la spec); escritorio Chrome y Firefox a dos tamaños y un vídeo corto de redimensionado y zoom. Anotar el tiempo de carga de la preview (informativo, GDD §9). Para ver el patrón sin el overlay encima, cargar sin `?debug`.
+1. Abrir el log del [deploy fallido](https://app.netlify.com/projects/umbral-videogame/deploys/6b144613d9905c454169a3ab) y pegar en la PR #7 el tramo del error.
+2. Comprobar en **Project configuration → Build & deploy** que la UI no sobrescribe `netlify.toml`: base directory vacío, comando `npm run build`, publicación `dist`, sin `NODE_VERSION` distinto de `24.17.0` en las variables de entorno. El archivo manda.
+3. Relanzar el deploy de la PR (**Retry deploy**). En el log debe aparecer `Now using node v24.17.0`; ese tramo es la evidencia de AC-02.
+4. Con la preview en verde: `https://deploy-preview-7--umbral-videogame.netlify.app/?debug`. Comprobar en consola `[umbral] build <sha7>` = cabeza de la PR (AC-06) y anotar la URL aquí y en STATUS.md.
+5. Para AC-07, abrir la rama de sonda (ver «Evidencia») y enlazar el log de CI fallido.
+
+Si el error está en el código o en `netlify.toml`, lo corrige Desarrollo en esta rama.
+
+## Prueba en móvil sin Netlify (provisional)
+
+Mientras la preview falle, Mario puede ver el build de producción en el S23 y el iPhone 14 desde su Mac, en la misma red wifi:
+
+```sh
+npm run build && npm run preview -- --host
+```
+
+Vite muestra una dirección `Network: http://<ip-del-mac>:4173/`; abrirla en el móvil con `?debug`. Sirve para adelantar las capturas, registrar versiones en `dispositivos.md` y medir el viewport (AC-03, AC-05, AC-08, AC-09, AC-11). **No cierra esos AC:** la spec pide la preview de Netlify (AC-02 y AC-06 la nombran) y el sha que muestra es el local. Si se quiere aceptar esta vía como evidencia, hay que enmendar la spec de R-01 en esta PR. Riesgo: es HTTP, no HTTPS; el modo pantalla de inicio de iOS (AC-09) puede no comportarse igual que en la preview.
+
+**Capturas que faltan (Mario):** con el overlay `?debug`, rellenar en `dispositivos.md` las versiones de SO y navegador (modelos ya fijados, P-04): S23 en Chrome y en Samsung Internet, en horizontal y vertical; iPhone 14 en pestaña de Safari con barras visibles y ocultas, y desde la pantalla de inicio en horizontal y vertical (anotar si iOS deja fijar la horizontal; riesgo de la spec); escritorio Chrome y Firefox a dos tamaños y un vídeo corto de redimensionado y zoom. Anotar el tiempo de carga de la preview (informativo, GDD §9). Para ver el patrón sin el overlay encima, cargar sin `?debug`.
 
 ## Desviaciones de la spec y decisiones tomadas
 
@@ -161,10 +173,10 @@ Mínimo soportado medido (AC-11): _pendiente_. Con los dos valores, se pide a Wi
 ## Preguntas abiertas
 
 - **Spec — AC-07 «módulo de fuera de `src/Game/`»:** desde R-02 el núcleo necesita valores de `content/balance/*.json`. Tal como está, el detector rechaza `import … from '../../content/…'`. Propuesta: los datos se cargan en `src/Client` y se pasan al núcleo como parámetros (el núcleo no importa JSON). Si se prefiere permitir `content/`, hay que enmendar AC-07.
-- **VS-01** (ancho 640–800) sigue abierta: la implementación usa 800 de `display.json`; cambiar el número no toca el código.
+- **VS-01** sigue abierta (Mario + William): A, 320 × 180 y tile 16, o B, 640 × 360 y tile 32. La implementación usa 640 × 360 y ancho hasta 800 de `display.json`. Ya dibuja el mundo a resolución lógica en una textura, como piden las dos propuestas. Con la A cambian los números de `display.json` y las filas de AC-10 (tabla de visual-style §2); con la B, sólo si se fija el ancho. Bloquea los casos de pantalla ancha de AC-03, AC-08 y AC-10.
 - **VS-02** (escala < 1): sin definir. Ejemplo: una ventana de escritorio de 600 × 900 da ×0,938 fraccionaria.
 - **VS-18:** 0,08 adoptado en `display.json`; falta anotarlo como cerrado en visual-style.
-- **Dueño de `display.json`** (C-7 del informe G0): sin resolver. Lo creó Desarrollo con los valores de visual-style §2.
+- ~~Dueño de `display.json`~~ **Resuelto (2026-12-05):** es del rol Desarrollo; el rol Visual aprueba los valores visuales (PLAN §2).
 - **Manifest:** ¿añadir `"orientation": "landscape"`? La spec no lo pide e iOS lo ignora; se dejó fuera.
 - **Harness §4** pedía fijar los mínimos de viewport antes de R-01; con D-04 se fijan dentro (AC-11). Señalarlo en la PR.
 - **AGENTS.md («Comandos»):** pendiente de la PR `docs/` aparte (spec §Alcance). Los comandos ya están en README.
