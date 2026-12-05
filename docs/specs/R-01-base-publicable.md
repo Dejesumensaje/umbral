@@ -22,6 +22,7 @@
 - Modo debug con el parámetro de URL `debug` (`?debug`): overlay en la capa de UI con sha corto, viewport CSS, DPR, escala (entera o fraccionaria) y ancho lógico. El sha corto se escribe además siempre en consola.
 - Un test unitario trivial del núcleo puro.
 - **Cambio de alcance (D-02, cierra P-02):** iOS se verifica en dos modos, pestaña de Safari y abierto desde la pantalla de inicio. Motivo: quien llega por un enlace no instala el juego. Para el segundo modo entra sólo lo mínimo: manifest web (`display: standalone`) y los metadatos de Apple que necesite la versión de iOS del dispositivo.
+- **Medición del viewport mínimo (D-04, VS-02):** no se fija un número antes. Se registra el viewport CSS en horizontal de la pestaña de Safari del rol Compatibilidad iOS y de Chrome en el rol Primario. El mínimo soportado es el menor de los dos; se anota en el receipt y se pide a William que lo lleve a visual-style §2.
 
 ## Fuera de alcance
 - Movimiento, entrada, sprites, audio, luz (R-02/R-03).
@@ -46,18 +47,21 @@
 8. **AC-08** — Given la preview en una pestaña de Safari del rol Compatibilidad iOS, en horizontal y con las barras de Safari visibles, When carga y cuando las barras se ocultan o reaparecen, Then el canvas se ve entero, sin scroll ni nada tapado por las barras, y la escala corresponde al viewport visible según [visual-style §2](../design/visual-style.md).
 9. **AC-09** — Given la preview añadida a la pantalla de inicio del rol Compatibilidad iOS, When se abre desde su icono, Then se abre sin barras del navegador; en horizontal se ve el canvas con la escala de visual-style §2 y en vertical aparece el aviso de girar.
 10. **AC-10** — Given cada fila de la tabla de ejemplos de visual-style §2 y los valores de `display.json`, When se evalúa la función de viewport, Then devuelve la escala, el tipo (entera o fraccionaria) y el ancho lógico de esa fila (test unitario).
+11. **AC-11** — Given la preview con `?debug` en horizontal en la pestaña de Safari de Compatibilidad iOS (barras visibles) y en Chrome del Primario, When se lee el overlay, Then el receipt registra el viewport CSS de cada uno y el mínimo soportado, que es el menor de los dos.
 
 ## Casos límite
 - Barras del navegador que aparecen/desaparecen (`dvh`/`visualViewport`): se recalcula (AC-08).
 - Notch y áreas seguras: `viewport-fit=cover`; el mundo puede quedar bajo la muesca, la UI respeta `env(safe-area-inset-*)` (visual-style §2).
 - DPR alto: el búfer se dimensiona en px físicos y el navegador nunca reescala el canvas por un factor no entero. Si hace falta limitarlo por rendimiento, se usa la regla de [render-notas §3](../design/research/render-notas-tecnicas.md) (divisor entero); el umbral se decide con datos de R-03.
 - Cambio de DPR en caliente (zoom, otro monitor): se recalcula (AC-04).
+- Viewport por debajo del mínimo medido, o área física menor que la base lógica (escala < 1): sin definir (VS-02, abajo).
 - Refresh directo en la URL de preview.
 
 ## Evidencia esperada
 - Salida de CI enlazada y URL de preview.
 - `npm test`: función de viewport (AC-10), núcleo trivial y frontera (AC-07, con un fixture que el detector debe nombrar). Log de CI de una rama de sonda que viola la frontera.
 - Capturas con `?debug`: Primario en horizontal y vertical; Compatibilidad iOS en pestaña (barras visibles y ocultas) y desde la pantalla de inicio (horizontal y vertical); escritorio a dos tamaños. Vídeo corto de redimensionado.
+- Receipt: viewport CSS medidos y mínimo soportado (AC-11), con modelo y versión de cada dispositivo.
 - Lista de verificación: ADR-001 completa y coherente con `.nvmrc`, `engines` y lockfile; carpetas del harness §8; scripts en `README.md`; refresh directo en la preview sin error; tiempo de carga de la preview anotado (informativo, línea base de [GDD §9](../design/gdd.md)).
 - Los AC que citan un rol de dispositivo no pasan G2/G3 mientras su modelo esté «pendiente» en `dispositivos.md` (P-04).
 
@@ -67,6 +71,7 @@
 - Textos `title` y `rotateNotice` de William. Hasta entonces, placeholder marcado como tal.
 - Conectar el repo a Netlify requiere acceso de un humano a la cuenta; el agente prepara `netlify.toml` y documenta el paso.
 - Riesgo (AC-09): no está confirmado que iOS permita fijar la orientación horizontal al abrir desde la pantalla de inicio. Se prueba en el dispositivo y se anota en el receipt; el AC no depende de ello.
+- Proceso: harness §4 pide fijar «mínimos de viewport» **antes** de R-01; con D-04 se fijan **dentro** de R-01 (AC-11). Se señala en la PR; el harness no se edita aquí.
 - Riesgo (VS-17): temblor o píxeles desiguales a escala fraccionaria. R-01 sólo lo ve en el patrón de prueba; la validación con arte real es de R-03.
 
 ### Decisiones abiertas que bloquean
@@ -74,5 +79,7 @@
 |---|---|---|---|
 | VS-16, VS-01 | Cierre formal en visual-style de tile 32, base 640×360 y ancho 640–800 (Mario ya lo adopta en D-03) | William | AC-03, AC-04, AC-08, AC-09, AC-10 y los valores de `display.json` |
 | VS-18 | Umbral de pérdida para la escala entera: Mario adopta el de §2 en D-03; falta anotarlo como cerrado en visual-style | William (registro) | AC-10 |
-| P-04 | Modelos de Primario y Compatibilidad iOS | Mario | G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
+| P-04 | Modelos de Primario y Compatibilidad iOS | Mario | AC-11 (no se puede medir sin ellos) y G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
+| D-04 | Qué es «el menor» si un viewport es más estrecho y el otro más bajo | Mario | AC-11, sólo en ese caso |
+| VS-02 | Qué se muestra por debajo del mínimo (escala < 1): ¿aviso? | William + Mario | Caso límite de AC-04 (ventana muy pequeña) |
 | C-7 | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
