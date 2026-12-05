@@ -74,4 +74,10 @@ Daniel destruye el registro y abandona Umbral. En casa, una lámpara parpadea y 
 4. Las notas no explican todo. La geometría, los bloqueos y los objetos cuentan la mayor parte de la historia.
 5. El final elegido debe depender de una interacción clara, no de una decisión escondida.
 
+## Anexo — Títulos archivados
+
+El título fijado es **Umbral**. Los siguientes se exploraron y **no se usan** en código, UI ni assets: *Donde Mueren las Luces* (título de trabajo hasta v0.3), *Después del Apagón*, *Luz de Emergencia*, *Los que Quedaron*, *La Puerta de Atrás*, *Última Señal*, *Donde Termina la Luz*, *Nadie Baja Solo*, *Sin Salida*, *El Piso de Nadie*, *Vigilia*, *Bajo la Torre*, *La Última Salida*, *Apartamentos Vacíos*, *No Cierres la Puerta*.
+
+---
+
 Todo texto del juego (notas, prompts, UI) pasa por la skill [`anti-slop-game`](../../.agents/skills/anti-slop-game/SKILL.md) antes de integrarse.

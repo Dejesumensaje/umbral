@@ -27,7 +27,9 @@ Trabajamos con Spec-Driven Development: **spec → implementación → receipt**
 - PR pequeña: enlaza spec, lista evidencia, contiene sólo el alcance de la receipt.
 - Merge con squash, preservando `R-XX` en el título.
 - Un único dueño por archivo de contrato durante una receipt. Niveles y assets se añaden como archivos nuevos, no editando un monolito.
-- Máximo dos receipts activas por persona.
+- Máximo dos receipts activas por persona; un agente trabaja una receipt por sesión.
+- Dependencias nuevas sólo con un ADR (ver ADR-001).
+- Valores numéricos de juego en `content/balance/`, no en el código.
 
 ## Assets
 

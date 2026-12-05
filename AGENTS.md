@@ -1,6 +1,8 @@
 # Umbral — instrucciones para agentes
 
-Survival horror 2D de píxel, cenital/¾, para navegador (móvil horizontal primero, teclado en escritorio). El título del juego es **Umbral** —ya no *Donde Mueren las Luces*—; el edificio se llama igual. Idioma de trabajo y del juego: español.
+Survival horror 2D de píxel, cenital/¾, para navegador (móvil horizontal primero, teclado en escritorio). El título del juego es **Umbral** —ya no *Donde Mueren las Luces*; no uses el título antiguo en código, UI ni assets—; el edificio se llama igual. Idioma de trabajo y del juego: español.
+
+**Stack:** TypeScript `strict` + Vite + PixiJS + Vitest, Netlify, GitHub ([ADR-001](docs/adr/ADR-001-stack-y-renderer.md)). **Agente constructor:** Claude Fable 5.2.
 
 ## Antes de tocar nada
 
@@ -12,26 +14,30 @@ Survival horror 2D de píxel, cenital/¾, para navegador (móvil horizontal prim
    - Proceso, roles, arquitectura, gates → [docs/harness.md](docs/harness.md)
    - Decisiones técnicas → `docs/adr/`
 
-Si encuentras una contradicción entre documentos, no la resuelvas en el código: señálala y propón el cambio en el documento canónico.
+El GDD manda sobre el juego; el harness, sobre el proceso. Si encuentras una contradicción o un dato que falta, **detente y pregúntalo en el PR; no inventes el valor** ni lo resuelvas en el código.
 
 ## Reglas de trabajo (SDD)
 
+- **Una receipt por sesión y por rama.**
 - Implementa **sólo** lo que está en el alcance de la spec. Lo que falte o sobre se anota en la spec, no se improvisa.
 - Si el alcance cambia, se actualiza la spec en la misma PR.
 - Una receipt se cierra con evidencia en `docs/receipts/R-XX/receipt.md` (plantilla en `docs/receipts/_plantilla.md`) y los gates G0–G4 aplicables. Nunca se cierra por conversación.
-- Quien implementa no aprueba su propio receipt. QA (otra persona u otro agente) verifica.
+- Quien implementa no aprueba su propio receipt. G3 lo cierra una persona o una sesión de revisión que no escribió ese código.
+- No añadas dependencias fuera de ADR-001 sin un ADR nuevo.
+- Todo valor numérico de juego (velocidades, rangos, cargas, tiempos) va en `content/balance/`, nunca en el código. Los textos del juego, en `content/`.
 - Actualiza `docs/STATUS.md` cuando una receipt cambia de estado.
 - `main` siempre ejecutable. Ramas `feat/R-XX-slug`, `visual/R-XX-slug`, `qa/R-XX-slug`. Commits con el ID: `R-02: colisión por ejes separados`. Detalle en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Reglas de diseño que no se negocian
 
 - Teclado y tacto emiten los mismos comandos de dominio. Prompts enlazados a IDs de acción, nunca «Pulsa [E]» en duro.
-- Núcleo de juego puro (sin DOM/canvas) y testeable; render, input, audio y storage son adaptadores.
+- Núcleo de juego en `src/Game/`: TypeScript puro, sin PixiJS ni DOM, testeado con Vitest. Render, input, audio y storage son adaptadores.
 - Niveles, objetos, palabras e interacciones son **datos** en `content/`, no lógica específica.
 - La oscuridad nunca oculta a Daniel, colisiones próximas, el interactuable seleccionado ni la salida.
 - Parpadeo ≤ 2 s y desactivable (`Reducir parpadeo`). Ninguna información crítica depende sólo del audio o del color.
 - Sin combate: el empuje gana distancia, no mata. Contacto con amenaza → reinicio en punto seguro, sin derrota encadenada.
 - Todo asset entra en `assets/manifest.json` con autor, licencia y `placeholder` si es temporal.
+- Guardado local mínimo (`localStorage`): último punto seguro, palabras y objetos. Sin nube.
 - Fuera de alcance del MVP (GDD §8): multijugador, armas, crafteo, peso de inventario, procedural, gamepad, voces extensas, logros, monetización.
 
 ## Texto y UI del juego
@@ -48,4 +54,4 @@ Todo texto visible (notas, prompts, menús, bitácora, epílogos) pasa por la sk
 
 ## Comandos
 
-_Pendientes de R-01 / ADR-001._ Cuando existan, documentarlos aquí y en el README: instalar, desarrollo, build, test, validar contenido.
+_Se crean en R-01._ Previstos: `npm run dev`, `npm run build`, `npm run preview`, `npm test`, `npm run typecheck`. Al existir, documentarlos aquí y en el README con la versión de Node de `.nvmrc`.

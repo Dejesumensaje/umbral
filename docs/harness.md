@@ -1,33 +1,41 @@
 # Umbral — Harness de arranque
 
-> **Estado:** v0.3 (adaptado del borrador v0.2 *Donde Mueren las Luces*)
+> **Estado:** v0.4 (integra el harness v0.3 con el título fijado *Umbral*)
 > **Plataforma inicial:** navegador, móvil en horizontal primero; teclado en escritorio
-> **Tecnología acordada:** Fable 5.2 (pendiente de confirmar en [ADR-001](adr/ADR-001-stack-y-renderer.md)); publicación continua en Netlify; código y trazabilidad en GitHub
+> **Agente de construcción:** Claude Fable 5.2 (modelo de IA que escribe el código; *no* es el lenguaje ni el compilador)
+> **Stack técnico:** TypeScript (modo estricto) + Vite + PixiJS como renderer 2D; Vitest para pruebas; publicación continua en Netlify; código y trazabilidad en GitHub ([ADR-001](adr/ADR-001-stack-y-renderer.md))
 > **Modo de trabajo:** Spec-Driven Development (SDD) con *receipts* pequeñas, independientes y verificables
 
 ## 0. Fuentes de verdad y precedencia
 
 | Tema | Documento canónico |
 |---|---|
-| Reglas de juego, controles, sistemas, casos de uso, métricas | [design/gdd.md](design/gdd.md) |
+| Reglas de juego, controles, objetos, amenazas, casos de uso, métricas | [design/gdd.md](design/gdd.md) |
 | Historia, personajes, criaturas, finales, reglas narrativas | [design/narrative.md](design/narrative.md) |
 | Proceso, roles, arquitectura, receipts, gates, backlog | este documento |
+| Decisiones técnicas | [adr/](adr/) |
 | Texto y UI dentro del juego | skill [`anti-slop-game`](../.agents/skills/anti-slop-game/SKILL.md) |
 | Estado de cada receipt | [STATUS.md](STATUS.md) |
 
-Si dos documentos se contradicen, gana el de la tabla para ese tema y se abre un cambio pequeño para alinear el otro. No se resuelven contradicciones en el código.
+**El GDD manda sobre el juego; el harness manda sobre el proceso.** Si se contradicen sobre el juego, gana el GDD. El agente señala la contradicción en el PR; no la resuelve en silencio ni en el código.
 
-### Cambios respecto a v0.2
+### Historial de cambios
 
-- **Título fijado: *Umbral*** (mismo nombre que el edificio). Se elimina la lista de nombres candidatos.
-- Controles alineados con el GDD: `F` lámpara, `Q` defensa/empuje (v0.2 tenía `F`/clic para defensa).
-- MVP con **dos finales** (Revelar / Callar) según la historia; v0.2 decía «un final».
-- Duración 25–35 min (GDD); v0.2 decía 20–35.
-- La historia detallada vive en `design/narrative.md`; aquí sólo queda el resumen por piso.
+**v0.4**
+- Título fijado: ***Umbral*** (mismo nombre que el edificio). *Donde Mueren las Luces* y los demás títulos explorados quedan archivados en `design/narrative.md` y no se usan en código, UI ni assets.
+- MVP con **dos finales** (Revelar / Callar), según GDD CU-09 y la historia.
+- La historia detallada vive sólo en `design/narrative.md`; aquí queda el resumen por piso.
+
+**v0.3**
+1. «Fable 5.2» se redefine como el **agente** que construye; el lenguaje pasa a ser TypeScript y el renderer queda fijado (ADR-001).
+2. Jerarquía de documentos: el GDD manda sobre el juego; el harness, sobre el proceso.
+3. Controles, duración, defensa, tablero de palabras y guardado local alineados con el GDD v1.0.
+4. Se retira la tabla de nombres alternativos.
+5. Reglas de revisión para el agente de IA (no se autoaprueba); ruta de plantilla de receipt corregida.
 
 ## 1. Cómo usar este harness
 
-Antes de construir una función, se redacta una spec corta; después se implementa sólo lo especificado y se adjunta un **receipt** que permite comprobar el resultado sin interpretar intenciones.
+Antes de construir una función se redacta una spec corta; después se implementa sólo lo especificado y se adjunta un **receipt** que permite comprobar el resultado sin interpretar intenciones.
 
 El objetivo no es producir todo el juego de una vez, sino alcanzar, una a una, pruebas jugables pequeñas: moverse en una habitación, recoger una palabra, encender una lámpara, cruzar un obstáculo, sobrevivir a una criatura y conectar cinco pisos. Cada receipt cerrada deja una versión que se puede ejecutar, revisar y revertir.
 
@@ -49,14 +57,29 @@ des por terminada una función sin un receipt pequeño y reproducible. Mantén e
 jugable en cada integración.
 
 Optimiza primero para móvil horizontal con controles táctiles, y ofrece teclado en
-escritorio. Versiona en GitHub y publica previews/producción en Netlify. Usa datos,
-bocetos Markdown/ASCII y sprites temporales versionados hasta que el arte se cierre.
+escritorio. Implementa en TypeScript estricto con Vite y PixiJS; la lógica de juego vive
+en un núcleo TypeScript puro, sin dependencias de PixiJS ni del DOM. Versiona en GitHub y
+publica previews/producción en Netlify. Usa datos, bocetos Markdown/ASCII y sprites
+temporales versionados hasta que el arte se cierre.
+
+El GDD (docs/design/gdd.md) define el juego y prevalece sobre este prompt en reglas,
+controles y contenido. Si encuentras una contradicción o un dato que falta, detente y
+pregúntalo en el PR; no inventes el valor.
 
 Roles: Visual define la lectura, los assets y los mapas; Desarrollo implementa sistemas,
 datos e integración; Control/QA define pruebas, verifica receipts y protege rendimiento,
 accesibilidad y regresiones. Cada receipt tiene un único responsable y una revisión de
-otra persona o agente.
+otra persona o de otra sesión de agente que no haya escrito ese código.
 ```
+
+### Reglas para el agente constructor (Claude Fable 5.2)
+
+- Trabaja **una receipt por sesión/rama**; lee primero su spec, el GDD y los ADR vigentes.
+- No amplía alcance: lo que no esté en la spec va a «Decisiones/seguimiento» del receipt.
+- No se autoaprueba: el gate G3 lo cierra una persona o una sesión de revisión independiente.
+- No añade dependencias fuera de las del ADR-001 sin un ADR nuevo.
+- Todo valor numérico de juego (velocidades, rangos, cargas, tiempos) va en `content/balance/`, nunca dentro del código.
+- Si falta un dato o hay contradicción, se detiene y lo pregunta en el PR; no inventa el valor.
 
 ## 2. Visión y pilares
 
@@ -67,6 +90,10 @@ otra persona o agente.
 - **Protagonista:** Daniel Reyes
 - **Hermana desaparecida:** Ana Reyes
 - **Frase del MVP:** «NO VUELVAS A CERRAR LA PUERTA»
+
+### Premisa jugable
+
+Daniel recorre un edificio que parece recordar a quienes vivieron allí. Para salir, debe reconstruir una frase a partir de **palabras-pista** encontradas en apartamentos, pasillos y zonas clausuradas. Cada palabra añade significado narrativo y, cuando corresponde, abre una interacción concreta. El inventario no es acumulación: cada objeto responde a un problema espacial o de supervivencia visible.
 
 ### Pilares innegociables
 
@@ -90,27 +117,44 @@ Píxel de contorno oscuro, figuras compactas, materialidad industrial/urbana y p
 | 4 objetos: llave, lámpara, tabla, extintor | Decenas de consumibles o combinaciones complejas |
 | Vigía y Sombra, esquivar y una defensa de 2 usos por punto seguro | IA de escuadrón, jefes complejos o arsenal |
 | Palabras-pista y tablero de misterio | Diálogos ramificados extensos/voz |
-| Táctil horizontal + teclado | Multijugador, guardado en nube, mandos (gamepad) en v1 |
+| Táctil horizontal + teclado; guardado local mínimo | Multijugador, guardado en nube, mandos (gamepad) en v1 |
 | Una ruta crítica, dos finales y reinicio en punto seguro | Varias campañas, New Game+ o logros |
 
 **Regla de alcance:** una idea nueva entra sólo si reemplaza algo de alcance equivalente o aparece como receipt posterior al vertical slice.
 
-> Nota: la skill `anti-slop-game` incluye guía de gamepad. Mientras el gamepad esté fuera de alcance, se aplica sólo la parte de teclado/tacto; los prompts igualmente se enlazan a IDs de acción, no a teclas.
+> La skill `anti-slop-game` incluye guía de gamepad. Mientras el gamepad esté fuera de alcance, se aplica sólo la parte de teclado/tacto; los prompts igualmente se enlazan a IDs de acción, no a teclas.
 
-## 4. Supuestos y decisiones pendientes
+## 4. Decisiones
+
+### Cerradas
+
+| Tema | Decisión | Fuente |
+|---|---|---|
+| Título | *Umbral* | Decisión del equipo (v0.4) |
+| Stack | TypeScript estricto + Vite + PixiJS + Vitest; Netlify; GitHub. Versiones exactas fijadas en ADR-001 durante R-01 | Harness v0.3, ADR-001 |
+| Duración | Una sesión de 25–35 min | GDD §1 |
+| Defensa | Empuje/interrupción con `Q` o botón secundario; 2 usos por punto seguro; no mata | GDD §3, §4.3 |
+| Lámpara | Interruptor libre con `F` o botón contextual; atrae a la Sombra | GDD §3, §4.3 |
+| Palabras | Tablero de fichas, no se teclean; frase `NO VUELVAS A CERRAR LA PUERTA` | GDD §4.6 |
+| Finales | Dos: `Transmitir` (Revelar) y `Destruir registro` (Callar) | GDD CU-09, historia |
+| Guardado | Local mínimo (`localStorage`): último punto seguro, palabras y objetos, para `Continuar` (CU-01). Sin nube | GDD CU-01 |
+| Idioma | Español para el MVP; los textos van en `content/` para traducir después | Harness v0.3 |
+
+### Pendientes
+
+No bloquean el armazón; se confirman antes de la receipt indicada.
 
 | Supuesto inicial | Confirmar antes de | Decisión que falta |
 |---|---|---|
-| «Fable 5.2» es el compilador F#→JavaScript | R-01 | Confirmar stack. Si es Fable (F#), requiere .NET SDK en las máquinas y en CI. Registrar en ADR-001 |
-| Renderer 2D web mantenible (WebGL vía librería o Canvas 2D) | R-01 | Biblioteca/renderer concreto tras un spike breve (ADR-001) |
-| Resolución base 1280×720, adaptable a móviles horizontales | R-01 | Mínimos de viewport y estrategia de escalado/letterbox |
-| Cámara cenital/¾ con seguimiento suave por sala | R-03 | Vista exacta y tamaño lógico de tiles |
-| Sesión de 25–35 min con puntos seguros | R-06 | Si `Continuar` (CU-01) usa guardado local en el MVP |
-| Defensa = empuje con herramienta improvisada, 2 usos por punto seguro | R-05 | Objeto concreto y feedback |
+| Resolución base 1280×720 (16:9), adaptable a móviles horizontales | R-01 | Mínimos de viewport y estrategia de escalado/crop seguro |
+| Cámara cenital/¾ con seguimiento suave por sala | R-02 | Tamaño lógico de tile (necesario para colisiones) y vista exacta |
+| Parpadeo ≤ 1–2 s y nunca más de 3 destellos por segundo | R-03 | Validar con `Reducir parpadeo` |
+| Abrir la bitácora pausa el mundo (como la pausa real) | R-04 | Confirmar si pausa o deja correr el tiempo |
+| La defensa no ocupa espacio de inventario; llave y tabla se consumen al usarse | R-04 | Confirmar que nunca hay más de 4 objetos a la vez |
 | Audio original mínimo o con licencia clara | R-05 | Fuente/licencias de SFX y música |
-| Palabras se ordenan en un tablero, no se teclean | R-08 | Idioma(s) del MVP (español primero) |
+| La Sombra no reacciona a la luz del fuego del piso 4 | R-07 | Decidir si el fuego la atrae |
 
-**Preguntas para después del arranque:** grado de violencia/clasificación, idiomas, licencias de referencias visuales, analítica/cookies y dominio de Netlify. No bloquean R-01 a R-03.
+**Preguntas para después del arranque:** grado de violencia, licencias de referencias visuales, analítica/cookies y dominio de Netlify. No bloquean R-01 a R-03.
 
 ## 5. Pisos (resumen)
 
@@ -130,36 +174,56 @@ Cada piso introduce una lectura visual propia, una interacción principal y una 
 
 - **Mapa diegético incompleto:** cada piso revela sólo las habitaciones visitadas; una marca muestra el último punto seguro.
 - **Luz con coste cualitativo, no una barra más:** la lámpara revela rutas/interactuables y atrae a la Sombra; se apaga en cualquier momento.
+- **Palabras con doble función:** dos o tres actúan como «clave semántica» para una interacción concreta (p. ej. `NO` en un panel de evacuación). Sólo casos escritos, no parser libre.
 - **Tensión por geometría:** puertas, líneas de visión, pasillos estrechos y rutas alternas antes que multiplicar enemigos.
 
-## 6. Controles
+## 6. Experiencia de juego y controles
 
-Tabla canónica en [design/gdd.md §3](design/gdd.md#3-acciones-y-controles). Reglas de implementación:
+### Bucle por sala
+
+1. Entrar y leer luz, rutas y amenaza.
+2. Elegir explorar, usar un objeto o evitar.
+3. Conseguir una palabra, un recurso o una nueva conexión.
+4. Actualizar tablero/inventario y hacer que el mundo reaccione de forma pequeña (luz, sonido, puerta, patrulla).
+5. Alcanzar escalera, punto seguro o nueva sala.
+
+### Controles
+
+Tabla canónica en [design/gdd.md §3](design/gdd.md#3-acciones-y-controles):
+
+| Acción | Móvil horizontal | Escritorio |
+|---|---|---|
+| Mover | Stick virtual izquierdo | WASD / flechas |
+| Interactuar / recoger / usar objeto | Botón `Interactuar` a la derecha | E / Espacio |
+| Encender/apagar lámpara | Botón contextual (con lámpara obtenida) | F |
+| Defensa/empuje | Botón secundario | Q |
+| Bitácora | Icono superior | Tab / I |
+| Pausa | Icono superior | Esc |
 
 - Teclado y tacto emiten los mismos **comandos de dominio** (`Move`, `Interact`, `ToggleLamp`, `Push`, `OpenLog`, `Pause`).
 - Los prompts se enlazan a IDs de acción (`action.interact`), nunca a teclas en duro.
 - Los botones táctiles no tapan el centro de la escena; áreas táctiles grandes; icono + verbo.
 - Scroll y zoom gestual se bloquean sólo sobre el canvas.
 
-## 7. Arquitectura técnica propuesta
+## 7. Arquitectura técnica
 
 ### Principios
 
-- **Datos antes que lógica específica:** pisos, salas, spawns, bloqueos, palabras e interacciones se describen en datos versionados.
-- **Estado explícito y serializable:** el estado de la partida está separado de la vista/renderizado.
-- **Núcleo puro:** reglas de inventario, colisiones, misiones, IA simple y transiciones se prueban sin DOM ni canvas.
+- **Datos antes que lógica específica:** pisos, salas, spawns, bloqueos, palabras, textos e interacciones se describen en datos versionados en `content/`.
+- **Estado explícito y serializable:** el estado de la partida está separado de la vista; facilita pruebas y el guardado local.
+- **Núcleo TypeScript puro:** reglas de inventario, colisiones, misiones, IA simple y transiciones se prueban con Vitest sin DOM, canvas ni PixiJS.
 - **Adaptadores del borde:** entrada, audio, almacenamiento, renderer y Netlify no deciden reglas de juego.
-- **No imponer WebGL ni «sin librerías»:** el renderer se elige tras un spike breve de rendimiento y productividad (ADR-001).
+- **Renderer fijado:** PixiJS sólo dibuja el modelo de presentación. Si el spike de R-01 muestra problemas de rendimiento en móvil, se cambia mediante ADR sin tocar el núcleo.
 
 ### Módulos
 
 ```text
-Input (touch/keyboard) → Commands → Game update (núcleo puro) → GameState
+Input (touch/keyboard) → Commands → Game update (TS puro)   → GameState
                                       ↓                     ↑
-                               Event log / save        Level data
+                               Event log / save        Level data (content/)
                                       ↓
-Renderer 2D ← Presentation model ← World/lighting/animation
-Audio/UI   ← Game events
+Renderer PixiJS ← Presentation model ← World/lighting/animation
+Audio/UI        ← Game events
 ```
 
 **Entidades mínimas:** `Player`, `Room`, `Door/Stairs`, `Interactable`, `Item`, `WordClue`, `Enemy`, `LightSource`, `Obstacle`, `SafePoint`, `GameState`, `GameEvent`.
@@ -168,7 +232,8 @@ Audio/UI   ← Game events
 
 | Riesgo | Señal temprana | Mitigación/receipt |
 |---|---|---|
-| Toolchain retrasa el juego | No hay build reproducible el primer día | R-01 fija comandos, versiones y preview Netlify |
+| El agente constructor deriva o amplía alcance | PRs grandes, dependencias nuevas o valores inventados | Una receipt por sesión, reglas del agente (§1), revisión independiente y ADR para dependencias |
+| Toolchain retrasa el juego | No hay build reproducible el primer día | R-01 fija comandos, versiones (ADR-001) y preview Netlify |
 | Iluminación oscura degrada FPS o legibilidad | Caídas en móvil medio o QA no encuentra objetivos | R-03 prueba máscara/gradiente simple y umbrales de contraste |
 | Cinco pisos diluyen el contenido | Salas o bloqueos intercambiables | Vertical slice de 2 pisos primero; el resto desde una plantilla de diferencia |
 | Tacto impreciso | Movimientos involuntarios, botones cubren escena | R-02/R-03 prueban en móvil real y fijan zonas muertas/tamaños |
@@ -190,25 +255,37 @@ Audio/UI   ← Game events
 │   ├── receipts/                     # evidencia por receipt cerrada (+ _plantilla.md)
 │   ├── adr/                          # decisiones técnicas (ADR-001...)
 │   ├── design/
-│   │   ├── gdd.md
-│   │   ├── narrative.md
+│   │   ├── gdd.md                    # GDD v1.0: fuente de verdad del juego
+│   │   ├── narrative.md              # historia: fuente de verdad narrativa
+│   │   ├── game-loop.md
 │   │   ├── floors/                   # mapa ASCII, intención y rutas por piso
 │   │   └── visual-style.md           # paleta, escala, contraste y animación
 │   └── qa/                           # matrices, regresiones y reportes
-├── src/                              # se crea en R-01 según ADR-001
-│   ├── Game/                         # dominio y actualización pura (Domain, Systems, Levels)
+├── src/
+│   ├── Game/                         # TS puro: dominio y actualización, sin PixiJS ni DOM
+│   │   ├── Domain/
+│   │   ├── Systems/                  # movimiento, interacción, IA, inventario
+│   │   └── Levels/
 │   ├── Client/                       # arranque web, UI, entrada y adaptación móvil
-│   ├── Render/                       # renderer, cámara, luz, sprites, animación
-│   └── Infrastructure/               # audio, storage
-├── content/                          # levels/, items/, words/, balance/
+│   ├── Render/                       # PixiJS: cámara, luz, sprites, animación
+│   └── Infrastructure/               # audio, storage (localStorage)
+├── content/
+│   ├── levels/                       # JSON de salas, conexiones y spawns
+│   ├── items/
+│   ├── words/
+│   ├── text/                         # textos del juego (es)
+│   └── balance/                      # todo valor numérico de juego
 ├── assets/                           # source/, sprites/, tiles/, audio/, manifest.json
-├── tests/                            # unit/, integration/, manual/
+├── tests/
+│   ├── unit/                         # reglas puras (Vitest)
+│   ├── integration/                  # carga de nivel y rutas críticas
+│   └── manual/                       # guiones reproducibles en móvil/escritorio
 ├── scripts/                          # validar datos, empaquetar, capturar evidencia
 ├── public/
 ├── netlify.toml
 ├── .agents/skills/                   # skills compartidas (anti-slop-game…)
 ├── .claude/agents/                   # subagentes por rol (visual, desarrollo, qa)
-└── .github/                          # CI y plantilla de PR
+└── .github/                          # workflows/ci.yml y plantilla de PR
 ```
 
 `docs/receipts/` no contiene notas vagas: cada carpeta enlaza su spec, PR/commit, evidencia y resultado QA. `assets/source/` nunca se publica automáticamente si contiene material que no debe distribuirse.
@@ -220,7 +297,7 @@ Tres roles funcionales, aunque trabajen dos personas. Una persona puede alternar
 | Rol | Propiedad | Entrega | No decide sin consultar |
 |---|---|---|---|
 | **Visual** | Lenguaje visual, mapas, sprites, UI, paletas, luz percibida | `visual-style.md`, layouts de sala, manifiesto de assets, estados UI, criterios de legibilidad | Reglas de dominio, formato de datos compartidos, rendimiento |
-| **Desarrollo** | Build, arquitectura, sistemas, datos, integración, despliegue | Código, tests, validadores, ADR, preview Netlify | Intención visual/narrativa o criterios QA acordados |
+| **Desarrollo** | Build TypeScript/Vite, arquitectura, sistemas, datos, integración, despliegue | Código, tests, validadores, ADR, preview Netlify | Intención visual/narrativa o criterios QA acordados |
 | **Control / QA** | Escenarios de prueba, gates, regresiones, accesibilidad, rendimiento, triage | Plan de prueba, receipt aprobado/rechazado, defectos con pasos | «Arreglar» una spec ambigua con supuestos ocultos |
 
 ### Contratos de trabajo
@@ -244,9 +321,9 @@ Ramas, PR y commits: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Gate | Requisito para pasar |
 |---|---|
 | G0 — Spec lista | Alcance pequeño, criterios observables, responsable y dependencias claros |
-| G1 — Integrable | Build limpio, tipos/lint/tests requeridos y datos validados |
+| G1 — Integrable | Build limpio, tipos (`tsc --noEmit`)/lint/tests requeridos y datos validados |
 | G2 — Jugable | El flujo AC funciona en preview en al menos un entorno objetivo |
-| G3 — Revisado | QA independiente completa el receipt y adjunta evidencia |
+| G3 — Revisado | QA independiente (persona u otra sesión de agente) completa el receipt y adjunta evidencia |
 | G4 — Seguro para `main` | Sin regresión crítica; documentación/manifest actualizados si correspondía |
 
 Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le apliquen y evidencia enlazada.
@@ -257,7 +334,7 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 
 | ID | Receipt | Resultado verificable | Roles |
 |---|---|---|---|
-| R-01 | Base publicable | Build reproducible, CI y preview Netlify; canvas 1280×720 adaptado al viewport horizontal | Desarrollo, QA |
+| R-01 | Base publicable | Vite + TypeScript + PixiJS, versiones en ADR-001, CI y preview Netlify; canvas 1280×720 adaptado al viewport horizontal | Desarrollo, QA |
 | R-02 | Movimiento, colisión y controles | Daniel se mueve en una sala con teclado y stick táctil; sin scroll accidental ni atravesar muros (CU-02) | Desarrollo, QA |
 | R-03 | Lectura visual y luz | Kit temporal, cámara por sala, luz/parpadeo legibles en móvil; `Reducir parpadeo` | Visual, Desarrollo, QA |
 | R-04 | Interacción y progreso | Llave, lámpara y un bloqueo con UI contextual e inventario de 4 espacios (CU-03, CU-04) | Desarrollo, Visual, QA |
@@ -267,7 +344,7 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 
 | ID | Receipt | Resultado verificable | Roles |
 |---|---|---|---|
-| R-06 | Conexión de pisos y contenido 1–2 | Lobby y apartamentos conectados; Sombra + lámpara (CU-05, CU-07) | Visual, Desarrollo |
+| R-06 | Conexión de pisos y contenido 1–2 | Lobby y apartamentos conectados; Sombra + lámpara; guardado local y `Continuar` (CU-01, CU-05, CU-07) | Visual, Desarrollo |
 | R-07 | Contenido 3–4 | Servicio y planta quemada con tabla/extintor, sin soft-lock | Visual, Desarrollo, QA |
 | R-08 | Piso 5 y resolución | Azotea, tablero de palabras, dos epílogos (CU-08, CU-09) | Todo el equipo |
 | R-09 | Pase de lanzamiento | Recorrido completo, rendimiento, contraste, controles, licencias y smoke test Netlify | Todo el equipo |
@@ -278,9 +355,9 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 |---|---|
 | Movimiento | Diagonales, esquinas, foco perdido, dos teclas, arrastre táctil y bloqueo de scroll |
 | Interacción | Fuera de rango, objeto ya consumido, inventario lleno/no aplicable, reset de sala |
-| Progreso | Puerta sin llave, uso correcto/incorrecto, retorno entre pisos, sin soft-lock |
+| Progreso | Puerta sin llave, uso correcto/incorrecto, retorno entre pisos, sin soft-lock, `Continuar` tras recargar |
 | Enemigos | Detección, contacto, reinicio en punto seguro, sin derrota encadenada al reaparecer |
-| Luz | Oscuro pero legible, parpadeo ≤ 2 s y desactivable, sin riesgo fotosensible innecesario |
+| Luz | Oscuro pero legible, parpadeo ≤ 2 s y ≤ 3 destellos/s, desactivable |
 | UI | 16:9 y móviles anchos; texto no truncado; controles no cubren el objetivo |
 | Rendimiento | Carga inicial, cambio de piso y escena con luces/enemigo en dispositivos objetivo |
 | Publicación | URL directa de Netlify, refresh/redirect, assets cargan, versión visible |
@@ -291,22 +368,22 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 - Sin defectos bloqueantes ni rutas que dejen al jugador atrapado.
 - Evidencia adjunta al receipt; tests actualizados cuando la regla es automatizable.
 - Documentación de nivel, contrato o asset actualizada si hubo cambio.
-- Revisión cruzada: otra persona/agente confirma el resultado.
+- Revisión cruzada: otra persona u otra sesión de agente confirma el resultado.
 
 ## 13. Cadencia y registro
 
 - **Inicio de receipt:** spec de máximo una página, checklist QA y responsable.
 - **Durante:** commits pequeños con `R-XX`; actualizar la spec si cambia el alcance, no ocultarlo en código.
-- **Cierre diario:** integrar sólo receipts con G1; dejar blockers en seguimiento.
+- **Cierre diario:** integrar sólo receipts con G1; dejar blockers en seguimiento. 10 min de desbloqueos y 15 min probando el último preview.
 - **Cierre semanal:** recorrer el juego desde cero, priorizar los tres defectos que rompan tensión/claridad y archivar una nota en `docs/qa/`.
 - **Estado global:** [STATUS.md](STATUS.md) enumera R-XX, estado, owner, PR/preview y próximo riesgo; es índice, no sustituto de receipts.
 
 ## 14. Próxima acción
 
-R-01, R-02 y R-03 ya tienen spec en `docs/specs/` (estado: propuesta). Para arrancar en paralelo:
+R-01, R-02 y R-03 tienen spec en `docs/specs/` (estado: propuesta). Para arrancar en paralelo:
 
-1. **Desarrollo:** cerrar ADR-001 (stack + renderer), luego scaffold, build reproducible, CI, preview Netlify y viewport 1280×720 (R-01).
-2. **Visual:** `design/visual-style.md`, áreas seguras de interfaz y layout ASCII del lobby en `design/floors/piso-1-lobby.md` (insumo de R-03/R-04).
-3. **QA:** definir dispositivo móvil objetivo y matriz de entrada móvil/escritorio en `docs/qa/` (insumo de R-02/R-03).
+1. **Desarrollo (agente Fable):** scaffold Vite + TypeScript + PixiJS, versiones fijadas en ADR-001, build reproducible, CI, preview Netlify y viewport 1280×720 (R-01).
+2. **Visual:** `design/visual-style.md` con tamaño de tile (bloquea R-02), áreas seguras de interfaz y layout ASCII del lobby en `design/floors/piso-1-lobby.md`.
+3. **QA:** dispositivo móvil objetivo, umbral de FPS y matriz de entrada móvil/escritorio en `docs/qa/` (insumo de R-02/R-03).
 
 Al cerrar R-03, jugar cinco minutos en un móvil real. Si el tacto o la legibilidad no funcionan allí, se ajustan antes de producir los cinco pisos.

@@ -2,6 +2,8 @@
 
 Survival horror 2D de exploración y puzles ambientales para navegador. Móvil en horizontal primero, teclado en escritorio. Partida completa de 25–35 minutos.
 
+TypeScript · Vite · PixiJS · Vitest · Netlify. Construido con Claude Fable 5.2 siguiendo Spec-Driven Development.
+
 Siete años después de un apagón, Daniel Reyes regresa a Umbral, el complejo de apartamentos donde desapareció su hermana Ana. Cinco pisos, cinco palabras, una puerta.
 
 ## Documentación

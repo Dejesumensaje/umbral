@@ -1,6 +1,7 @@
 # GDD — Umbral
 
 > Documento de diseño de juego v1.0 · Navegador · Fable 5.2 · Móvil horizontal primero
+> «Fable 5.2» es Claude Fable 5.2, el agente de IA que construye el juego; el stack es TypeScript + Vite + PixiJS ([ADR-001](../adr/ADR-001-stack-y-renderer.md)).
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad del diseño jugable.**
 > Si el harness ([../harness.md](../harness.md)) contradice este documento en reglas de juego, gana este documento.
 

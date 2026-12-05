@@ -1,36 +1,47 @@
 # ADR-001 — Stack de lenguaje y renderer
 
-**Estado:** propuesta (bloquea R-01)
+**Estado:** aceptada (las versiones exactas se fijan durante R-01)
 **Fecha:** 2026-12-05
-**Decisores:** Desarrollo + responsable del proyecto
+**Decisores:** responsable del proyecto (harness v0.3)
 
 ## Contexto
 
-El harness y el GDD indican «Fable 5.2» como tecnología acordada. El harness v0.2 lo interpreta como **Fable, el compilador de F# a JavaScript** («núcleo Fable puro», «Fable compila a JavaScript»). El README describe Umbral como «videojuego WebGL». No hay renderer elegido.
+El GDD y el harness v0.2 mencionaban «Fable 5.2» como tecnología. El harness v0.3 aclara que **Claude Fable 5.2 es el agente de IA que escribe el código**, no el lenguaje ni el compilador (no se usa F#/Fable ni .NET).
 
-Hechos a tener en cuenta:
-- Fable (F#) requiere .NET SDK para compilar, en las máquinas locales y en CI/Netlify. Hoy no está instalado en al menos una máquina del equipo.
-- El juego es 2D de píxel, objetivo móvil horizontal, con capa de luz (máscara/gradiente o shader).
-- Se publica en Netlify con previews por PR.
-
-## Pregunta a confirmar
-
-¿«Fable 5.2» se refiere al compilador F#→JS? Si sí, se mantiene. Si se refería a otra cosa (p. ej. la herramienta/modelo con el que se desarrolla), el lenguaje queda abierto y la opción por defecto sería TypeScript.
-
-## Opciones de renderer (para spike de ≤ 1 día)
-
-| Opción | A favor | En contra |
-|---|---|---|
-| Canvas 2D propio | Sin dependencias, fácil de testear | Luz y muchos sprites cuestan más en móvil |
-| PixiJS (WebGL) | Rendimiento, filtros/máscaras para luz, maduro | Bindings desde F# requieren `Fable.Import` o interop manual |
-| Phaser | Escenas, input, cámara, tilemaps incluidos | Framework pesado; tiende a meter reglas de juego en el motor |
-
-Criterios del spike: FPS de la sala de R-03 en el móvil objetivo, coste de la máscara de luz, tamaño del bundle, facilidad para mantener el núcleo puro separado del renderer.
+Necesidades: juego 2D de píxel en navegador, móvil horizontal primero, capa de luz (máscara/gradiente o filtro), núcleo de reglas testeable sin DOM, publicación en Netlify con previews por PR.
 
 ## Decisión
 
-_Pendiente._
+| Pieza | Elección |
+|---|---|
+| Lenguaje | TypeScript en modo `strict` |
+| Build/dev server | Vite |
+| Renderer 2D | PixiJS (WebGL, con fallback que PixiJS ofrezca) |
+| Pruebas | Vitest |
+| Node | versión LTS fijada en `.nvmrc` y `engines` |
+| Gestor de paquetes | se fija en R-01 con lockfile versionado |
+| CI | GitHub Actions: `typecheck`, `test`, `build` |
+| Publicación | Netlify, deploy previews por PR |
+
+Reglas:
+- El núcleo `src/Game/` no importa PixiJS ni APIs del DOM. Se verifica con una regla de lint o un test de importaciones.
+- PixiJS sólo dibuja el modelo de presentación. Si el spike de R-01/R-03 muestra problemas de rendimiento en el móvil objetivo, se cambia el renderer con un ADR nuevo sin tocar el núcleo.
+- **No se añaden dependencias de runtime fuera de esta lista sin un ADR nuevo.** Dependencias de desarrollo (lint, formato) se listan aquí al fijarse en R-01.
+
+## Versiones fijadas
+
+_Se completan en R-01:_
+
+| Paquete | Versión |
+|---|---|
+| node | |
+| typescript | |
+| vite | |
+| pixi.js | |
+| vitest | |
 
 ## Consecuencias
 
-_Se completan al decidir: toolchain fijada, comandos de README, configuración de CI y Netlify._
+- Sin .NET en máquinas ni CI; Netlify compila con Node directamente.
+- Los tests de reglas corren en Node con Vitest, rápidos y sin navegador.
+- El bundle incluye PixiJS; QA vigila tiempo de carga inicial (GDD §9: < 2 s hasta el primer movimiento tras pulsar `Jugar`).

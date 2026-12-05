@@ -1,7 +1,7 @@
 # R-03 — Lectura visual y luz
 
 **Estado:** propuesta
-**Responsable:** Visual (lectura) + Desarrollo (render)   **Revisor:** QA
+**Responsable:** Visual (lectura) + Desarrollo (render, agente Fable)   **Revisor:** QA (persona u otra sesión)
 **Casos de uso GDD:** — (base de CU-05)
 
 **Objetivo:** la sala de prueba se ve oscura y tensa en un móvil real, pero Daniel, las paredes cercanas y un interactuable marcado se distinguen siempre, con y sin `Reducir parpadeo`.
@@ -12,7 +12,7 @@
 - `docs/design/visual-style.md` (Visual): tamaño de tile, escala de sprites, paleta base y paleta por piso (borrador), contraste mínimo, áreas seguras de UI.
 - Kit temporal: tiles de suelo/pared, Daniel con silueta reconocible, un interactuable marcador. Registrados en `assets/manifest.json` con `placeholder: true`.
 - Cámara que sigue a Daniel con suavizado y se detiene en los límites de la sala.
-- Capa de luz: ambiente mínimo + halo alrededor de Daniel + cono de lámpara (sólo visual; la mecánica de lámpara es R-04).
+- Capa de luz en PixiJS (máscara/gradiente primero; filtro sólo si el rendimiento lo permite): ambiente mínimo + halo alrededor de Daniel + cono de lámpara (sólo visual; la mecánica de lámpara es R-04).
 - Parpadeo de una luz de emergencia: episodios ≤ 2 s, nunca durante una transición.
 - Ajuste `Reducir parpadeo` en pausa: sustituye cambios bruscos por transiciones lentas.
 - Ajuste de contraste reforzado para interactuables.
@@ -24,7 +24,8 @@
 
 ## Contrato de datos/API
 - `LightSource`: posición, radio, intensidad, tipo (`ambient | halo | cone | emergency`), patrón de parpadeo.
-- `Settings`: `reduceFlicker: bool`, `highContrastInteractables: bool` (persisten en `localStorage`).
+- `Settings`: `reduceFlicker: boolean`, `highContrastInteractables: boolean` (persisten en `localStorage`).
+- `content/balance/light.json`: intensidades, radios, duración máxima de parpadeo (≤ 2 s), destellos por segundo (≤ 3), suavizado de cámara.
 - Esquema de `assets/manifest.json`: `id`, `path`, `size`, `author`, `license`, `source`, `placeholder`.
 
 ## Criterios de aceptación

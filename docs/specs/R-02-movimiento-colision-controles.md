@@ -1,7 +1,7 @@
 # R-02 — Movimiento, colisión y controles
 
 **Estado:** propuesta
-**Responsable:** Desarrollo   **Revisor:** QA
+**Responsable:** Desarrollo (agente Fable)   **Revisor:** QA (persona u otra sesión)
 **Casos de uso GDD:** CU-02
 
 **Objetivo:** Daniel (rectángulo temporal) se mueve en una sala de prueba con teclado y stick táctil, se desliza por las paredes y nunca las atraviesa.
@@ -9,10 +9,10 @@
 **Historia:** Como jugador, quiero mover a Daniel con precisión en móvil y escritorio para explorar sin pelear contra los controles.
 
 ## Alcance
-- Comandos de dominio: `Move of vector`, `Interact`, `ToggleLamp`, `Push`, `OpenLog`, `Pause` (sólo `Move` y `Pause` tienen efecto en esta receipt).
+- Comandos de dominio como unión discriminada TS: `Move { x, y }`, `Interact`, `ToggleLamp`, `Push`, `OpenLog`, `Pause` (sólo `Move` y `Pause` tienen efecto en esta receipt).
 - Mapeo teclado: WASD y flechas → `Move`; Esc → `Pause`. `preventDefault` en teclas de juego sólo con el canvas enfocado.
-- Stick virtual en la mitad inferior izquierda, con zona muerta configurable (valor inicial propuesto por QA).
-- Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; actualización con paso de tiempo fijo.
+- Stick virtual en la mitad inferior izquierda, con zona muerta leída de `content/balance/` (valor inicial propuesto por QA).
+- Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; actualización con paso de tiempo fijo. Velocidad, tamaño de Daniel y paso máximo en `content/balance/player.json`.
 - Colisión AABB por ejes separados contra una rejilla de tiles sólidos (deslizamiento por esquinas).
 - Sala de prueba definida como datos (rejilla ASCII o JSON en `content/levels/`).
 - Bloqueo de scroll, pull-to-refresh y zoom gestual sólo sobre el canvas.
@@ -24,7 +24,8 @@
 - Remapeo de teclas (post-MVP salvo que sea trivial).
 
 ## Contrato de datos/API
-- `Command` (unión/enum) consumida por `update : Command list -> dt -> GameState -> GameState`.
+- `type Command = …` (unión discriminada) consumida por `update(state: GameState, commands: Command[], dt: number): GameState`, pura, en `src/Game/`.
+- `content/balance/player.json`: `speed`, `hitbox`, `maxStep`; `content/balance/input.json`: `stickDeadZone`, `stickRadius`.
 - Formato de sala de prueba: ancho, alto, tamaño de tile, lista de tiles sólidos, punto de inicio.
 
 ## Criterios de aceptación
@@ -47,4 +48,5 @@
 
 ## Dependencias y riesgos
 - R-01 cerrada.
+- **Tamaño lógico de tile** fijado por Visual en `docs/design/visual-style.md` (harness §4, pendiente antes de R-02). Si falta, el agente se detiene y lo pregunta; no lo inventa.
 - Riesgo: túnel a velocidades altas → limitar desplazamiento por paso < tamaño de tile.
