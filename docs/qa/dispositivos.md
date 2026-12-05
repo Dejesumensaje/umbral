@@ -35,7 +35,7 @@ DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`
 
 ## 3. Umbral de FPS y cómo se mide
 
-**Umbral:** ≥ 55 fps sostenidos en el **Primario**. Compatibilidad iOS y Referencia se miden y se anotan, pero sólo bloquea el Primario. Discrepancia con la spec de R-03: ver [P-01](#5-preguntas-abiertas).
+**Umbral:** ≥ 55 fps sostenidos en el **Primario**. Compatibilidad iOS y Referencia se miden y se anotan, pero sólo bloquea el Primario. Confirmado por Mario (2026-12-05); la spec de R-03 usa el mismo valor ([P-01](#5-preguntas-abiertas), cerrada).
 
 **Condiciones de la medición** (todas se anotan en el receipt):
 
@@ -50,7 +50,7 @@ DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`
 | Durante los 60 s | Mover a Daniel de forma continua por toda la sala, incluidos los bordes (cámara en movimiento) |
 | Registro | FPS mínimo y medio de la ventana de 60 s, más captura del contador |
 
-**Criterio de «sostenido» (propuesta QA):** FPS medio ≥ 55 y ningún valor mostrado por debajo de 55 durante más de 1 s seguido. Ver [P-03](#5-preguntas-abiertas).
+**Criterio de «sostenido» (confirmado, [P-03](#5-preguntas-abiertas)):** FPS medio ≥ 55 y ningún valor mostrado por debajo de 55 durante más de 1 s seguido, medido 60 s en el dispositivo Primario.
 
 **Medición informativa, no bloqueante:** repetir con modo ahorro activado (caso límite de R-03) y anotar el resultado.
 
@@ -92,7 +92,7 @@ Las acciones que aún no existen (interactuar, lámpara, empuje, bitácora) se a
 
 | ID | Pregunta | Quién decide | Antes de |
 |---|---|---|---|
-| P-01 | **Umbral de FPS.** Este documento fija ≥ 55 fps (decisión de Mario); la spec de R-03 AC-06 propone «≥ 50 FPS sostenidos». Hay que alinear la spec con este valor, o cambiar este documento, en una PR. Hasta entonces, QA de R-03 aplica ≥ 55. | Mario (responsable de R-03) | G0 de R-03 |
+| P-01 | **Umbral de FPS — cerrada (2026-12-05, decisión de Mario).** ≥ 55 fps en el Primario. La spec de R-03 AC-06 se alinea a 55 (antes proponía 50). | Mario | Cerrada |
 | P-02 | **Modo de prueba en iOS — cerrada (2026-12-05, decisión de Mario).** Los dos modos son bloqueantes y cada uno tiene su AC en la spec de R-01: pestaña de Safari con las barras visibles, y abierto desde la pantalla de inicio sin barras. Motivo: quien llega por un enlace no instala el juego. R-01 añade lo mínimo para el modo de pantalla de inicio; service worker y uso sin conexión siguen fuera de alcance. | Mario | Cerrada |
-| P-03 | **Definición de «sostenido».** El criterio de §3 (media ≥ 55 y ninguna caída por debajo de 55 más de 1 s) es una propuesta de QA. Confirmarlo o sustituirlo, y llevar la misma definición a R-03 AC-06. | Mario | G0 de R-03 |
+| P-03 | **Definición de «sostenido» — cerrada (2026-12-05, decisión de Mario).** Media ≥ 55 y ninguna caída por debajo de 55 durante más de 1 s, medido 60 s en el Primario. Misma definición en R-03 AC-06. | Mario | Cerrada |
 | P-04 | **Modelos de dispositivo — cerrada (2026-12-05, decisión de Mario).** Primario: Galaxy S23 (Chrome y Samsung Internet). Compatibilidad iOS: iPhone 14 (Safari en pestaña y pantalla de inicio). Referencia: iPhone 14 Pro Max y Pixel 8. Versiones de sistema y navegador, desde `?debug`. | Mario | Cerrada |
