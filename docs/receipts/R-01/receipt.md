@@ -116,6 +116,25 @@ Con emulación CDP (`setDeviceMetricsOverride`) la línea «lienzo» del overlay
 
 Mínimo soportado medido (AC-11): _pendiente_. Se compara por dimensión (D-04, cerrada): ancho mínimo = el menor de los anchos y alto mínimo = el menor de los altos, entre la pestaña de Safari del iPhone 14 y Chrome y Samsung Internet del S23. Con los valores, se pide a William que lo lleve a visual-style §2.
 
+### Captura en iPhone real (Mario, 2026-12-05)
+
+iPhone 18 Pro Max, Safari 27.2 en pestaña, horizontal, barras visibles, sobre producción (`umbral-videogame.netlify.app/?debug`). Es el único móvil disponible. Por decisión de Mario (2026-12-05, [dispositivos.md §2](../../qa/dispositivos.md)), las capturas de otros dispositivos no son bloqueantes: los AC que citan un rol se verifican en este iPhone, y las del S23 y el iPhone 14 se añaden cuando haya dispositivo. Esta captura cubre la parte de AC-08 que se observa en ella y la medición de iOS de AC-11; el veredicto de cada AC lo da el revisor.
+
+| Dato del overlay | Valor | Esperado por la regla de visual-style §2 |
+|---|---|---|
+| sha | `e92425a` | Cabeza de `main` tras el PR #7: coincide (AC-06 en producción) |
+| viewport · DPR | 956 × 330 px CSS · 3 | Área 2868 × 990 px físicos |
+| escala | ×2,75 fraccionaria | K = 990 / 360 = 2,75; ×2 perdería un 27 % |
+| ancho lógico | 800 | Limitado al máximo (cabrían 1042) |
+| búfer | 2200 × 990 | 800 × 2,75; sobrante de 334 px por lado en `N0` |
+
+Observado: el canvas se ve entero y sin scroll con las barras de Safari visibles. Sin comprobar: el recálculo al ocultarse las barras, el modo de pantalla de inicio (AC-09) y la nitidez del patrón.
+
+Hallazgos:
+- **El overlay tapa el patrón de prueba** con 330 px CSS de alto. No se puede juzgar la nitidez en la misma captura; hace falta otra sin `?debug` o un overlay plegable.
+- **«lienzo n/d en este navegador»:** Safari no da el tamaño del lienzo en px físicos, así que en iOS la relación 1:1 con el búfer no se puede leer del overlay.
+- **Con barras, Safari deja 330 de los 440 px CSS de alto**, y la escala cae en el camino fraccionario aproximado. Es el caso normal en iPhone en pestaña (VS-17).
+
 ## Gates
 
 | Gate | Estado | Nota |

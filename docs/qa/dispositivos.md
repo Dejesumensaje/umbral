@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | **Primario** | Samsung Galaxy S23 | Chrome y Samsung Internet | Sí | Piso de rendimiento (≥ 55 fps), tacto y legibilidad. Los dos navegadores bloquean |
 | **Compatibilidad iOS** | iPhone 14 | Safari en pestaña **y** abierto desde la pantalla de inicio; los dos modos bloquean ([P-02](#5-preguntas-abiertas), cerrada) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
-| Referencia | iPhone 14 Pro Max y Google Pixel 8 | Safari (iPhone) y Chrome (Pixel) | No | Pantallas grandes y anchas, DPR alto; detectar problemas de escala |
+| Referencia | iPhone 18 Pro Max (el de Mario), iPhone 14 Pro Max y Google Pixel 8 | Safari (iPhone) y Chrome (Pixel) | No | Pantallas grandes y anchas, DPR alto; detectar problemas de escala |
 | Escritorio | Portátil del equipo | Chrome y Firefox | Sí (teclado) | Controles de teclado, redimensionado de ventana |
 
 **Política de soporte (decisión de Mario, 2026-12-05):** Android de gama S23 o superior e iPhone 14 o superior. Los dispositivos inferiores no se prueban y no bloquean receipts. El juego no promete rendimiento por debajo de esa gama.
@@ -27,9 +27,18 @@ Los modelos están registrados (P-04, cerrada). Las versiones de sistema y naveg
 |---|---|---|---|---|---|---|---|
 | Primario | Samsung Galaxy S23 | pendiente (captura `?debug`) | Chrome pendiente · Samsung Internet pendiente | pendiente | pendiente | pendiente | modelo 2026-12-05 |
 | Compatibilidad iOS | iPhone 14 | pendiente (captura `?debug`) | Safari pendiente (pestaña y pantalla de inicio) | pendiente | pendiente | pendiente | modelo 2026-12-05 |
+| Referencia | iPhone 18 Pro Max | pendiente (el user agent de Safari no da la versión real de iOS; leerla en Ajustes) | Safari 27.2, en pestaña | 2868 × 1320 | 3 | pendiente | 2026-12-05, captura `?debug` en producción (`e92425a`) |
 | Referencia | iPhone 14 Pro Max | pendiente (captura `?debug`) | Safari pendiente | pendiente | pendiente | pendiente | modelo 2026-12-05 |
 | Referencia | Google Pixel 8 | pendiente (captura `?debug`) | Chrome pendiente | pendiente | pendiente | pendiente | modelo 2026-12-05 |
 | Escritorio | pendiente | pendiente | Chrome pendiente · Firefox pendiente | pendiente (ventana) | pendiente | pendiente | — |
+
+**Disponibilidad (2026-12-05):** el único móvil que Mario tiene a mano es el iPhone 18 Pro Max. No hay todavía un Samsung Galaxy S23 ni un iPhone 14 disponibles.
+
+**Las capturas de otros dispositivos no deben ser bloqueantes (decisión de Mario, 2026-12-05).** Mientras el S23, el iPhone 14 y los demás modelos de la tabla no estén disponibles, sus capturas no bloquean G2 ni G3 de ninguna receipt: se añaden cuando haya dispositivo y se anotan como pendientes en el receipt. Los AC que citan un rol se verifican en el dispositivo disponible, hoy el iPhone 18 Pro Max (Safari en pestaña y desde la pantalla de inicio). Esta decisión manda sobre la columna «Bloqueante» de §1 y sobre la matriz de §4 hasta que cambie la disponibilidad.
+
+Lo que queda sin cubrir con esta decisión, para que conste: nada se prueba en Android (Chrome ni Samsung Internet) ni en el piso de la política de soporte, y el umbral de 55 fps de §3 se mide en el Primario, que no está disponible. Cómo se mide el rendimiento sin él se decide antes del G2 de R-03.
+
+**Medición en el iPhone 18 Pro Max** (Safari en pestaña, horizontal, barras visibles): viewport 956 × 330 px CSS, DPR 3, área 2868 × 990 px físicos, escala ×2,75 fraccionaria, ancho lógico 800, búfer 2200 × 990.
 
 DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`; refresco en ajustes de pantalla). Sirven para interpretar capturas nítidas (R-03, DPR 3) y lecturas de FPS.
 
