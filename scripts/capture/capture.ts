@@ -1,5 +1,6 @@
 // Uso: node scripts/capture/capture.ts [--url URL | (usa vite preview sobre dist/)] --ronda N [--perfil ci|gpu]
 //   [--modos fotos,hojas,rendimiento,parpadeo,legibilidad] [--escenarios a,b] [--ref ref.png --ref-rect x,y,w,h]
+//   [--coste-s 60] [--coste-n 600] [--calidades alta,baja]   (modo «coste» → rendimiento.json)
 //   [--out artifacts] [--perf-dur 20] [--perf-warm 3] [--throttle 1,4,6] [--parpadeo-s 20] [--script entrada.json]
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +18,7 @@ import { call, NoDisponible, readPixels, waitReady } from "./hook.ts";
 import { launch, readRendererInfo, assertHardware, type Perfil } from "./launch.ts";
 import { contrastOfRect, contrastOfSilhouette, toRect, type Rect } from "./legibility.ts";
 import { summarizeFrameTimes } from "./lib/stats.ts";
+import { aggregateLevel, canvasBytes, DEFINICIONES, LONG_FRAME_MS, validez, type PerfRaw } from "../../src/Client/debug/perfProbe.ts";
 
 /** Por defecto, todos los escenarios de content/capture/escenarios.json salvo los marcados `"foto": false`. */
 function defaultEscenarios(): string[] {
@@ -28,7 +30,7 @@ const VIEWPORTS: { w: number; h: number; dpr: number }[] = [
   { w: 844, h: 390, dpr: 3 },
   { w: 915, h: 412, dpr: 2.625 },
 ];
-const ALL_MODES = ["fotos", "hojas", "rendimiento", "parpadeo", "legibilidad"];
+const ALL_MODES = ["fotos", "hojas", "rendimiento", "parpadeo", "legibilidad", "coste"];
 
 type Json = Record<string, unknown>;
 
@@ -302,6 +304,52 @@ async function modoRendimiento(c: Ctx, res: Json, cdpPage: Page): Promise<void> 
   res["rendimiento"] = { ...out, aviso: "Medición de escritorio/headless: no sustituye a la del teléfono objetivo (AC-06)." };
 }
 
+// ---------- coste (rendimiento.json) ----------
+async function modoCoste(c: Ctx, perfil: Perfil, info: Json, renderer: Json, navegador: Json): Promise<void> {
+  const ci = perfil === "ci";
+  const segundos = flagNum(c.args, "coste-s", 60);
+  const n = flagNum(c.args, "coste-n", ci ? 120 : 600);
+  const calidades = (flagStr(c.args, "calidades", "alta,baja") as string).split(",");
+  const niveles: Json = {};
+  const avisos: string[] = [];
+  let gpuTimer = false;
+  for (const calidad of calidades) {
+    await safe(c, `coste/${calidad}`, async () => {
+      await call(c.page, "load", "perf-peor-caso");
+      const raw = await c.page.evaluate(async (o) => (window as unknown as { __capture: { perf: (x: unknown) => Promise<unknown> } }).__capture.perf(o), { calidad, segundos, calentamientoS: 3, fotogramasSinVsync: n });
+      const rep = aggregateLevel(raw as PerfRaw);
+      gpuTimer ||= rep.gpuTimer.disponible && rep.gpuTimer.resueltas > 0;
+      niveles[calidad] = rep;
+    });
+  }
+  const rstr = String((info["gpu"] as string | undefined) ?? (renderer["renderer"] as string | null) ?? "desconocido");
+  const proyecciones = VIEWPORTS.map((v) => {
+    const w = Math.round(v.w * v.dpr);
+    const h = Math.round(v.h * v.dpr);
+    return { viewportCss: `${v.w}x${v.h}`, dpr: v.dpr, canvasFisico: `${w}x${h}`, mbPorBufer: Math.round((canvasBytes(w, h) / 1048576) * 100) / 100, mbTripleBufer: Math.round(((3 * canvasBytes(w, h)) / 1048576) * 100) / 100 };
+  });
+  avisos.push("Otros agentes pueden usar la máquina a la vez: las cifras de tiempo pueden salir peores que en un equipo en reposo.");
+  avisos.push("Sin limitación de CPU (rate 1): el ×4 de Emulation sólo frena el hilo principal y no sustituye al móvil.");
+  if (ci) avisos.push("Perfil ci: render por software (SwiftShader). Tiempos NO válidos; sirven sólo para comprobar que la sonda funciona y para contar llamadas de dibujo.");
+  const out = {
+    ronda: flagNum(c.args, "ronda", 0),
+    fecha: new Date().toISOString(),
+    perfil,
+    build: info["sha"] ?? null,
+    escenario: "perf-peor-caso",
+    segundosPedidos: segundos,
+    umbralFotogramaLargoMs: LONG_FRAME_MS,
+    renderer: { cadena: rstr, vendor: info["vendor"] ?? renderer["vendor"] ?? null, pixi: info["pixiVersion"] ?? null, webgl: info["webglVersion"] ?? null, navegador },
+    validez: validez({ perfil: ci ? "ci" : "gpu", renderer: rstr, dispositivoPrimario: false, gpuTimerDisponible: gpuTimer }),
+    definiciones: DEFINICIONES,
+    niveles,
+    memoriaProyeccionMovil: { nota: "Búfer del canvas si la presentación fuera a la resolución física de estos móviles (dispositivos.md). Mismo juego, distinto canvas.", proyecciones },
+    avisos,
+  };
+  writeFileSync(join(c.outDir, "rendimiento.json"), JSON.stringify(out, null, 2) + "\n");
+  console.log(`rendimiento.json escrito en ${c.outDir}`);
+}
+
 // ---------- legibilidad ----------
 async function modoLegibilidad(c: Ctx, res: Json): Promise<void> {
   // La escena más oscura con el etalonaje con el que se capturó en la ronda 1 y con el del piso 1 (ES-19).
@@ -427,6 +475,7 @@ async function main(): Promise<void> {
     if (modos.includes("legibilidad")) await modoLegibilidad(c, res);
     if (modos.includes("parpadeo")) await modoParpadeo(c, res);
     if (modos.includes("rendimiento")) await modoRendimiento(c, res, page);
+    if (modos.includes("coste")) await modoCoste(c, perfil, hookInfo ?? {}, info as unknown as Json, { via: launched.via, version: launched.browser.version() });
     await ctx.close();
   } finally {
     res["noDisponible"] = noDisp;

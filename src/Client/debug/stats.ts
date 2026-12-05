@@ -15,6 +15,16 @@ export class DrawCallCounter {
       };
     }
   }
+  /**
+   * DEFINICIÓN ÚNICA de «llamadas de dibujo por fotograma»: las llamadas a drawElements,
+   * drawArrays y sus variantes instanciadas que se ejecutan dentro de `fn` (= `app.render`),
+   * sin simulación, sin lecturas de píxeles ni extracciones.
+   */
+  countDuring(fn: () => void): number {
+    const before = this.calls;
+    fn();
+    return this.calls - before;
+  }
   endFrame(): void {
     this.lastFrame = this.calls;
     this.calls = 0;

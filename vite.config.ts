@@ -1,5 +1,4 @@
 import { execSync } from "node:child_process";
-import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 
 function buildSha(): string {
@@ -16,8 +15,8 @@ export default defineConfig({
   define: { __BUILD_SHA__: JSON.stringify(buildSha()) },
   build: {
     target: "es2023",
-    // particulas.html: escena de depuración de partículas y niebla (R-03 ronda 2).
-    rolldownOptions: { input: { main: resolve(import.meta.dirname, "index.html"), particulas: resolve(import.meta.dirname, "particulas.html") } },
+    // Entradas: el juego y la página de medición en dispositivo (herramienta de QA).
+    rollupOptions: { input: { main: "index.html", medicion: "medicion.html" } },
   },
   test: { include: ["tests/**/*.test.ts"] },
 });
