@@ -1,10 +1,13 @@
 {
+  "_nota": "wallFaceHeightPx/wallCapHeightPx: medido del kit v1 (remate 8 + cara 56 = 64, dos filas sólidas); VS-19 pendiente de reconciliar con visual-style (16 + 48).",
   "internalWidth": 640,
   "internalHeight": 360,
   "tileSize": 32,
   "integerScaleMaxLoss": 0.08,
   "rtMarginPx": 1,
-  "wallFaceHeightPx": 48,
-  "wallCapHeightPx": 16,
-  "sideWallCapPx": 16
+  "lightBottomMarginPx": 72,
+  "wallFaceHeightPx": 56,
+  "wallCapHeightPx": 8,
+  "floorBlockTiles": 2,
+  "northWallBlockTiles": 2
 }

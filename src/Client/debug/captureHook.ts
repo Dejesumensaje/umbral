@@ -24,6 +24,10 @@ interface Scenario {
   lights: Record<string, boolean>;
   settings: Settings;
   seekFlicker: { light: string; state: "low" | "high" } | null;
+  /** Sólo albedo, sin luz ni emisivos. */
+  flat: boolean;
+  /** Daniel sigue el recorrido de demostración desde t = 0. */
+  followPath: boolean;
 }
 
 type ScenarioPatch = Partial<Omit<Scenario, "settings">> & { settings?: Partial<Settings> };
@@ -43,39 +47,72 @@ function toBase64(bytes: Uint8ClampedArray): string {
   return btoa(s);
 }
 
-export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: FixedLoop, counter: DrawCallCounter, stats: FrameStats): void {
+type Rect = { x: number; y: number; w: number; h: number };
+
+export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: FixedLoop, counter: DrawCallCounter, stats: FrameStats, firstFrameMs: number): void {
   const T = renderConfig.display.tileSize;
+  const W = renderConfig.display.internalWidth;
+  const H = renderConfig.display.internalHeight;
   let lastDrawCalls = 0;
+  /** Ajustes fijados con set(): se mantienen sobre los del escenario en cada load(). */
+  let sticky: Partial<Settings> = {};
   const renderNow = (): void => {
     app.render(1);
     lastDrawCalls = counter.calls;
     counter.endFrame();
   };
+
+  /** Recorta una capa al búfer interno (W × H) quitando el margen. */
+  const internal = (which: PixelTarget): { width: number; height: number; pixels: Uint8ClampedArray } => {
+    const p = app.pipeline.pixels(which);
+    const m = app.pipeline.margin;
+    if (p.width < W + m || p.height < H + m) return p;
+    const out = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) out.set(p.pixels.subarray(((y + m) * p.width + m) * 4, ((y + m) * p.width + m + W) * 4), y * W * 4);
+    return { width: W, height: H, pixels: out };
+  };
+
   const describe = () => {
     const f = app.frame(1);
     const room = app.room;
-    const cam = { x: f.cam.intX + f.cam.fracX, y: f.cam.intY + f.cam.fracY, ...f.cam };
-    const toScreen = (x: number, y: number, w: number, h: number) => ({ x: x - cam.x, y: y - cam.y, w, h });
+    const view = app.pipeline.roomView;
+    // Búfer interno: origen en la cámara entera (la fracción sólo se aplica al presentar).
+    const toScreen = (r: Rect): Rect => ({ x: r.x - f.cam.intX, y: r.y - f.cam.intY, w: r.w, h: r.h });
+    const onScreen = (r: Rect): boolean => r.x + r.w > 0 && r.y + r.h > 0 && r.x < W && r.y < H;
     const solid: string[] = [];
     for (let y = 0; y < room.height; y++) {
       let row = "";
       for (let x = 0; x < room.width; x++) row += room.solid[y * room.width + x] ? "#" : ".";
       solid.push(row);
     }
-    const ent = (kind: string) =>
-      room.data.entities.filter((e) => e.kind === kind).map((e) => ({ id: e.id, ...toScreen(e.x * T - 10, e.y * T - 8, 20, 16) }));
+    const d = view?.daniel ?? null;
+    const player = d ? toScreen(d.box) : toScreen({ x: Math.round(f.player.x) - 16, y: Math.round(f.player.y) - 46, w: 32, h: 48 });
+    const sel = view?.placed.find((p) => p.id === f.selectedInteractable) ?? null;
+    const interactable = sel ? toScreen({ x: sel.x, y: sel.y, w: sel.frame.w, h: sel.frame.h }) : null;
+    const sign = view?.exitSign ?? null;
+    const S = renderConfig.ui.exitSign;
+    const exit = sign ? toScreen({ x: sign.x - Math.floor(S.w / 2) - 1, y: sign.y - 1, w: S.w + 2, h: S.h + 2 }) : null;
+    // Muros visibles: caras de muro norte + celdas de tapa (laterales y sur).
+    const muros: Rect[] = [];
+    for (const r of view?.wallFaces ?? []) muros.push(toScreen(r));
+    for (let y = 0; y < room.height; y++)
+      for (let x = 0; x < room.width; x++)
+        if (room.tileIds[y * room.width + x] === "muro" && !room.northWall[y * room.width + x]) muros.push(toScreen({ x: x * T, y: y * T, w: T, h: T }));
     return {
-      view: { width: renderConfig.display.internalWidth, height: renderConfig.display.internalHeight, margin: app.pipeline.margin },
-      camera: cam,
+      view: { width: W, height: H, margin: app.pipeline.margin },
+      camera: { x: f.cam.intX + f.cam.fracX, y: f.cam.intY + f.cam.fracY, ...f.cam },
       tile: T,
       solid,
-      player: toScreen(Math.round(f.player.x) - 16, Math.round(f.player.y) - 44, 32, 48),
-      interactables: ent("interactable"),
-      exits: ent("exit"),
-      faces: app.pipeline.roomView?.faces.map((r) => toScreen(r.x, r.y, r.w, r.h)) ?? [],
+      player,
+      interactable,
+      exit,
+      muros: muros.filter(onScreen),
+      daniel: d ? { frame: d.name, flipX: d.flipX, covered: d.covered, outline: app.pipeline.composite.outlineVisible, feet: { x: d.x - f.cam.intX, y: d.y - f.cam.intY } } : null,
+      kit: { ...app.kit.status, sustitutos: [...app.kit.substituted], danielDesdeAtlas: view?.danielFromAtlas ?? false },
       timeS: f.timeS,
       settings: f.settings,
       floorGrade: f.floorGrade,
+      flat: f.flat,
     };
   };
 
@@ -85,15 +122,24 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       sha: __BUILD_SHA__,
       ...rendererInfo(app.renderer, VERSION),
       buffer: { width: canvas.width, height: canvas.height },
+      internal: { width: W, height: H },
       rt: { width: app.pipeline.rtW, height: app.pipeline.rtH },
       drawCalls: lastDrawCalls,
+      dt: STEP_S,
+      firstFrameMs,
+      kit: app.kit.status,
+      textureBytesEstimate: app.kit.textureBytes() + app.pipeline.rtBytes(),
     }),
     load: (id: string) => {
       loop.stop();
       const s = scenario(id);
       app.loadRoom(s.room, false);
-      app.settings = { ...s.settings };
-      const player = { x: s.player.x * T, y: s.player.y * T, facing: s.player.facing, moving: false, distance: 0 };
+      app.settings = { ...s.settings, ...sticky };
+      app.flat = s.flat;
+      const sp = app.room.data.spawn;
+      const player = s.followPath
+        ? { x: sp.x * T, y: sp.y * T, facing: sp.facing, moving: false, distance: 0 }
+        : { x: s.player.x * T, y: s.player.y * T, facing: s.player.facing, moving: false, distance: 0 };
       const lightsOff: Record<string, boolean> = {};
       for (const [k, on] of Object.entries(s.lights)) if (!on) lightsOff[k] = true;
       app.curr = {
@@ -105,7 +151,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
         halo: s.halo,
         lightsOff,
         floorGrade: s.floorGrade,
-        followPath: false,
+        followPath: s.followPath,
       };
       app.prev = app.curr;
       for (let i = 0; i < s.warmupSteps; i++) app.step(STEP_S);
@@ -128,13 +174,24 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       renderNow();
       return describe();
     },
-    set: (patch: Partial<Settings> & { floorGrade?: number; lampOn?: boolean; halo?: boolean }) => {
-      const { floorGrade, lampOn, halo, ...settings } = patch;
+    set: (patch: Partial<Settings> & { floorGrade?: number; lampOn?: boolean; halo?: boolean; flat?: boolean }) => {
+      const { floorGrade, lampOn, halo, flat, ...settings } = patch;
+      sticky = { ...sticky, ...settings };
       app.settings = { ...app.settings, ...settings };
+      if (flat !== undefined) app.flat = flat;
       app.curr = { ...app.curr, ...(floorGrade !== undefined ? { floorGrade } : {}), ...(lampOn !== undefined ? { lampOn } : {}), ...(halo !== undefined ? { halo } : {}) };
       app.prev = app.curr;
       renderNow();
       return app.settings;
+    },
+    /** Coloca a Daniel (px de mundo) sin pasos de simulación; la cámara lo encuadra. */
+    pose: (p: { x: number; y: number; facing: Facing; moving: boolean; distance: number }) => {
+      app.curr = { ...app.curr, player: { ...p }, camera: cameraAt(p.x, p.y, app.ctx.view, app.ctx.room), followPath: false };
+      app.prev = app.curr;
+      app.render(1);
+      lastDrawCalls = counter.calls;
+      counter.endFrame();
+      return describe();
     },
     input: (cmds: DemoCommand[]) => {
       for (const c of cmds) app.command(c);
@@ -144,31 +201,56 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       renderNow();
       return app.curr.t;
     },
-    /** RGBA en base64 de un destino interno (642×362 con margen) o PNG del canvas final. */
+    /** n pasos de simulación: cámara y Daniel tras cada paso (sin dibujar). */
+    trace: (n: number) => {
+      const out: { t: number; camera: { x: number; y: number }; player: { x: number; y: number; facing: Facing; moving: boolean; distance: number } }[] = [];
+      for (let i = 0; i < n; i++) {
+        app.step(STEP_S);
+        out.push({ t: app.curr.t, camera: { x: app.curr.camera.x, y: app.curr.camera.y }, player: { ...app.curr.player } });
+      }
+      renderNow();
+      return out;
+    },
+    /**
+     * RGBA en base64. `final` = búfer interno 640×360 de la escena (sin margen, sin la
+     * fracción de cámara del escalado); `albedo`/`base`/`scene` recortados igual;
+     * `light` tal cual (con su margen inferior; mitad de resolución en calidad baja).
+     */
     pixels: (which: PixelTarget | "final") => {
       if (which === "final") {
         renderNow();
-        return { width: canvas.width, height: canvas.height, dataUrl: canvas.toDataURL("image/png") };
+        const p = internal("scene");
+        return { width: p.width, height: p.height, data: toBase64(p.pixels) };
       }
-      const p = app.pipeline.pixels(which);
-      return { width: p.width, height: p.height, rgba: toBase64(p.pixels) };
+      const p = which === "light" ? app.pipeline.pixels("light") : internal(which);
+      return { width: p.width, height: p.height, data: toBase64(p.pixels) };
     },
-    /** Luma (Rec. 709 sobre sRGB sin linealizar, como en laminas-analisis) del encuadre de 640×360. */
+    /** PNG del canvas presentado (con escalado y fracción de cámara). */
+    canvasPng: () => {
+      renderNow();
+      return canvas.toDataURL("image/png");
+    },
+    /** Luma (Rec. 709 sobre sRGB sin linealizar, como en laminas-analisis) del búfer interno; bloques 3 × 2. */
     luma: () => {
-      const p = app.pipeline.pixels("scene");
-      const m = app.pipeline.margin;
+      const p = internal("scene");
+      const BX = 3;
+      const BY = 2;
+      const bs = new Array<number>(BX * BY).fill(0);
+      const bn = new Array<number>(BX * BY).fill(0);
       let sum = 0;
       let dark = 0;
-      let n = 0;
-      for (let y = m; y < p.height - m; y++)
-        for (let x = m; x < p.width - m; x++) {
+      const n = p.width * p.height;
+      for (let y = 0; y < p.height; y++)
+        for (let x = 0; x < p.width; x++) {
           const i = (y * p.width + x) * 4;
           const l = (0.2126 * (p.pixels[i] as number) + 0.7152 * (p.pixels[i + 1] as number) + 0.0722 * (p.pixels[i + 2] as number)) / 255;
           sum += l;
           if (l < 0.12) dark++;
-          n++;
+          const b = Math.min(BY - 1, Math.floor((y * BY) / p.height)) * BX + Math.min(BX - 1, Math.floor((x * BX) / p.width));
+          bs[b] = (bs[b] as number) + l;
+          bn[b] = (bn[b] as number) + 1;
         }
-      return { mean: sum / n, darkFraction: dark / n };
+      return { mean: sum / n, global: sum / n, darkFraction: dark / n, bloques: bs.map((v, i) => v / Math.max(1, bn[i] as number)) };
     },
     describe,
     startPerf: () => {
@@ -177,7 +259,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
     },
     stopPerf: () => {
       loop.stop();
-      return { ...stats.summary(), drawCalls: counter.lastFrame };
+      return { ...stats.summary(), frameTimes: [...stats.frameTimes], drawCalls: counter.lastFrame };
     },
   };
   (window as unknown as { __capture: typeof api }).__capture = api;

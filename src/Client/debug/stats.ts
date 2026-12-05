@@ -38,6 +38,9 @@ export class FrameStats {
       this.cpu.shift();
     }
   }
+  get frameTimes(): readonly number[] {
+    return this.frames;
+  }
   reset(): void {
     this.frames = [];
     this.cpu = [];
