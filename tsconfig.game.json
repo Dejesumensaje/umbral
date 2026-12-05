@@ -1,0 +1,22 @@
+{
+  // Frontera del núcleo, capa 1 (spec R-01, AC-07): src/Game compila sin tipos del DOM ni de Node.
+  // `window`, `document` o cualquier API del navegador dan error de tipos aquí.
+  // Capa 2: tests/unit/boundaries.test.ts (imports y globales del navegador).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src/Game"]
+}

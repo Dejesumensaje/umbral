@@ -20,4 +20,17 @@ Siete años después de un apagón, Daniel Reyes regresa a Umbral, el complejo d
 
 ## Ejecutar
 
-_Pendiente de R-01 (ver [ADR-001](docs/adr/ADR-001-stack-y-renderer.md))._
+Requisitos: **Node 24.17.0** (el de [`.nvmrc`](.nvmrc); con nvm, `nvm use`) y npm 11. Versiones fijadas en [ADR-001](docs/adr/ADR-001-stack-y-renderer.md).
+
+```sh
+npm ci              # instala exactamente lo del package-lock.json
+npm run dev         # servidor de desarrollo de Vite (http://localhost:5173)
+npm run build       # build de producción en dist/
+npm run preview     # sirve dist/ (http://localhost:4173)
+npm test            # Vitest: núcleo, regla de escala, frontera del núcleo y datos de content/
+npm run typecheck   # tsc: src/Game sin DOM, la app y la parte Node (tests, scripts, vite.config)
+```
+
+Modo depuración: añade `?debug` a la URL (por ejemplo `http://localhost:4173/?debug`). Muestra el sha del build, el viewport CSS, el `devicePixelRatio`, la escala (entera o fraccionaria), el ancho lógico, el búfer y el user agent. El sha corto se escribe siempre en la consola (`[umbral] build <sha>`).
+
+CI (`.github/workflows/ci.yml`) ejecuta `npm ci`, `typecheck`, `test` y `build` en cada PR y en `main`. Netlify publica `dist/` con el mismo comando ([`netlify.toml`](netlify.toml)) y una deploy preview por PR.

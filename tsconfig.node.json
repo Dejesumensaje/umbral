@@ -1,0 +1,23 @@
+{
+  // Código que corre en Node: configuración de Vite/Vitest, tests y scripts de validación.
+  // tests/fixtures queda fuera: contiene violaciones a propósito (fixture de AC-07).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["vite.config.ts", "tests", "scripts"],
+  "exclude": ["tests/fixtures"]
+}

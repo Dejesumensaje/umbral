@@ -1,0 +1,7 @@
+{
+  "$schema": "./display.schema.json",
+  "logicalHeight": 360,
+  "minLogicalWidth": 640,
+  "maxLogicalWidth": 800,
+  "maxIntegerScaleLoss": 0.08
+}

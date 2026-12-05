@@ -1,0 +1,8 @@
+{
+  "name": "Umbral",
+  "short_name": "Umbral",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone"
+}

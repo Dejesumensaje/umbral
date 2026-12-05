@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%UMBRAL_TITLE%</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Abierto desde la pantalla de inicio de iOS sin barras de Safari (spec R-01, D-02). -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="%UMBRAL_TITLE%" />
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="world"></canvas>
+    </div>
+    <div id="ui">
+      <h1 id="title"></h1>
+      <pre id="debug" hidden></pre>
+    </div>
+    <div id="rotate-notice">
+      <p id="rotate-notice-text"></p>
+    </div>
+    <script type="module" src="/src/Client/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "$schema": "./ui.schema.json",
+  "title": "Umbral",
+  "rotateNotice": "Gira el móvil"
+}
