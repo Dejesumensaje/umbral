@@ -16,8 +16,14 @@ export default defineConfig({
   define: { __BUILD_SHA__: JSON.stringify(buildSha()) },
   build: {
     target: "es2023",
-    // particulas.html: escena de depuración de partículas y niebla (R-03 ronda 2).
-    rolldownOptions: { input: { main: resolve(import.meta.dirname, "index.html"), particulas: resolve(import.meta.dirname, "particulas.html") } },
+    // Entradas: el juego, la escena de depuración de partículas y niebla, y la página de medición en dispositivo (herramientas de QA).
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, "index.html"),
+        particulas: resolve(import.meta.dirname, "particulas.html"),
+        medicion: resolve(import.meta.dirname, "medicion.html"),
+      },
+    },
   },
   test: { include: ["tests/**/*.test.ts"] },
 });

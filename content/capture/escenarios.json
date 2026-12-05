@@ -122,6 +122,18 @@
     "reduceFlicker": true
    }
   },
+  "perf-peor-caso": {
+   "_nota": "Peor caso de coste (AC-06, RD-2): todas las luces de la sala (lights vacío = todas encendidas), lámpara y halo de Daniel, Daniel recorriendo demoPath, parpadeo sin reducir. La medida (content/capture/medicion.json) lo repite en los 5 pisos y en cada calidad: floorGrade y quality de aquí son sólo el valor de partida. tests/unit/perfReport.test.ts comprueba que sigue siendo el peor caso.",
+   "floorGrade": 5,
+   "lampOn": true,
+   "halo": true,
+   "followPath": true,
+   "lights": {},
+   "settings": {
+    "reduceFlicker": false,
+    "quality": "alta"
+   }
+  },
   "worst-case-dark": {
    "floorGrade": 4,
    "lights": {
