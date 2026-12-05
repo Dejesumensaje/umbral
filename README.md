@@ -13,6 +13,7 @@ Siete años después de un apagón, Daniel Reyes regresa a Umbral, el complejo d
 | [docs/harness.md](docs/harness.md) | Proceso SDD, roles, arquitectura, gates y backlog |
 | [docs/design/gdd.md](docs/design/gdd.md) | Diseño jugable (fuente de verdad) |
 | [docs/design/narrative.md](docs/design/narrative.md) | Historia, personajes y finales |
+| [docs/PLAN.md](docs/PLAN.md) | Plan de trabajo de Mario y William: asignación, ramas y orden |
 | [docs/STATUS.md](docs/STATUS.md) | Estado de cada receipt |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ramas, commits, PR y receipts |
 | [AGENTS.md](AGENTS.md) | Instrucciones para agentes de IA |

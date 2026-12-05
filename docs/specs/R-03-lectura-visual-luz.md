@@ -1,7 +1,8 @@
 # R-03 — Lectura visual y luz
 
 **Estado:** propuesta
-**Responsable:** Visual (lectura) + Desarrollo (render, agente Fable)   **Revisor:** QA (persona u otra sesión)
+**Responsable:** Mario — Visual (rama `visual/R-03-estilo-kit`) · William — render (rama `feat/R-03-camara-luz`)
+**Revisor:** William revisa lo visual; Mario revisa lo técnico (QA cruzada)
 **Casos de uso GDD:** — (base de CU-05)
 
 **Objetivo:** la sala de prueba se ve oscura y tensa en un móvil real, pero Daniel, las paredes cercanas y un interactuable marcado se distinguen siempre, con y sin `Reducir parpadeo`.

@@ -1,7 +1,7 @@
 # R-01 — Base publicable
 
 **Estado:** propuesta
-**Responsable:** Desarrollo (agente Fable)   **Revisor:** QA (persona u otra sesión)
+**Responsable:** William — Desarrollo (agente Fable)   **Revisor:** Mario — QA
 **Casos de uso GDD:** — (habilita CU-01)
 
 **Objetivo:** cualquier commit en una PR produce un build reproducible y una preview de Netlify que muestra un canvas PixiJS de diseño 1280×720 adaptado al viewport horizontal.

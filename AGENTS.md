@@ -6,7 +6,7 @@ Survival horror 2D de píxel, cenital/¾, para navegador (móvil horizontal prim
 
 ## Antes de tocar nada
 
-1. Lee [docs/STATUS.md](docs/STATUS.md) para saber qué receipt está activa.
+1. Lee [docs/STATUS.md](docs/STATUS.md) para saber qué receipt está activa y [docs/PLAN.md](docs/PLAN.md) para saber qué carpetas son de quién. **No edites archivos que pertenecen a la otra persona.**
 2. Lee la spec de esa receipt en `docs/specs/`. **Sin spec en estado «en curso» no se implementa.**
 3. Consulta la fuente de verdad según el tema:
    - Reglas de juego, controles, casos de uso CU-01…CU-09 → [docs/design/gdd.md](docs/design/gdd.md)
