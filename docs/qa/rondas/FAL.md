@@ -11,7 +11,7 @@ Vídeo de referencia de movimiento: `minimax/h3-max/image-to-video`, 0,05 USD po
 | Assets del kit y correcciones entre rondas | ≈ 20 USD |
 | Reserva | ≈ 18 USD |
 
-**Gastado (estimado):** 0,94 USD (18 imágenes; los 4 clips de la tanda V1 entraron en el cupo gratuito)
+**Gastado (estimado):** 1,22 USD (22 imágenes; los 5 clips de las tandas V1 y V2 entraron en el cupo gratuito)
 
 | Tanda | Frente | Modelo | Imágenes | Coste est. | Salida | Elegida / descartada |
 |---|---|---|---|---|---|---|
@@ -35,4 +35,7 @@ Vídeo de referencia de movimiento: `minimax/h3-max/image-to-video`, 0,05 USD po
 | K1 | Kit piso 1 — hoja de tiles de luz plana (2K) | `google/nano-banana-2.1/edit` | 1 | 0,07 | `01a24708-fd37…` | **Elegida**: 18 tiles en el kit v1 |
 | K1 | Kit piso 1 — hoja de props de luz plana (2K) | ídem | 1 | 0,07 | `01a24708-fcc1…` | **Elegida**: 15 props en el kit v1 |
 | V2 | Movimiento: Daniel de espaldas (4 s, 480P) | `minimax/h3-max/image-to-video` | 1 clip | 0,00 (cupo gratuito) | `01a24710-1265…` | **Elegido**: 8 fotogramas clave en el kit |
-
+| K2 | Kit de amenazas — Vigía, vistas y pasos (2K, luz plana, fondo magenta) | `google/nano-banana-2.1/edit` | 1 | 0,07 | `01a24725-0ed1…` | **Elegida**: 6 celdas de 32×64 en el kit v2 |
+| K2 | Kit de amenazas — Sombra, ocho poses (2K) | ídem | 1 | 0,07 | `01a24725-0e82…` | **Elegida** en parte: 7 de 8 poses (la contraída se descarta: se lee como tentáculos) |
+| K2 | Ana — cuatro vistas con el rostro oculto (2K) | ídem | 1 | 0,07 | `01a24725-0e39…` | **Elegida**: 4 celdas de 32×48. Cabeza grande frente a Daniel; a juicio de los críticos |
+| K2 | Interactuables y señales, incluida la de salida (2K) | ídem | 1 | 0,07 | `01a24725-0e7d…` | **Elegida**: 14 celdas (llave, linterna, nota, tabla, extintor, tablón, luz de emergencia, señales de salida, marca de tiza, punto seguro, farol). La radio y la tabla en diagonal no se usan |

@@ -1,0 +1,631 @@
+{
+  "nota": "Procedencia del kit v2 (amenazas, Ana e interactuables). Hojas de luz plana en el almacenamiento del generador: vigia 01a24725-0ed1, sombra 01a24725-0e82, ana 01a24725-0e39, interactuables 01a24725-0e7d. Generado con artifacts/tools/kit-2.mjs; `caja` es [x, y, ancho, alto] de la figura en la hoja de 2528×1696 y `escala` los píxeles de hoja por píxel de juego.",
+  "paletas": {
+    "base": "sin reservados",
+    "vigia": "sin reservados + R2",
+    "sombra": "N0, S1, S2",
+    "salida": "sin reservados + G2"
+  },
+  "salidas": [
+    {
+      "id": "vigia_reposo_s",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        20,
+        98,
+        468,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_reposo_n",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        515,
+        84,
+        439,
+        1584
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_reposo_e",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        967,
+        98,
+        369,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_paso_e_0",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        1250,
+        98,
+        439,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_paso_e_1",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        1646,
+        98,
+        411,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_alerta_s",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        2042,
+        98,
+        482,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "sombra_reposo",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        27,
+        289,
+        573,
+        284
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_reptar_0",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        656,
+        282,
+        580,
+        284
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_reptar_1",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1278,
+        304,
+        616,
+        269
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_reptar_2",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1963,
+        268,
+        510,
+        312
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_embestida",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        642,
+        1024,
+        608,
+        341
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_retroceso",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1306,
+        1045,
+        560,
+        305
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_frente",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1928,
+        1074,
+        587,
+        276
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "ana_espalda",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        76,
+        310,
+        525,
+        1302
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "ana_espalda_gira",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        712,
+        338,
+        510,
+        1274
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "ana_perfil_e",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        1348,
+        338,
+        454,
+        1274
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "ana_frente_cabizbaja",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        1928,
+        409,
+        524,
+        1203
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "llave",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        98,
+        169,
+        219,
+        220
+      ],
+      "escala": 15.71
+    },
+    {
+      "id": "linterna",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        529,
+        190,
+        204,
+        199
+      ],
+      "escala": 14.57
+    },
+    {
+      "id": "nota",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        924,
+        169,
+        255,
+        228
+      ],
+      "escala": 18.21
+    },
+    {
+      "id": "nota_leida",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1349,
+        156,
+        255,
+        235
+      ],
+      "escala": 18.21
+    },
+    {
+      "id": "tabla",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1885,
+        1328,
+        440,
+        164
+      ],
+      "escala": 14.67
+    },
+    {
+      "id": "extintor",
+      "celda": [
+        16,
+        32
+      ],
+      "ancla": [
+        8,
+        31
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        111,
+        649,
+        201,
+        369
+      ],
+      "escala": 14.36
+    },
+    {
+      "id": "extintor_vacio",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        430,
+        784,
+        361,
+        164
+      ],
+      "escala": 12.03
+    },
+    {
+      "id": "tablon",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        31
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        867,
+        670,
+        490,
+        342
+      ],
+      "escala": 11.4
+    },
+    {
+      "id": "luz_emergencia",
+      "celda": [
+        16,
+        24
+      ],
+      "ancla": [
+        8,
+        23
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1447,
+        706,
+        171,
+        264
+      ],
+      "escala": 12.21
+    },
+    {
+      "id": "senal_salida",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "salida",
+      "hoja": "interactuables.png",
+      "caja": [
+        1715,
+        742,
+        369,
+        198
+      ],
+      "escala": 14.14
+    },
+    {
+      "id": "senal_salida_cerrada",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "salida",
+      "hoja": "interactuables.png",
+      "caja": [
+        2140,
+        742,
+        369,
+        199
+      ],
+      "escala": 14.21
+    },
+    {
+      "id": "marca_tiza",
+      "celda": [
+        32,
+        20
+      ],
+      "ancla": [
+        16,
+        19
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        204,
+        1265,
+        418,
+        255
+      ],
+      "escala": 14.17
+    },
+    {
+      "id": "punto_seguro",
+      "celda": [
+        32,
+        24
+      ],
+      "ancla": [
+        16,
+        23
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        832,
+        1244,
+        433,
+        284
+      ],
+      "escala": 14.43
+    },
+    {
+      "id": "farol",
+      "celda": [
+        16,
+        24
+      ],
+      "ancla": [
+        8,
+        23
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1490,
+        1244,
+        150,
+        284
+      ],
+      "escala": 12.91
+    }
+  ]
+}
