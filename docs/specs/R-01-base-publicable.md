@@ -82,4 +82,4 @@
 | P-04 | Modelos de Primario y Compatibilidad iOS | Mario | AC-11 (no se puede medir sin ellos) y G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
 | D-04 | Qué es «el menor» si un viewport es más estrecho y el otro más bajo | Mario | AC-11, sólo en ese caso |
 | VS-02 | Qué se muestra por debajo del mínimo (escala < 1): ¿aviso? | William + Mario | Caso límite de AC-04 (ventana muy pequeña) |
-| C-7 | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
+| Dueño (C-7 del informe G0) | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
