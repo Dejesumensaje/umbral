@@ -30,7 +30,7 @@
 - Unidades del núcleo: px lógicos de la escala de R-01 (D-03). El tamaño de tile y la hitbox se leen de datos (sala y `player.json`, con valores de visual-style §1 y §3); la spec no fija cifras propias. La posición de Daniel es su ancla en los pies (visual-style §3), que también ordena el dibujo.
 - `content/balance/player.json`: `speedTilesPerSecond` (tiles/s); `hitbox` `{ width, height, offsetX, offsetY }` en px lógicos, relativa al ancla.
 - `content/balance/simulation.json`: `fixedStepSeconds` (paso fijo de simulación) y `maxFrameDtSeconds` (`dt` máximo que se acumula en un frame, p. ej. al volver de otra pestaña). Invariante comprobado en test: el desplazamiento por paso es menor que 1 tile.
-- `content/balance/input.json`: `stickRadiusCssPx` (px CSS) y `stickDeadZoneRatio` (sin unidad, fracción del radio). Sustituyen a `stickRadius` y `stickDeadZone`. Valores iniciales (decisión D-01 de Mario): 60 y 0,15 (≈ 9 px CSS).
+- `content/balance/input.json`: `stickRadiusCssPx` (px CSS) y `stickDeadZoneRatio` (sin unidad, fracción del radio). Sustituyen a `stickRadius` y `stickDeadZone`. Valores iniciales: 56 (decisión de Mario, 2026-12-05: gana `visual-style.md` §8.2 y se retira el 60 de D-01) y 0,15 (≈ 8 px CSS). El valor vive sólo en este archivo; `visual-style.md` lo cita.
 - Formato de sala de prueba: ancho y alto en tiles, tamaño de tile en px lógicos, lista de tiles sólidos, punto de inicio.
 
 ## Criterios de aceptación
@@ -65,7 +65,7 @@
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
 | VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
-| D-01 / VS-13 | visual-style §8.2 dibuja la base con radio 56 px y pide que coincida con la entrada; D-01 fija 60. ¿William ajusta §8.2 a 60 o pide reabrir D-01? | William | No bloquea AC-05 (el placeholder usa `stickRadiusCssPx`); bloquea el cierre de VS-13 |
+| D-01 (radio) | **Cerrada (2026-12-05, Mario).** Radio 56 px CSS; D-01 (60) se retira. Valor sólo en `content/balance/input.json`; visual-style §8.2 lo cita. (No confundir con VS-13 de visual-style, que trata de la zona del stick, no del radio) | Mario | Cerrada |
 | Sala | **Cerrada (2026-12-05, Mario).** La sala de prueba es del rol Desarrollo: fixture de colisión, no diseño de nivel. Contradicción PLAN D1.1 / §2 corregida | Mario | Cerrada |
 | Dueño (como R-01 C-7) | **Cerrada (2026-12-05, Mario).** `content/balance/simulation.json` es del rol Desarrollo; el rol Visual aprueba los valores visuales. Añadido a [PLAN §2](../PLAN.md) | Mario | Cerrada |
 | P-04 | **Cerrada (2026-12-05).** Modelos en [dispositivos.md](../qa/dispositivos.md); faltan sólo las versiones, que salen de `?debug` | Mario | Cerrada. G2/G3 de AC-05, AC-06, AC-07 (táctil) esperan las capturas |

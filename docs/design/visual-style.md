@@ -284,7 +284,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | Objetivo y palabra reciente (superior izquierda) | Margen 16 px arriba y a la izquierda | Ancho máx. 240 px; objetivo en 1 línea; palabra debajo, sólo 1,5 s |
 
 - **Área táctil mínima:** 48 × 48 px CSS; separación mínima entre áreas: 8 px. Los tres botones de la tabla están separados entre 30 y 39 px.
-- **Radio del stick:** el de 56 px es la propuesta visual; el valor que usa la entrada (`stickRadius`, `stickDeadZone`) va en `content/balance/input.json` (archivo de William) y debe coincidir con el dibujo.
+- **Radio del stick:** el de 56 px es el valor adoptado; el radio es 56 px CSS (decisión de Mario, 2026-12-05; se retira el 60 de D-01). El valor vive sólo en `content/balance/input.json` (`stickRadiusCssPx`, `stickDeadZoneRatio`; archivo del rol Desarrollo) y este documento lo cita.
 - **Comprobación:** con estas medidas, en un viewport 16:9 de 533 × 300 px CSS sin barras (escala ×2,5, DPR 3: el caso más justo), ningún control persistente entra en la zona central; la holgura más corta es de 2–3 px (botón de empuje y stick en reposo). En viewports más anchos o más altos la holgura crece. Por debajo de ese tamaño, ver [§10](#10-preguntas-abiertas).
 - **El stick flotante sí puede entrar en la zona central** si el jugador apoya el pulgar ahí. En ese caso la base se dibuja sólo como anillo, sin relleno y a ≤ 50 % de opacidad.
 - **Daniel bajo un control:** cuando la cámara se detiene en el borde de la sala, Daniel puede llegar a una esquina. Si el rectángulo de Daniel o del interactuable seleccionado cruza un control, ese control baja a opacidad reducida y sigue respondiendo al toque.
