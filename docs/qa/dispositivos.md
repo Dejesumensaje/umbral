@@ -9,7 +9,7 @@
 | Rol | Dispositivo | Navegador / modo | Bloqueante | Para qué |
 |---|---|---|---|---|
 | **Primario** | Android gama media — *modelo: pendiente* | Chrome | Sí | Piso de rendimiento (≥ 55 fps), tacto y legibilidad. Si funciona aquí, funciona en el resto |
-| **Compatibilidad iOS** | iPhone — *modelo: pendiente* | Safari, instalado en pantalla de inicio (PWA) — ver [P-02](#5-preguntas-abiertas) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
+| **Compatibilidad iOS** | iPhone — *modelo: pendiente* | Safari en pestaña **y** abierto desde la pantalla de inicio; los dos modos bloquean ([P-02](#5-preguntas-abiertas), cerrada) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
 | Referencia | Android gama alta — *modelo: pendiente* | Chrome | No | Pantallas 20:9 muy anchas y DPR alto; detectar problemas de escala |
 | Escritorio | Portátil del equipo | Chrome y Firefox | Sí (teclado) | Controles de teclado, redimensionado de ventana |
 
@@ -86,6 +86,6 @@ Las acciones que aún no existen (interactuar, lámpara, empuje, bitácora) se a
 | ID | Pregunta | Quién decide | Antes de |
 |---|---|---|---|
 | P-01 | **Umbral de FPS.** Este documento fija ≥ 55 fps (decisión de Mario); la spec de R-03 AC-06 propone «≥ 50 FPS sostenidos». Hay que alinear la spec con este valor, o cambiar este documento, en una PR. Hasta entonces, QA de R-03 aplica ≥ 55. | Mario (responsable de R-03) | G0 de R-03 |
-| P-02 | **Modo PWA en iOS.** El rol Compatibilidad iOS pide Safari «instalado en pantalla de inicio (PWA)», pero la spec de R-01 deja PWA y service worker fuera de alcance. ¿Se prueba en pestaña de Safari (bloqueante) y en pantalla de inicio sólo como informativo, o entra en alcance algún modo standalone? | Mario + William | G0 de R-02 |
+| P-02 | **Modo de prueba en iOS — cerrada (2026-12-05, decisión de Mario).** Los dos modos son bloqueantes y cada uno tiene su AC en la spec de R-01: pestaña de Safari con las barras visibles, y abierto desde la pantalla de inicio sin barras. Motivo: quien llega por un enlace no instala el juego. R-01 añade lo mínimo para el modo de pantalla de inicio; service worker y uso sin conexión siguen fuera de alcance. | Mario | Cerrada |
 | P-03 | **Definición de «sostenido».** El criterio de §3 (media ≥ 55 y ninguna caída por debajo de 55 más de 1 s) es una propuesta de QA. Confirmarlo o sustituirlo, y llevar la misma definición a R-03 AC-06. | Mario | G0 de R-03 |
 | P-04 | **Modelos pendientes.** Primario y Compatibilidad iOS bloquean G2/G3 de R-02 y R-03 mientras no estén registrados en §2. | Mario | R-02 |
