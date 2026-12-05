@@ -791,6 +791,396 @@
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+    },
+    {
+      "id": "atlas_amenazas",
+      "path": "atlas/amenazas.png",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "scripts/assets/pack-atlas.ts",
+      "atlas": "atlas/amenazas.json"
+    },
+    {
+      "id": "atlas_interactuables",
+      "path": "atlas/interactuables.png",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "scripts/assets/pack-atlas.ts",
+      "atlas": "atlas/interactuables.json"
+    },
+    {
+      "id": "vigia_reposo_s",
+      "path": "sprites/vigia/vigia_reposo_s.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
+    },
+    {
+      "id": "vigia_reposo_n",
+      "path": "sprites/vigia/vigia_reposo_n.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
+    },
+    {
+      "id": "vigia_reposo_e",
+      "path": "sprites/vigia/vigia_reposo_e.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
+    },
+    {
+      "id": "vigia_paso_e_0",
+      "path": "sprites/vigia/vigia_paso_e_0.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
+    },
+    {
+      "id": "vigia_paso_e_1",
+      "path": "sprites/vigia/vigia_paso_e_1.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
+    },
+    {
+      "id": "vigia_alerta_s",
+      "path": "sprites/vigia/vigia_alerta_s.png",
+      "size": [
+        32,
+        64
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0ed1)"
+    },
+    {
+      "id": "sombra_reposo",
+      "path": "sprites/sombra/sombra_reposo.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "sombra_reptar_0",
+      "path": "sprites/sombra/sombra_reptar_0.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "sombra_reptar_1",
+      "path": "sprites/sombra/sombra_reptar_1.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "sombra_reptar_2",
+      "path": "sprites/sombra/sombra_reptar_2.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "sombra_embestida",
+      "path": "sprites/sombra/sombra_embestida.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "sombra_retroceso",
+      "path": "sprites/sombra/sombra_retroceso.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "sombra_frente",
+      "path": "sprites/sombra/sombra_frente.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+    },
+    {
+      "id": "ana_espalda",
+      "path": "sprites/ana/ana_espalda.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e39)"
+    },
+    {
+      "id": "ana_espalda_gira",
+      "path": "sprites/ana/ana_espalda_gira.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e39)"
+    },
+    {
+      "id": "ana_perfil_e",
+      "path": "sprites/ana/ana_perfil_e.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e39)"
+    },
+    {
+      "id": "ana_frente_cabizbaja",
+      "path": "sprites/ana/ana_frente_cabizbaja.png",
+      "size": [
+        32,
+        48
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e39)"
+    },
+    {
+      "id": "llave",
+      "path": "sprites/interactuables/llave.png",
+      "size": [
+        16,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "linterna",
+      "path": "sprites/interactuables/linterna.png",
+      "size": [
+        16,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "nota",
+      "path": "sprites/interactuables/nota.png",
+      "size": [
+        16,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "nota_leida",
+      "path": "sprites/interactuables/nota_leida.png",
+      "size": [
+        16,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "tabla",
+      "path": "sprites/interactuables/tabla.png",
+      "size": [
+        32,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "extintor",
+      "path": "sprites/interactuables/extintor.png",
+      "size": [
+        16,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "extintor_vacio",
+      "path": "sprites/interactuables/extintor_vacio.png",
+      "size": [
+        32,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "tablon",
+      "path": "sprites/interactuables/tablon.png",
+      "size": [
+        48,
+        32
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "luz_emergencia",
+      "path": "sprites/interactuables/luz_emergencia.png",
+      "size": [
+        16,
+        24
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "senal_salida",
+      "path": "sprites/interactuables/senal_salida.png",
+      "size": [
+        32,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "senal_salida_cerrada",
+      "path": "sprites/interactuables/senal_salida_cerrada.png",
+      "size": [
+        32,
+        16
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "marca_tiza",
+      "path": "sprites/interactuables/marca_tiza.png",
+      "size": [
+        32,
+        20
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "punto_seguro",
+      "path": "sprites/interactuables/punto_seguro.png",
+      "size": [
+        32,
+        24
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
+    },
+    {
+      "id": "farol",
+      "path": "sprites/interactuables/farol.png",
+      "size": [
+        16,
+        24
+      ],
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "license": "Pendiente (harness §4)",
+      "placeholder": true,
+      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e7d)"
     }
   ]
 }
