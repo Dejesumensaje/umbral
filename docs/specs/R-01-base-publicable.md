@@ -4,7 +4,7 @@
 **Responsable:** Mario — Desarrollo (agente Fable)   **Revisor:** William — QA
 **Casos de uso GDD:** — (habilita CU-01)
 
-**Objetivo:** cualquier commit en una PR produce un build reproducible y una preview de Netlify que muestra un canvas PixiJS de diseño 1280×720 adaptado al viewport horizontal.
+**Objetivo:** cualquier commit en una PR produce un build reproducible y una preview de Netlify que dibuja el mundo a resolución lógica y lo escala al viewport horizontal según [visual-style §2](../design/visual-style.md).
 
 **Historia:** Como equipo, queremos un build y una preview automáticos para que cada receipt posterior se pueda verificar en un enlace, sin máquinas especiales.
 
@@ -16,9 +16,10 @@
 - Frontera del núcleo en dos capas ([render-notas §6](../design/research/render-notas-tecnicas.md)): `src/Game/` compila sin tipos del DOM y un test falla si un import sale de `src/Game/`.
 - CI en GitHub Actions (`.github/workflows/ci.yml`): `npm ci`, `typecheck`, `test`, `build` en cada PR y en `main`.
 - `netlify.toml`: comando de build, directorio `dist`, versión de Node y deploy previews por PR.
-- Aplicación PixiJS con canvas lógico 1280×720 escalado por letterbox al viewport; fondo oscuro. El título «Umbral» se dibuja en la capa de UI nativa ([visual-style §4, §8.3](../design/visual-style.md)).
+- **Escala (D-03, sustituye al letterbox 16:9):** capa de mundo a resolución lógica (alto fijo; ancho variable entre un mínimo y un máximo; base 640×360, tile 32), escalada con la regla de [visual-style §2](../design/visual-style.md): escala entera si pierde como mucho el umbral; si no, fraccionaria con *sharp-bilinear* ([render-notas §3](../design/research/render-notas-tecnicas.md)). Sobrante en `N0`. La regla vive en una función pura de viewport con test unitario.
+- Contenido provisional: el mundo muestra un patrón de prueba de 1 px lógico que deja ver la escala. El título «Umbral» se dibuja en la capa de UI nativa ([visual-style §4, §8.3](../design/visual-style.md)).
 - Aviso para girar el dispositivo cuando la orientación es vertical **y** el puntero principal es táctil (`(orientation: portrait) and (pointer: coarse)`). Una ventana de escritorio más alta que ancha no lo muestra.
-- Modo debug con el parámetro de URL `debug` (`?debug`): overlay en la capa de UI con sha corto, viewport CSS, DPR y escala. El sha corto se escribe además siempre en consola.
+- Modo debug con el parámetro de URL `debug` (`?debug`): overlay en la capa de UI con sha corto, viewport CSS, DPR, escala (entera o fraccionaria) y ancho lógico. El sha corto se escribe además siempre en consola.
 - Un test unitario trivial del núcleo puro.
 - **Cambio de alcance (D-02, cierra P-02):** iOS se verifica en dos modos, pestaña de Safari y abierto desde la pantalla de inicio. Motivo: quien llega por un enlace no instala el juego. Para el segundo modo entra sólo lo mínimo: manifest web (`display: standalone`) y los metadatos de Apple que necesite la versión de iOS del dispositivo.
 
@@ -28,7 +29,8 @@
 
 ## Contrato de datos/API
 - Scripts npm: `dev`, `build`, `preview`, `test`, `typecheck`.
-- `content/balance/display.json`: `designWidth: 1280`, `designHeight: 720`.
+- `content/balance/display.json` (sustituye a `designWidth`/`designHeight`): `logicalHeight`, `minLogicalWidth`, `maxLogicalWidth` (px lógicos) y `maxIntegerScaleLoss` (fracción 0–1: pérdida máxima para usar la escala entera, VS-18). Valores de visual-style §2. La resolución de diseño 1280×720 es 2 × la lógica y no va en el archivo.
+- Función pura de viewport: entrada viewport visible en px CSS, DPR y `display.json`; salida escala, si es entera, ancho lógico y tamaño del búfer en px físicos.
 - `content/text/ui.json` (nombre propuesto): claves `title` y `rotateNotice`. Mario escribe el esquema mínimo; William escribe los textos ([PLAN §2](../PLAN.md)) y pasan por `anti-slop-game`.
 - Parámetro de URL `debug`: activa el overlay. R-02 y R-03 lo reutilizan.
 - `public/manifest.webmanifest` (`name: "Umbral"`, `display: standalone`) y metadatos de Apple en `index.html`.
@@ -36,13 +38,14 @@
 ## Criterios de aceptación
 1. **AC-01** — Given un clon limpio y la versión de Node de `.nvmrc`, When se ejecuta `npm ci` y `npm run build`, Then termina sin errores y produce `dist/`.
 2. **AC-02** — Given una PR abierta, When termina CI, Then `typecheck`, `test` y `build` pasan, Netlify publica una deploy preview enlazada en la PR y su log muestra la versión de Node de `.nvmrc`.
-3. **AC-03** — Given la preview en horizontal en el rol Primario de [dispositivos.md](../qa/dispositivos.md) (Chrome), When carga, Then el canvas 16:9 ocupa el máximo posible sin deformarse ni provocar scroll.
-4. **AC-04** — Given la preview en escritorio (Chrome y Firefox), When se redimensiona la ventana o cambia el DPR (zoom del navegador, otro monitor), Then el canvas se reajusta manteniendo 16:9 sin desbordar.
+3. **AC-03** — Given la preview en horizontal en el rol Primario de [dispositivos.md](../qa/dispositivos.md) (Chrome), When carga con `?debug`, Then la escala y el ancho lógico del overlay son los que da la regla de visual-style §2 para el viewport visible × DPR, el patrón de prueba no se deforma, no hay scroll y el sobrante es `N0`.
+4. **AC-04** — Given la preview en escritorio (Chrome y Firefox) con `?debug`, When se redimensiona la ventana o cambia el DPR (zoom del navegador, otro monitor), Then la escala y el ancho lógico se recalculan con la misma regla, sin deformar el patrón ni desbordar.
 5. **AC-05** — Given la preview en vertical en Primario y en Compatibilidad iOS (pestaña de Safari), When carga, Then aparece el aviso de girar; al girar a horizontal desaparece, se ve el canvas y la escala corresponde al nuevo viewport. En escritorio, una ventana más alta que ancha no muestra el aviso.
 6. **AC-06** — Given la preview, When se inspecciona la consola, Then aparece el sha corto del build y coincide con el commit de cabeza de la PR; con `?debug` también se ve en el overlay.
 7. **AC-07** — Given un archivo en `src/Game/` que importe `pixi.js` o un módulo de fuera de `src/Game/`, o que use `window` o `document`, When corre CI, Then falla con un mensaje que nombra el archivo.
 8. **AC-08** — Given la preview en una pestaña de Safari del rol Compatibilidad iOS, en horizontal y con las barras de Safari visibles, When carga y cuando las barras se ocultan o reaparecen, Then el canvas se ve entero, sin scroll ni nada tapado por las barras, y la escala corresponde al viewport visible según [visual-style §2](../design/visual-style.md).
 9. **AC-09** — Given la preview añadida a la pantalla de inicio del rol Compatibilidad iOS, When se abre desde su icono, Then se abre sin barras del navegador; en horizontal se ve el canvas con la escala de visual-style §2 y en vertical aparece el aviso de girar.
+10. **AC-10** — Given cada fila de la tabla de ejemplos de visual-style §2 y los valores de `display.json`, When se evalúa la función de viewport, Then devuelve la escala, el tipo (entera o fraccionaria) y el ancho lógico de esa fila (test unitario).
 
 ## Casos límite
 - Barras del navegador que aparecen/desaparecen (`dvh`/`visualViewport`): se recalcula (AC-08).
@@ -53,19 +56,23 @@
 
 ## Evidencia esperada
 - Salida de CI enlazada y URL de preview.
-- `npm test`: núcleo trivial y frontera (AC-07, con un fixture que el detector debe nombrar). Log de CI de una rama de sonda que viola la frontera.
+- `npm test`: función de viewport (AC-10), núcleo trivial y frontera (AC-07, con un fixture que el detector debe nombrar). Log de CI de una rama de sonda que viola la frontera.
 - Capturas con `?debug`: Primario en horizontal y vertical; Compatibilidad iOS en pestaña (barras visibles y ocultas) y desde la pantalla de inicio (horizontal y vertical); escritorio a dos tamaños. Vídeo corto de redimensionado.
 - Lista de verificación: ADR-001 completa y coherente con `.nvmrc`, `engines` y lockfile; carpetas del harness §8; scripts en `README.md`; refresh directo en la preview sin error; tiempo de carga de la preview anotado (informativo, línea base de [GDD §9](../design/gdd.md)).
 - Los AC que citan un rol de dispositivo no pasan G2/G3 mientras su modelo esté «pendiente» en `dispositivos.md` (P-04).
 
 ## Dependencias y riesgos
 - ADR-001 aceptada.
+- [visual-style](../design/visual-style.md) v0.3, §1, §2, §4 y §8 (William). La spec depende de que William cierre VS-16 y VS-01 en ese archivo.
 - Textos `title` y `rotateNotice` de William. Hasta entonces, placeholder marcado como tal.
 - Conectar el repo a Netlify requiere acceso de un humano a la cuenta; el agente prepara `netlify.toml` y documenta el paso.
 - Riesgo (AC-09): no está confirmado que iOS permita fijar la orientación horizontal al abrir desde la pantalla de inicio. Se prueba en el dispositivo y se anota en el receipt; el AC no depende de ello.
+- Riesgo (VS-17): temblor o píxeles desiguales a escala fraccionaria. R-01 sólo lo ve en el patrón de prueba; la validación con arte real es de R-03.
 
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
+| VS-16, VS-01 | Cierre formal en visual-style de tile 32, base 640×360 y ancho 640–800 (Mario ya lo adopta en D-03) | William | AC-03, AC-04, AC-08, AC-09, AC-10 y los valores de `display.json` |
+| VS-18 | Umbral de pérdida para la escala entera: Mario adopta el de §2 en D-03; falta anotarlo como cerrado en visual-style | William (registro) | AC-10 |
 | P-04 | Modelos de Primario y Compatibilidad iOS | Mario | G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
 | C-7 | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |

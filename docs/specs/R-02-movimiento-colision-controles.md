@@ -16,7 +16,7 @@
 - Icono de pausa placeholder arriba a la derecha (visual-style §8.2) que emite `Pause`. `Pause` conmuta: pausa y reanuda.
 - Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; paso de tiempo fijo.
 - Colisión AABB por ejes separados contra una rejilla de tiles sólidos. Sólo separación por ejes, sin corrección de esquina.
-- Sala de prueba como datos en `content/levels/` (esquema `room.schema.json`, tarea D1.1 del [PLAN](../PLAN.md)). Cabe entera en la vista sin cámara y contiene una esquina interior, una exterior y un pasillo de 1 tile.
+- Sala de prueba como datos en `content/levels/` (esquema `room.schema.json`, tarea D1.1 del [PLAN](../PLAN.md)). Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
 - Bloqueo de scroll, zoom (pellizco y doble toque), pull-to-refresh y pulsación larga sobre el área de juego, incluidas las barras `N0`.
 - Pausa real: el update del núcleo no avanza. Contador de ticks del núcleo en el overlay `?debug` de R-01.
 
@@ -27,7 +27,7 @@
 
 ## Contrato de datos/API
 - `type Command = …` (unión discriminada) consumida por `update(state: GameState, commands: Command[], dt: number): GameState`, pura, en `src/Game/`.
-- Unidades del núcleo: px lógicos. La posición de Daniel es su ancla en los pies (visual-style §3), que también ordena el dibujo.
+- Unidades del núcleo: px lógicos de la escala de R-01 (D-03). El tamaño de tile y la hitbox se leen de datos (sala y `player.json`, con valores de visual-style §1 y §3); la spec no fija cifras propias. La posición de Daniel es su ancla en los pies (visual-style §3), que también ordena el dibujo.
 - `content/balance/player.json`: `speedTilesPerSecond` (tiles/s); `hitbox` `{ width, height, offsetX, offsetY }` en px lógicos, relativa al ancla.
 - `content/balance/simulation.json`: `fixedStepSeconds` (paso fijo de simulación) y `maxFrameDtSeconds` (`dt` máximo que se acumula en un frame, p. ej. al volver de otra pestaña). Invariante comprobado en test: el desplazamiento por paso es menor que 1 tile.
 - `content/balance/input.json`: `stickRadiusCssPx` (px CSS) y `stickDeadZoneRatio` (sin unidad, fracción del radio). Sustituyen a `stickRadius` y `stickDeadZone`. Valores iniciales (decisión D-01 de Mario): 60 y 0,15 (≈ 9 px CSS).
@@ -64,6 +64,7 @@
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
+| VS-16 | Cierre formal del tile en visual-style (Mario adopta 32 en D-03, R-01) | William | AC-03, AC-04 y la sala de prueba |
 | VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
 | D-01 / VS-13 | visual-style §8.2 dibuja la base con radio 56 px y pide que coincida con la entrada; D-01 fija 60. ¿William ajusta §8.2 a 60 o pide reabrir D-01? | William | No bloquea AC-05 (el placeholder usa `stickRadiusCssPx`); bloquea el cierre de VS-13 |
 | Sala | Quién escribe la sala de prueba: PLAN D1.1 dice Mario; PLAN §2 da los datos de `content/levels/` a William | Mario + William | AC-03, AC-04, vídeos |
