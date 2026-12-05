@@ -3,7 +3,7 @@
     "ana_espalda": {
       "frame": {
         "x": 1,
-        "y": 137,
+        "y": 69,
         "w": 32,
         "h": 48
       },
@@ -27,7 +27,7 @@
     "ana_espalda_gira": {
       "frame": {
         "x": 37,
-        "y": 137,
+        "y": 69,
         "w": 32,
         "h": 48
       },
@@ -51,7 +51,7 @@
     "ana_frente_cabizbaja": {
       "frame": {
         "x": 73,
-        "y": 137,
+        "y": 69,
         "w": 32,
         "h": 48
       },
@@ -74,8 +74,8 @@
     },
     "ana_perfil_e": {
       "frame": {
-        "x": 1,
-        "y": 189,
+        "x": 109,
+        "y": 69,
         "w": 32,
         "h": 48
       },
@@ -98,8 +98,8 @@
     },
     "sombra_embestida": {
       "frame": {
-        "x": 37,
-        "y": 189,
+        "x": 145,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -122,8 +122,8 @@
     },
     "sombra_frente": {
       "frame": {
-        "x": 1,
-        "y": 241,
+        "x": 197,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -146,8 +146,8 @@
     },
     "sombra_reposo": {
       "frame": {
-        "x": 53,
-        "y": 241,
+        "x": 249,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -170,8 +170,8 @@
     },
     "sombra_reptar_0": {
       "frame": {
-        "x": 1,
-        "y": 277,
+        "x": 301,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -194,8 +194,8 @@
     },
     "sombra_reptar_1": {
       "frame": {
-        "x": 53,
-        "y": 277,
+        "x": 353,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -218,8 +218,8 @@
     },
     "sombra_reptar_2": {
       "frame": {
-        "x": 1,
-        "y": 313,
+        "x": 405,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -242,8 +242,8 @@
     },
     "sombra_retroceso": {
       "frame": {
-        "x": 53,
-        "y": 313,
+        "x": 457,
+        "y": 69,
         "w": 48,
         "h": 32
       },
@@ -288,9 +288,201 @@
         "y": 0.96875
       }
     },
-    "vigia_paso_e_0": {
+    "vigia_caminar_e_0": {
       "frame": {
         "x": 37,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_1": {
+      "frame": {
+        "x": 73,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_2": {
+      "frame": {
+        "x": 109,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_3": {
+      "frame": {
+        "x": 145,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_4": {
+      "frame": {
+        "x": 181,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_5": {
+      "frame": {
+        "x": 217,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_6": {
+      "frame": {
+        "x": 253,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_caminar_e_7": {
+      "frame": {
+        "x": 289,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96875
+      }
+    },
+    "vigia_paso_e_0": {
+      "frame": {
+        "x": 325,
         "y": 1,
         "w": 32,
         "h": 64
@@ -314,7 +506,7 @@
     },
     "vigia_paso_e_1": {
       "frame": {
-        "x": 73,
+        "x": 361,
         "y": 1,
         "w": 32,
         "h": 64
@@ -338,8 +530,8 @@
     },
     "vigia_reposo_e": {
       "frame": {
-        "x": 1,
-        "y": 69,
+        "x": 397,
+        "y": 1,
         "w": 32,
         "h": 64
       },
@@ -362,8 +554,8 @@
     },
     "vigia_reposo_n": {
       "frame": {
-        "x": 37,
-        "y": 69,
+        "x": 433,
+        "y": 1,
         "w": 32,
         "h": 64
       },
@@ -386,8 +578,8 @@
     },
     "vigia_reposo_s": {
       "frame": {
-        "x": 73,
-        "y": 69,
+        "x": 469,
+        "y": 1,
         "w": 32,
         "h": 64
       },
@@ -415,6 +607,16 @@
       "sombra_reptar_1",
       "sombra_reptar_2"
     ],
+    "vigia_caminar_e": [
+      "vigia_caminar_e_0",
+      "vigia_caminar_e_1",
+      "vigia_caminar_e_2",
+      "vigia_caminar_e_3",
+      "vigia_caminar_e_4",
+      "vigia_caminar_e_5",
+      "vigia_caminar_e_6",
+      "vigia_caminar_e_7"
+    ],
     "vigia_paso_e": [
       "vigia_paso_e_0",
       "vigia_paso_e_1"
@@ -426,8 +628,8 @@
     "image": "amenazas.png",
     "format": "RGBA8888",
     "size": {
-      "w": 106,
-      "h": 346
+      "w": 506,
+      "h": 118
     },
     "scale": "1"
   }
