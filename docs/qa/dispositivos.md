@@ -2,14 +2,14 @@
 
 > Define el «dispositivo móvil objetivo» que exigen el [GDD §9](../design/gdd.md#9-métricas-de-aceptación-del-diseño) y el [harness §14](../harness.md#14-próxima-acción). Los gates G2/G3 se validan en los dispositivos marcados como **bloqueantes**.
 >
-> Dueño: Mario. Insumo de R-02 (AC-05, AC-06) y R-03 (AC-01, AC-06).
+> Dueño: Mario. Insumo de R-01 (AC-03, AC-05, AC-08, AC-09, AC-11), R-02 (AC-05…AC-08) y R-03 (AC-01, AC-06).
 
 ## 1. Dispositivos
 
 | Rol | Dispositivo | Navegador / modo | Bloqueante | Para qué |
 |---|---|---|---|---|
 | **Primario** | Android gama media — *modelo: pendiente* | Chrome | Sí | Piso de rendimiento (≥ 55 fps), tacto y legibilidad. Si funciona aquí, funciona en el resto |
-| **Compatibilidad iOS** | iPhone — *modelo: pendiente* | Safari, instalado en pantalla de inicio (PWA) — ver [P-02](#5-preguntas-abiertas) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
+| **Compatibilidad iOS** | iPhone — *modelo: pendiente* | Safari en pestaña **y** abierto desde la pantalla de inicio; los dos modos bloquean ([P-02](#5-preguntas-abiertas), cerrada) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
 | Referencia | Android gama alta — *modelo: pendiente* | Chrome | No | Pantallas 20:9 muy anchas y DPR alto; detectar problemas de escala |
 | Escritorio | Portátil del equipo | Chrome y Firefox | Sí (teclado) | Controles de teclado, redimensionado de ventana |
 
@@ -66,15 +66,19 @@ Controles según [GDD §3](../design/gdd.md#3-acciones-y-controles). Teclado y t
 
 | Qué se prueba | Primario | Compat. iOS | Referencia | Escritorio | Origen |
 |---|---|---|---|---|---|
-| Stick: Daniel sigue la dirección del arrastre; dentro de la zona muerta no se mueve | B | B | I | — | R-02 AC-05 |
-| Arrastre y pellizco sobre el canvas: sin scroll ni zoom de la página | B | B | I | — | R-02 AC-06 |
+| Stick: Daniel sigue la más cercana de las 8 direcciones al arrastre; dentro de la zona muerta no se mueve | B | B | I | — | R-02 AC-05 |
+| Arrastre, pellizco, doble toque, deslizar desde arriba y pulsación larga: sin scroll, zoom ni recarga | B | B | I | — | R-02 AC-06 |
 | Gestos del sistema (barras de Safari, deslizar desde el borde) no roban el stick ni los botones | I | B | — | — | Rol iOS |
 | Botones táctiles fuera del centro de la escena; icono + verbo, nunca sólo icono | B | B | B (20:9) | — | GDD §3, §7 |
+| Horizontal: escala y ancho lógico según visual-style §2, sin scroll | B | — | I | — | R-01 AC-03 |
 | Vertical: aviso de girar; al girar, canvas visible | B | B | I | — | R-01 AC-05 |
+| Pestaña de Safari con las barras visibles: canvas entero, se recalcula al ocultarse | — | B | — | — | R-01 AC-08 |
+| Abierto desde la pantalla de inicio: sin barras del navegador | — | B | — | — | R-01 AC-09 |
+| Viewport CSS en horizontal registrado en el receipt (mínimo soportado) | B | B | — | — | R-01 AC-11 |
 | WASD y flechas; diagonal con dos teclas | — | — | — | B (Chrome y Firefox) | R-02 AC-01…03 |
 | Perder el foco con teclas pulsadas: Daniel se detiene | — | — | — | B | R-02 AC-07 |
-| Esc pausa el núcleo hasta reanudar | — | — | — | B | R-02 AC-08 |
-| Redimensionar ventana: el canvas se adapta sin cortar la escena | — | — | — | B | Rol Escritorio |
+| Pausa (Esc o icono) detiene el núcleo; un segundo `Pause` reanuda | B | B | — | B | R-02 AC-08 |
+| Redimensionar ventana o cambiar el zoom: la escala se recalcula sin deformar ni desbordar | — | — | — | B (Chrome y Firefox) | R-01 AC-04 |
 | Prompts enlazados a ID de acción, no a tecla escrita en el texto | B | B | — | B | AGENTS.md |
 
 **B** = bloqueante para G2/G3 de la receipt de origen. **I** = informativo: se anota, no bloquea. **—** = no aplica.
@@ -86,6 +90,6 @@ Las acciones que aún no existen (interactuar, lámpara, empuje, bitácora) se a
 | ID | Pregunta | Quién decide | Antes de |
 |---|---|---|---|
 | P-01 | **Umbral de FPS.** Este documento fija ≥ 55 fps (decisión de Mario); la spec de R-03 AC-06 propone «≥ 50 FPS sostenidos». Hay que alinear la spec con este valor, o cambiar este documento, en una PR. Hasta entonces, QA de R-03 aplica ≥ 55. | Mario (responsable de R-03) | G0 de R-03 |
-| P-02 | **Modo PWA en iOS.** El rol Compatibilidad iOS pide Safari «instalado en pantalla de inicio (PWA)», pero la spec de R-01 deja PWA y service worker fuera de alcance. ¿Se prueba en pestaña de Safari (bloqueante) y en pantalla de inicio sólo como informativo, o entra en alcance algún modo standalone? | Mario + William | G0 de R-02 |
+| P-02 | **Modo de prueba en iOS — cerrada (2026-12-05, decisión de Mario).** Los dos modos son bloqueantes y cada uno tiene su AC en la spec de R-01: pestaña de Safari con las barras visibles, y abierto desde la pantalla de inicio sin barras. Motivo: quien llega por un enlace no instala el juego. R-01 añade lo mínimo para el modo de pantalla de inicio; service worker y uso sin conexión siguen fuera de alcance. | Mario | Cerrada |
 | P-03 | **Definición de «sostenido».** El criterio de §3 (media ≥ 55 y ninguna caída por debajo de 55 más de 1 s) es una propuesta de QA. Confirmarlo o sustituirlo, y llevar la misma definición a R-03 AC-06. | Mario | G0 de R-03 |
 | P-04 | **Modelos pendientes.** Primario y Compatibilidad iOS bloquean G2/G3 de R-02 y R-03 mientras no estén registrados en §2. | Mario | R-02 |
