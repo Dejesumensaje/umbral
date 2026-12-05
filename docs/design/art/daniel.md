@@ -116,5 +116,5 @@ Medidas con `scripts/video/medir-ciclo.ts` sobre clips de referencia generados d
 | Balanceo vertical de la cabeza | 12 px de 433 (≈ 1 px en la celda de 48) | ≈ 1 px |
 | Fotogramas clave extraídos | 8 por ciclo (`daniel_caminar_e_0…7`) | 8 por ciclo (`daniel_caminar_s_0…7`) |
 
-Regla para el motor: la fase del ciclo sale de la **distancia recorrida**, no del tiempo, para que los pies no patinen. Un ciclo (dos pasos) equivale a 2 × 0,51 × 46 px ≈ 47 px de avance. El valor va en `content/balance/animacion-daniel.json`. El perfil oeste es el espejo del este. La vista de espaldas (`n`) sale del clip V2, pendiente.
+Regla para el motor: la fase del ciclo sale de la **distancia recorrida**, no del tiempo, para que los pies no patinen. Un ciclo (dos pasos) equivale a 2 × 0,51 × 46 px ≈ 47 px de avance. El valor va en `content/balance/animacion-daniel.json`. El perfil oeste es el espejo del este. La vista de espaldas sale del clip V2 (0,50 s por paso, zancada 0,53): `daniel_caminar_n_0…7`.
 
