@@ -51,7 +51,7 @@
 3. **AC-03** — Given parpadeo activo, When se mide, Then ningún episodio supera 2 s ni produce más de 3 destellos por segundo.
 4. **AC-04** — Given `Reducir parpadeo` activado, When ocurre el evento de parpadeo, Then la luz varía de forma suave sin cambios bruscos.
 5. **AC-05** — Given contraste reforzado, When se activa, Then el interactuable es identificable sin depender sólo del color (forma/contorno/movimiento).
-6. **AC-06** — Given la escena con todas las luces, When corre en el móvil objetivo, Then mantiene el objetivo de FPS que QA fije (propuesto: ≥ 50 FPS sostenidos). (enm.) Se adopta el umbral de [`docs/qa/dispositivos.md`](../qa/dispositivos.md) §3: ≥ 55 fps en el dispositivo Primario, en al menos uno de los dos niveles de calidad (resuelve P-01).
+6. **AC-06** — Given la escena con todas las luces, When corre en el móvil objetivo, Then mantiene ≥ 55 fps sostenidos, según [`docs/qa/dispositivos.md`](../qa/dispositivos.md) §3: media ≥ 55 y ninguna caída por debajo de 55 durante más de 1 s, medido 60 s en el dispositivo Primario, en al menos uno de los dos niveles de calidad (cierra P-01 y P-03; decisión de Mario, 2026-12-05).
 7. **AC-07** — Given cada asset del kit, When se revisa el manifiesto, Then tiene autor, licencia y `placeholder: true`.
 8. **AC-08** (enm.) — Given cualquier asset del kit, When corre el verificador, Then el 100 % de sus píxeles opacos pertenece a la paleta fijada y sus celdas miden lo que declara `visual-style.md`.
 9. **AC-09** (enm.) — Given una captura a escala entera con la cámara en reposo, When se analiza, Then cada píxel de arte ocupa un bloque uniforme (sin desenfoque ni tamaños de píxel mezclados en la capa del mundo).

@@ -16,7 +16,7 @@
 - Icono de pausa placeholder arriba a la derecha (visual-style §8.2) que emite `Pause`. `Pause` conmuta: pausa y reanuda.
 - Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; paso de tiempo fijo.
 - Colisión AABB por ejes separados contra una rejilla de tiles sólidos. Sólo separación por ejes, sin corrección de esquina.
-- Sala de prueba como datos en `content/levels/` (esquema `room.schema.json`, tarea D1.1 del [PLAN](../PLAN.md)). Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
+- Sala de prueba de colisión en `content/levels/sala-prueba.json`, validada con `room.schema.json` (tarea D1.1 del [PLAN](../PLAN.md)). Es fixture del rol Desarrollo, no diseño de nivel; vive en `content/` porque la preview la carga (AC-05, AC-06, overlay D1.3) y los niveles son datos (AGENTS.md). Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
 - Bloqueo de scroll, zoom (pellizco y doble toque), pull-to-refresh y pulsación larga sobre el área de juego, incluidas las barras `N0`.
 - Pausa real: el update del núcleo no avanza. Contador de ticks del núcleo en el overlay `?debug` de R-01.
 
@@ -30,7 +30,7 @@
 - Unidades del núcleo: px lógicos de la escala de R-01 (D-03). El tamaño de tile y la hitbox se leen de datos (sala y `player.json`, con valores de visual-style §1 y §3); la spec no fija cifras propias. La posición de Daniel es su ancla en los pies (visual-style §3), que también ordena el dibujo.
 - `content/balance/player.json`: `speedTilesPerSecond` (tiles/s); `hitbox` `{ width, height, offsetX, offsetY }` en px lógicos, relativa al ancla.
 - `content/balance/simulation.json`: `fixedStepSeconds` (paso fijo de simulación) y `maxFrameDtSeconds` (`dt` máximo que se acumula en un frame, p. ej. al volver de otra pestaña). Invariante comprobado en test: el desplazamiento por paso es menor que 1 tile.
-- `content/balance/input.json`: `stickRadiusCssPx` (px CSS) y `stickDeadZoneRatio` (sin unidad, fracción del radio). Sustituyen a `stickRadius` y `stickDeadZone`. Valores iniciales (decisión D-01 de Mario): 60 y 0,15 (≈ 9 px CSS).
+- `content/balance/input.json`: `stickRadiusCssPx` (px CSS) y `stickDeadZoneRatio` (sin unidad, fracción del radio). Sustituyen a `stickRadius` y `stickDeadZone`. Valores iniciales: 56 (decisión de Mario, 2026-12-05: gana `visual-style.md` §8.2 y se retira el 60 de D-01) y 0,15 (≈ 8 px CSS). El valor vive sólo en este archivo; `visual-style.md` lo cita.
 - Formato de sala de prueba: ancho y alto en tiles, tamaño de tile en px lógicos, lista de tiles sólidos, punto de inicio.
 
 ## Criterios de aceptación
@@ -64,8 +64,8 @@
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
-| VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
-| D-01 / VS-13 | visual-style §8.2 dibuja la base con radio 56 px y pide que coincida con la entrada; D-01 fija 60. ¿William ajusta §8.2 a 60 o pide reabrir D-01? | William | No bloquea AC-05 (el placeholder usa `stickRadiusCssPx`); bloquea el cierre de VS-13 |
-| Sala | Quién escribe la sala de prueba: PLAN D1.1 dice Mario; PLAN §2 da los datos de `content/levels/` a William | Mario + William | AC-04 y los vídeos (AC-03 usa su propio fixture) |
-| Dueño (como R-01 C-7) | Dueño de `simulation.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
-| P-04 | Modelos de Primario y Compatibilidad iOS | Mario | G2/G3 de AC-05, AC-06, AC-07 (táctil) |
+| VS-12 | Hitbox de Daniel en `player.json`. **Condicional a VS-01 (pendiente):** con la propuesta A (tile 16 px, 320×180), 10×6 px en los pies; con la B (tile 32 px, 640×360, Daniel 32×48), por recalcular. Propiedad resuelta: Visual propone el valor y el archivo es del rol Desarrollo (PLAN §2; visual-style VS-12 alineada) | William (valor) + Mario (archivo) | AC-03, AC-04 |
+| D-01 (radio) | **Cerrada (2026-12-05, Mario).** Radio 56 px CSS; D-01 (60) se retira. Valor sólo en `content/balance/input.json`; visual-style §8.2 lo cita. (No confundir con VS-13 de visual-style, que trata de la zona del stick, no del radio) | Mario | Cerrada |
+| Sala | **Cerrada (2026-12-05, Mario).** La sala de prueba es del rol Desarrollo: fixture de colisión, no diseño de nivel, en `content/levels/sala-prueba.json` como excepción de PLAN §2. Contradicción PLAN D1.1 / §2 corregida | Mario | Cerrada |
+| Dueño (como R-01 C-7) | **Cerrada (2026-12-05, Mario).** `content/balance/simulation.json` es del rol Desarrollo; el rol Visual aprueba los valores visuales. Añadido a [PLAN §2](../PLAN.md) | Mario | Cerrada |
+| P-04 | **Cerrada (2026-12-05).** Modelos en [dispositivos.md](../qa/dispositivos.md); faltan sólo las versiones, que salen de `?debug` | Mario | Cerrada. G2/G3 de AC-05, AC-06, AC-07 (táctil) esperan las capturas |

@@ -24,12 +24,13 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | `package.json`, lockfile, `vite.config.*`, `tsconfig.*`, `.nvmrc` | Mario | No edita (dependencias sólo vía ADR) |
 | `.github/workflows/`, `netlify.toml`, `docs/adr/` | Mario | Revisa |
 | `content/**/*.schema.json` (esquemas) | Mario | Pide cambios en la PR o en la reunión diaria |
-| `content/levels/`, `content/text/`, `content/words/` (datos) | William | Mario no edita valores; CI los valida con el esquema |
+| `content/levels/`, `content/text/`, `content/words/` (datos; excepto `content/levels/sala-prueba.json`, fixture de colisión del rol Desarrollo) | William | Mario no edita valores; CI los valida con el esquema |
 | `content/balance/player.json`, `input.json`, `enemies.json`, `items.json` | Mario | William propone valores en la PR |
 | `content/balance/light.json`, `ui.json` | William | Mario propone valores en la PR |
 | `docs/design/visual-style.md`, `docs/design/floors/`, `docs/design/ui.md`, `docs/design/art/`, `docs/design/research/` | William | Revisa la viabilidad técnica |
 | `docs/design/references/` (infografías por piso; guía de lectura, no assets) | William | Las consulta; no las edita |
 | `assets/` y `assets/manifest.json` (incluye `assets/source/refs/`: referencias generadas y fijadas) | William | No edita |
+| `content/balance/display.json`, `simulation.json` | Rol Desarrollo (decisión de Mario, 2026-12-05) | El rol Visual aprueba los valores visuales (escala, tamaños); el resto, el rol Desarrollo |
 | `docs/specs/R-XX-*.md` | Responsable de la receipt (tabla §4) | Revisa G0 |
 | `docs/receipts/R-XX/` | El responsable crea el borrador | El revisor completa «Estado QA» y los gates |
 | `docs/qa/`, `tests/manual/` | Quien escribe el archivo (archivos nuevos, nunca editar el del otro) | — |
@@ -45,7 +46,7 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 3. **Orden de merge:** lo que el otro consume entra primero. Esquema antes que datos; `visual-style.md` antes que el render que lo usa.
 4. **Contratos primero, en PR pequeñas:** Mario publica el esquema (aunque sea mínimo) antes de que William escriba datos. William publica el layout ASCII con medidas antes de que Mario programe la mecánica de esa sala.
 5. **Nadie espera:** Mario avanza con rectángulos de color si faltan sprites; William diseña en ASCII o Markdown si falta el esquema. Los placeholders se marcan como tales.
-6. **Sesiones de agente separadas:** una sesión por persona y por receipt. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`.
+6. **Sesiones de agente separadas:** una sesión por persona y por receipt. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`, salvo `sala-prueba.json` (§2).
 7. **QA cruzada:** el revisor de cada receipt es siempre la otra persona, en su propia sesión, con el subagente `qa`.
 8. **Si necesitas un cambio en un archivo del otro**, lo pides en su PR o en la reunión diaria. No lo editas tú.
 
@@ -105,7 +106,7 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 
 | William | Mario |
 |---|---|
-| **V1.1** Kit temporal: Daniel, suelo, pared e interactuable, registrados en `assets/manifest.json` | **D1.1** Primero, una PR pequeña con `content/levels/room.schema.json` y la sala de prueba |
+| **V1.1** Kit temporal: Daniel, suelo, pared e interactuable, registrados en `assets/manifest.json` | **D1.1** Primero, una PR pequeña con `content/levels/room.schema.json` y la sala de prueba de colisión `content/levels/sala-prueba.json` (fixture de Desarrollo, no diseño de nivel) |
 | **V1.2** `floors/piso-1-lobby.md`: ASCII, rutas, punto seguro, patrulla del Vigía, posición de llave, `NO` y escalera | **D1.2** R-02: comandos, movimiento, colisión, teclado, stick y bloqueo de scroll |
 | **V1.3** QA de R-02 en el móvil real (AC-05, AC-06) | **D1.3** Overlay de depuración con colisiones visibles, para que William valide sus layouts |
 | **V1.4** R-03: `visual-style.md` final, valores de `light.json` y render en borrador (§5.1, V-F) | **D1.4** R-03: revisar y adoptar el render (cámara por sala, capa de luz PixiJS, parpadeo y ajustes con persistencia) |

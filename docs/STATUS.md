@@ -6,9 +6,9 @@ Asignación, ramas y orden de trabajo: [PLAN.md](PLAN.md). Cada persona actualiz
 | ID | Título | Estado | Owner | Spec | PR / Preview | Próximo riesgo |
 |---|---|---|---|---|---|---|
 | ADR-001 | Stack y renderer (TS + Vite + PixiJS + Vitest) | aceptada | Mario | [ADR-001](adr/ADR-001-stack-y-renderer.md) | — | Versiones exactas se fijan en R-01 |
-| R-01 | Base publicable | **en curso** (G0 de William, 2026-12-05, [PR #4](https://github.com/Dejesumensaje/umbral/pull/4)) | Mario | [spec](specs/R-01-base-publicable.md) | rama `feat/R-01-base` | Modelos de dispositivo sin registrar (P-04); conectar repo a Netlify (requiere humano) |
-| R-02 | Movimiento, colisión y controles | **en curso** (G0 de William, 2026-12-05, [PR #4](https://github.com/Dejesumensaje/umbral/pull/4)); empieza al cerrar R-01 | Mario | [spec](specs/R-02-movimiento-colision-controles.md) | — | Hitbox (VS-12) y radio del stick 56/60 por alinear con Visual; P-04 |
-| R-03 | Lectura visual y luz | **en curso** (William: lenguaje visual, `visual-style.md` v0 y render en borrador; ver [PLAN §5.1](PLAN.md)) · `dispositivos.md` de Mario en la rama visual | William (+ Mario revisa y adopta el render) | [spec](specs/R-03-lectura-visual-luz.md) | ramas `visual/R-03-estilo-kit` y `feat/R-03-camara-luz` | G0 de la spec enmendada pendiente de Mario; modelos de dispositivo sin registrar |
+| R-01 | Base publicable | **en curso** (G0 de William, 2026-12-05, [PR #4](https://github.com/Dejesumensaje/umbral/pull/4)) | Mario | [spec](specs/R-01-base-publicable.md) | rama `feat/R-01-base` | Versiones de dispositivo por capturar con `?debug` (modelos registrados, P-04); conectar repo a Netlify (requiere humano) |
+| R-02 | Movimiento, colisión y controles | **en curso** (G0 de William, 2026-12-05, [PR #4](https://github.com/Dejesumensaje/umbral/pull/4)); empieza al cerrar R-01 | Mario | [spec](specs/R-02-movimiento-colision-controles.md) | — | Hitbox (VS-12) espera a VS-01; versiones de dispositivo por capturar |
+| R-03 | Lectura visual y luz | **en curso** (William: lenguaje visual, `visual-style.md` v0 y render en borrador; ver [PLAN §5.1](PLAN.md)) · `dispositivos.md` de Mario en la rama visual | William (+ Mario revisa y adopta el render) | [spec](specs/R-03-lectura-visual-luz.md) | ramas `visual/R-03-estilo-kit` y `feat/R-03-camara-luz` | G0 de la spec enmendada pendiente de Mario; versiones de dispositivo por capturar |
 | R-04 | Interacción y progreso | sin spec | Mario | — | — | — |
 | R-05 | Amenaza y palabra-pista | sin spec | Mario | — | — | — |
 | R-06 | Conexión de pisos y contenido 1–2 | sin spec | Mario | — | — | — |
@@ -22,9 +22,8 @@ Detalle en [harness §4](harness.md#4-decisiones).
 
 | Decisión | Responsable | Antes de |
 |---|---|---|
-| Mínimos de viewport: se miden dentro de R-01 (AC-11). Escalado: regla de `visual-style.md` §2, base 640 × 360 acordada | Mario + William | cierre de R-01 |
-| Tamaño lógico de tile y vista exacta: 32 px y 640 × 360 (VS-16 resuelta; [validada por cálculo](qa/validacion-escala-32px.md), medición de 55 fps en R-03). Abierto: ancho 640–800 y límite de búfer (VS-01) | William · Mario valida | R-03 |
-| Dispositivo móvil objetivo y umbral de FPS (`docs/qa/dispositivos.md`: faltan modelos, P-04; abiertas P-01 y P-03; P-02 cerrada) | Mario | R-02/R-03 |
+| Mínimos de viewport: se miden dentro de R-01 (AC-11), por dimensión (D-04, cerrada). Escalado: regla de `visual-style.md` §2; la base lógica depende de VS-01 | Mario + William | cierre de R-01 |
+| **VS-01, pendiente:** resolución lógica y tile. A (propuesta de Mario): 320 × 180 y tile 16. B: 640 × 360 y tile 32 (VS-16, [validada por cálculo](qa/validacion-escala-32px.md)). En los dos casos el mundo se dibuja a resolución lógica en una textura y se escala sin suavizado. No se avanza nada que dependa del ancho lógico hasta decidir | Mario + William | R-01 (bloquea AC-03, AC-08, AC-10 en pantalla ancha) y VS-12 |
 | ¿La bitácora pausa el mundo? | William + Mario | R-04 |
 | ¿La defensa ocupa inventario? ¿Nunca más de 4 objetos? | William + Mario | R-04 |
 | Licencias de SFX y música | William | R-05 |
