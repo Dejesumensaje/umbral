@@ -1,0 +1,38 @@
+{
+  "_nota": "Escenarios de captura (R-03). Posiciones en tiles. Se cargan con window.__capture.load(id) en ?debug&capture=1.",
+  "defaults": {
+    "room": "muestra-lobby",
+    "warmupSteps": 30,
+    "timeS": 0,
+    "floorGrade": 1,
+    "player": { "x": 8.5, "y": 10.5, "facing": "N" },
+    "lampOn": false,
+    "halo": true,
+    "lights": {},
+    "settings": { "reduceFlicker": false, "highContrastInteractables": false, "quality": "alta" },
+    "seekFlicker": null
+  },
+  "escenarios": {
+    "ambient-only": { "halo": false, "lights": { "aplique-recepcion": false, "emergencia-salida": false }, "player": { "x": 6.5, "y": 9.5, "facing": "S" } },
+    "halo": { "lights": { "aplique-recepcion": false, "emergencia-salida": false }, "player": { "x": 5.0, "y": 9.0, "facing": "S" } },
+    "lamp-cone-N": { "lampOn": true, "lights": { "aplique-recepcion": false }, "player": { "x": 8.5, "y": 11.0, "facing": "N" } },
+    "lamp-cone-E": { "lampOn": true, "lights": { "aplique-recepcion": false }, "player": { "x": 9.5, "y": 10.5, "facing": "E" } },
+    "lamp-cone-S": { "lampOn": true, "lights": { "aplique-recepcion": false }, "player": { "x": 13.5, "y": 2.8, "facing": "S" } },
+    "lamp-cone-W": { "lampOn": true, "lights": { "aplique-recepcion": false }, "player": { "x": 7.5, "y": 4.5, "facing": "W" } },
+    "emergency-flicker": { "lights": { "aplique-recepcion": false }, "player": { "x": 10.5, "y": 4.0, "facing": "N" }, "seekFlicker": { "light": "emergencia-salida", "state": "low" } },
+    "emergency-flicker-reduced": { "lights": { "aplique-recepcion": false }, "player": { "x": 10.5, "y": 4.0, "facing": "N" }, "seekFlicker": { "light": "emergencia-salida", "state": "low" }, "settings": { "reduceFlicker": true } },
+    "worst-case-dark": { "floorGrade": 4, "lights": { "aplique-recepcion": false, "emergencia-salida": false }, "player": { "x": 19.5, "y": 6.5, "facing": "N" } },
+    "high-contrast": { "floorGrade": 4, "lights": { "aplique-recepcion": false, "emergencia-salida": false }, "player": { "x": 19.5, "y": 6.5, "facing": "N" }, "settings": { "highContrastInteractables": true } },
+    "grade-piso-1": { "floorGrade": 1, "lampOn": true, "player": { "x": 9.5, "y": 9.5, "facing": "N" } },
+    "grade-piso-2": { "floorGrade": 2, "lampOn": true, "player": { "x": 9.5, "y": 9.5, "facing": "N" } },
+    "grade-piso-3": { "floorGrade": 3, "lampOn": true, "player": { "x": 9.5, "y": 9.5, "facing": "N" } },
+    "grade-piso-4": { "floorGrade": 4, "lampOn": true, "player": { "x": 9.5, "y": 9.5, "facing": "N" } },
+    "grade-piso-5": { "floorGrade": 5, "lampOn": true, "player": { "x": 9.5, "y": 9.5, "facing": "N" } }
+  },
+  "demoPath": {
+    "_nota": "Recorrido de demostración fuera del modo captura (no es movimiento de juego; eso es R-02).",
+    "waypoints": [[8.5, 10.5], [8.5, 8.6], [15.5, 8.6], [15.5, 3.2], [11.5, 3.2], [11.5, 5.6], [5.0, 5.6], [5.0, 8.6], [16.0, 8.6], [20.0, 8.6], [20.0, 5.0], [20.0, 8.6], [8.5, 8.6]],
+    "pauseS": 0.6,
+    "loop": true
+  }
+}

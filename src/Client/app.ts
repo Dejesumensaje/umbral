@@ -1,0 +1,128 @@
+// Cableado del cliente: datos → núcleo (demo) → render. Sin lógica de juego propia.
+import type { WebGLRenderer } from "pixi.js";
+import cameraJson from "../../content/balance/camera.json";
+import display from "../../content/balance/display.json";
+import lightJson from "../../content/balance/light.json";
+import rigJson from "../../content/balance/animacion-daniel.json";
+import simulation from "../../content/balance/simulation.json";
+import uiJson from "../../content/balance/ui.json";
+import scenariosJson from "../../content/capture/escenarios.json";
+import piso1 from "../../content/atmosphere/piso-1.json";
+import piso2 from "../../content/atmosphere/piso-2.json";
+import piso3 from "../../content/atmosphere/piso-3.json";
+import piso4 from "../../content/atmosphere/piso-4.json";
+import piso5 from "../../content/atmosphere/piso-5.json";
+import lobbyJson from "../../content/rooms/muestra-lobby.json";
+import { parseRoom, type Room } from "../Game/Content/room.ts";
+import { lerpCamera, splitCamera } from "../Game/Presentation/camera.ts";
+import { initDemo, stepDemo, type DemoCommand, type DemoContext, type DemoState } from "../Game/Presentation/demo.ts";
+import type { RigParams } from "../Game/Presentation/rig.ts";
+import type { PathSpec } from "../Game/Presentation/scriptedPath.ts";
+import { DEFAULT_SETTINGS, type Settings } from "../Game/Settings.ts";
+import type { Atmosphere, LightConfig, RenderConfig, RenderFrame } from "../Render/config.ts";
+import { Pipeline } from "../Render/Pipeline.ts";
+import { ProceduralTileSource } from "../Render/world/ProceduralTileSource.ts";
+import { fitPixel } from "./viewport.ts";
+
+export const ROOMS: Record<string, unknown> = { "muestra-lobby": lobbyJson };
+
+export const renderConfig: RenderConfig = {
+  display,
+  light: lightJson as unknown as LightConfig,
+  ui: uiJson,
+  rig: rigJson as unknown as RigParams,
+  rigAnchor: rigJson.anchor as [number, number],
+  atmospheres: [piso1, piso2, piso3, piso4, piso5] as unknown as Atmosphere[],
+};
+
+export const STEP_S = 1 / simulation.stepHz;
+
+export function demoPath(tile: number): PathSpec {
+  const p = scenariosJson.demoPath;
+  return {
+    waypoints: p.waypoints.map(([x, y]) => ({ x: (x as number) * tile, y: (y as number) * tile })),
+    speedPxPerS: rigJson.walkSpeedPxPerS,
+    pauseS: p.pauseS,
+    loop: p.loop,
+  };
+}
+
+export class App {
+  readonly pipeline: Pipeline;
+  room!: Room;
+  ctx!: DemoContext;
+  prev!: DemoState;
+  curr!: DemoState;
+  settings: Settings = { ...DEFAULT_SETTINGS };
+  private pending: DemoCommand[] = [];
+  selectedInteractable: string | null = null;
+  device = { width: display.internalWidth, height: display.internalHeight };
+
+  readonly renderer: WebGLRenderer;
+
+  constructor(renderer: WebGLRenderer) {
+    this.renderer = renderer;
+    const T = display.tileSize;
+    this.pipeline = new Pipeline(renderer, renderConfig, new ProceduralTileSource(T, display.sideWallCapPx));
+    this.loadRoom("muestra-lobby", true);
+  }
+
+  loadRoom(id: string, followPath: boolean): void {
+    const json = ROOMS[id];
+    if (!json) throw new Error(`Sala desconocida: ${id}`);
+    const T = display.tileSize;
+    this.room = parseRoom(json);
+    this.pipeline.setRoom(this.room);
+    this.ctx = {
+      path: demoPath(T),
+      camera: cameraJson,
+      view: { width: display.internalWidth, height: display.internalHeight },
+      room: { width: this.room.width * T, height: this.room.height * T },
+      floors: renderConfig.atmospheres.length,
+    };
+    const sp = this.room.data.spawn;
+    this.curr = initDemo({ x: sp.x * T, y: sp.y * T, facing: sp.facing, moving: false, distance: 0 }, this.ctx, followPath);
+    this.curr = { ...this.curr, floorGrade: this.room.data.floor };
+    this.prev = this.curr;
+    this.selectedInteractable = this.room.data.entities.find((e) => e.kind === "interactable")?.id ?? null;
+  }
+
+  command(c: DemoCommand): void {
+    this.pending.push(c);
+  }
+
+  step(dt: number): void {
+    this.prev = this.curr;
+    this.curr = stepDemo(this.curr, this.pending, dt, this.ctx);
+    this.pending = [];
+  }
+
+  resize(dev: { width: number; height: number }): void {
+    this.device = dev;
+    this.renderer.resize(dev.width, dev.height);
+    const fit = fitPixel(dev, { width: display.internalWidth, height: display.internalHeight }, display.integerScaleMaxLoss);
+    this.pipeline.setPresentRect({ x: fit.x, y: fit.y, w: fit.w, h: fit.h, scale: fit.scale });
+  }
+
+  frame(alpha: number): RenderFrame {
+    const a = this.prev;
+    const b = this.curr;
+    const lerp = (x: number, y: number): number => x + (y - x) * alpha;
+    const cam = lerpCamera(a.camera, b.camera, alpha);
+    return {
+      cam: splitCamera(cam, this.ctx.view),
+      player: { ...b.player, x: lerp(a.player.x, b.player.x), y: lerp(a.player.y, b.player.y), distance: lerp(a.player.distance, b.player.distance) },
+      lampOn: b.lampOn,
+      halo: b.halo,
+      lightsOff: b.lightsOff,
+      timeS: lerp(a.t, b.t),
+      floorGrade: b.floorGrade,
+      settings: this.settings,
+      selectedInteractable: this.selectedInteractable,
+    };
+  }
+
+  render(alpha: number): void {
+    this.pipeline.render(this.frame(alpha));
+  }
+}
