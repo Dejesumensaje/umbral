@@ -78,7 +78,7 @@ Cada figura se reconoce por su forma en negro sobre gris, sin color.
 
 | Muro | Dibujo | Colisión |
 |---|---|---|
-| Norte (al fondo) | Cara frontal de 32 px (`N3`) + tapa de 16 px (`N6`) | El tile de la cara |
+| Norte (al fondo) | Cara frontal de **48 px** (`N3`) + tapa de 16 px (`N6`): 64 px, dos tiles. Puertas y ventanas de 32 × 48 dentro de la cara (propuesta de la ronda 1, [VS-19](#10-preguntas-abiertas)) | Las dos filas de tile que ocupa |
 | Laterales y sur | Sólo tapa, 16 px de grosor visual | Tile completo |
 
 La tapa de un muro sur se dibuja por encima de Daniel cuando él está detrás; entonces aplica la regla de oclusión de arriba.
@@ -332,6 +332,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | VS-16 | **Resuelta (2026-12-05): tile de 32 px, 640 × 360 lógicos.** Lo decide William como responsable de Visual. Queda la validación técnica de Mario (escalado y coste de render) en la [PR #2](https://github.com/Dejesumensaje/umbral/pull/2); si su medición en el dispositivo Primario no llega a 55 fps, se reabre. | William (decidido) · Mario (valida) | R-03 |
 | VS-17 | **Escala fraccionaria.** La v0.2 prohibía escalar el mundo por un factor no entero. La v0.3 lo permite con *sharp-bilinear* cuando el entero pierde más de un 8 %. Validar en el móvil real que no se percibe temblor ni píxeles desiguales. | Mario | R-01 / R-03 |
 | VS-18 | **Umbral de «pierde ≤ 8 %».** Es una propuesta; va a `content/balance/display.json`. | Mario | R-01 |
+| VS-19 | **Altura de la cara del muro norte.** La v0.3 fijaba 32 px. Con Daniel en celda de 32 × 48, las puertas quedaban más bajas que él y las referencias fijadas muestran muros de unas dos alturas de tile. Propuesta de la ronda 1: cara de 48 px + tapa de 16 px. Cuesta una fila de suelo por cada muro norte. Los dos valores van en `content/balance/display.json`. | William | R-03 (ronda 1) |
 
 > Los nombres de la columna «Quién decide» en VS-01…VS-14 son los de la v0.2, escritos con la asignación anterior. Con el plan v2 ([PR #1](https://github.com/Dejesumensaje/umbral/pull/1)), lo visual lo decide William y lo técnico Mario.
 
