@@ -20,4 +20,15 @@ Siete años después de un apagón, Daniel Reyes regresa a Umbral, el complejo d
 
 ## Ejecutar
 
-_Pendiente de R-01 (ver [ADR-001](docs/adr/ADR-001-stack-y-renderer.md))._
+Requiere Node 24 (`.nvmrc`).
+
+```sh
+npm install
+npm run dev        # desarrollo
+npm run build      # dist/
+npm run preview    # sirve dist/
+npm test           # Vitest
+npm run typecheck  # proyecto + núcleo (src/Game sin DOM ni Pixi)
+```
+
+> Scaffold puente: sustituible por `feat/R-01-base`.

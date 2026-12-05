@@ -54,4 +54,11 @@ Todo texto visible (notas, prompts, menús, bitácora, epílogos) pasa por la sk
 
 ## Comandos
 
-_Se crean en R-01._ Previstos: `npm run dev`, `npm run build`, `npm run preview`, `npm test`, `npm run typecheck`. Al existir, documentarlos aquí y en el README con la versión de Node de `.nvmrc`.
+Node 24 (`.nvmrc`). Scaffold puente, sustituible por `feat/R-01-base`.
+
+- `npm install` — instala con lockfile.
+- `npm run dev` — servidor de desarrollo (Vite).
+- `npm run build` — build de producción en `dist/`.
+- `npm run preview` — sirve `dist/`.
+- `npm test` — Vitest (`vitest run`).
+- `npm run typecheck` — `tsc` del proyecto y de `tsconfig.game.json` (núcleo sin DOM ni Pixi).

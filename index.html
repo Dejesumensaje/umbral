@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Umbral</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d12; color: #d8dbe2; font-family: system-ui, sans-serif; }
+      #stage { position: fixed; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      #game { position: absolute; image-rendering: pixelated; }
+      .notice { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem; }
+      .notice[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="game"></canvas>
+      <div id="rotate" class="notice" hidden>Gira el dispositivo</div>
+      <div id="no-webgl" class="notice" hidden>Este juego necesita WebGL. Prueba con otro navegador o dispositivo.</div>
+    </div>
+    <script type="module" src="/src/Client/main.ts"></script>
+  </body>
+</html>
