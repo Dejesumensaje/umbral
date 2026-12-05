@@ -626,6 +626,209 @@
         284
       ],
       "escala": 12.91
+    },
+    {
+      "id": "vigia_caminar_e_0",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0018.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_1",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0024.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_2",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0030.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_3",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0036.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_4",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0042.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_5",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0048.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_6",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0054.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_7",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado (01a24705-f623)",
+      "fotograma": "f_0060.png",
+      "fuente": "artifacts/video/frames/vigia-lado/",
+      "rect": [
+        280,
+        17,
+        238,
+        477
+      ],
+      "escala": 7.45,
+      "preproceso": "modulate brillo 0.7; margen inferior de 16 px con el color del fondo"
     }
-  ]
+  ],
+  "medidasVigia": {
+    "periodoPasoFotogramas": 25.65,
+    "fps": 24,
+    "fotogramasPorCiclo": 48,
+    "zancadaRelativaAltura": 0.369,
+    "zancadaPx": 22.9,
+    "cicloPx": 45.9,
+    "fotogramasClave": [
+      18,
+      24,
+      30,
+      36,
+      42,
+      48,
+      54,
+      60
+    ],
+    "nota": "Longitud de ciclo (dos pasos) en píxeles de juego = 2 × 0,37 × 62."
+  }
 }
