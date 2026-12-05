@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import danielAtlas from "../../../assets/atlas/daniel.json";
 import rigJson from "../../../content/balance/animacion-daniel.json";
-import { cyclePhase, danielFrame, danielFrameNames, walkFrameIndex, type DanielAnimParams } from "../../../src/Game/Presentation/danielAnim.ts";
+import { cyclePhase, cyclePxFor, danielFrame, danielFrameNames, walkFrameIndex, type DanielAnimParams } from "../../../src/Game/Presentation/danielAnim.ts";
 import { pose, rigBounds, walkPhase, type RigParams } from "../../../src/Game/Presentation/rig.ts";
 import { samplePath } from "../../../src/Game/Presentation/scriptedPath.ts";
 
@@ -16,7 +16,21 @@ describe("scriptedPath", () => {
     expect(samplePath(spec, 1)).toMatchObject({ x: 50, y: 0, facing: "E", moving: true });
     expect(samplePath(spec, 2.2)).toMatchObject({ x: 100, y: 0, moving: false });
     expect(samplePath(spec, 3)).toMatchObject({ x: 100, y: 25, facing: "S", moving: true });
-    expect(samplePath(spec, 99)).toMatchObject({ x: 100, y: 50, moving: false, distance: 150 });
+    expect(samplePath(spec, 99)).toMatchObject({ x: 100, y: 50, moving: false, distance: 0 });
+  });
+  it("la distancia se cuenta desde la última parada: al arrancar, fase 0", () => {
+    // Primer tramo: 2 s andando + 0,5 s de pausa. El segundo arranca en t = 2,5 con distancia 0.
+    expect(samplePath(spec, 1).distance).toBeCloseTo(50, 9);
+    expect(samplePath(spec, 2.2).distance).toBe(0);
+    expect(samplePath(spec, 2.5).distance).toBeCloseTo(0, 9);
+    expect(samplePath(spec, 2.6).distance).toBeCloseTo(5, 9);
+    expect(danielFrame("S", true, samplePath(spec, 2.5).distance, false, anim).index).toBe(0);
+  });
+  it("sin pausas no hay paradas y la distancia se acumula (también entre vueltas)", () => {
+    const l = { ...spec, pauseS: 0, loop: true };
+    const lap = 100 + 50 + Math.hypot(100, 50);
+    expect(samplePath(l, 2.5).distance).toBeCloseTo(125, 9);
+    expect(samplePath(l, lap / 50 + 1).distance).toBeCloseTo(lap + 50, 6);
   });
   it("en bucle vuelve al inicio", () => {
     const l = { ...spec, loop: true };
@@ -26,27 +40,77 @@ describe("scriptedPath", () => {
 });
 
 describe("Daniel desde el atlas", () => {
-  it("todas las celdas que puede pedir la animación existen en el atlas", () => {
-    const frames = new Set(Object.keys(danielAtlas.frames));
-    expect(danielFrameNames(anim).filter((n) => !frames.has(n))).toEqual([]);
+  const frames = new Set(Object.keys(danielAtlas.frames));
+  const has = (n: string): boolean => frames.has(n);
+  const names = danielFrameNames(anim);
+
+  it("todas las celdas obligatorias existen en el atlas real; las opcionales, todas o ninguna por dirección", () => {
+    expect(names.obligatorias.filter((n) => !has(n))).toEqual([]);
+    // Lo que el atlas real traiga de las opcionales se usa; lo que no, cae a la reserva.
+    for (const facing of ["N", "E", "S", "W"] as const) {
+      for (const moving of [true, false]) {
+        for (const lamp of [true, false]) {
+          for (let i = 0; i < 8; i++) {
+            const f = danielFrame(facing, moving, (i * rigJson.cyclePx) / 8 + 0.01, lamp, anim, has);
+            expect(has(f.name), `${facing} ${moving} ${lamp} ${i} → ${f.name}`).toBe(true);
+          }
+        }
+      }
+    }
   });
   it("el ancla de datos coincide con la del atlas", () => {
     const f = danielAtlas.frames.daniel_reposo_s;
     expect(Math.round(f.anchor.x * f.sourceSize.w)).toBe(rigJson.anchor[0]);
     expect(Math.round(f.anchor.y * f.sourceSize.h)).toBe(rigJson.anchor[1]);
   });
-  it("8 celdas por ciclo de 47 px: la celda sale de la distancia, no del tiempo", () => {
+  it("8 celdas por ciclo: la celda sale de la distancia, no del tiempo", () => {
     const step = rigJson.cyclePx / rigJson.framesPerCycle;
     for (let i = 0; i < 16; i++) expect(walkFrameIndex(i * step + 0.01, anim)).toBe(i % 8);
     expect(cyclePhase(rigJson.cyclePx, rigJson.cyclePx)).toBe(0);
     expect(danielFrame("E", true, 3 * step + 0.1, false, anim)).toEqual({ name: "daniel_caminar_e_3", flipX: false, index: 3 });
   });
+  it("cyclePx por dirección con caída al general (21; N 15; S y lámpara sin valor propio)", () => {
+    expect(rigJson.cyclePx).toBe(21);
+    expect(cyclePxFor("E", false, anim)).toBe(21);
+    expect(cyclePxFor("W", false, anim)).toBe(21);
+    expect(cyclePxFor("N", false, anim)).toBe(15);
+    expect(cyclePxFor("S", false, anim)).toBe(21);
+    for (const f of ["N", "E", "S", "W"] as const) expect(cyclePxFor(f, true, anim)).toBe(21);
+    // Al norte el ciclo es más corto: a 15 px ya ha dado la vuelta.
+    expect(danielFrame("N", true, 15.01, false, anim).index).toBe(0);
+    expect(danielFrame("E", true, 15.01, false, anim).index).toBe(5);
+    const propio = { ...anim, cyclePxBy: { walkLamp: { E: 42 } } };
+    expect(cyclePxFor("E", true, propio)).toBe(42);
+    expect(cyclePxFor("E", false, propio)).toBe(21);
+  });
+  it("la velocidad de Daniel no cambia con la animación (MV-3 pendiente de las personas)", () => {
+    expect(rigJson.walkSpeedPxPerS).toBe(80);
+  });
   it("oeste = este en espejo; reposo con y sin lámpara", () => {
     expect(danielFrame("W", true, 0, false, anim)).toMatchObject({ name: "daniel_caminar_e_0", flipX: true });
     expect(danielFrame("S", false, 99, false, anim)).toMatchObject({ name: "daniel_reposo_s", index: -1 });
     expect(danielFrame("W", false, 0, true, anim)).toMatchObject({ name: "daniel_lampara_o", flipX: false });
-    // Hueco del kit: reposo lateral sin lámpara = celda 3 de caminar.
-    expect(danielFrame("E", false, 0, false, anim).name).toBe("daniel_caminar_e_3");
+    expect(danielFrame("E", false, 0, false, anim)).toMatchObject({ name: "daniel_reposo_e", flipX: false });
+    expect(danielFrame("W", false, 0, false, anim)).toMatchObject({ name: "daniel_reposo_e", flipX: true });
+  });
+  it("caminar con lámpara usa sus celdas cuando el atlas las trae", () => {
+    expect(danielFrame("E", true, 0, true, anim)).toEqual({ name: "daniel_caminar_lampara_e_0", flipX: false, index: 0 });
+    expect(danielFrame("W", true, 0, true, anim)).toMatchObject({ name: "daniel_caminar_lampara_e_0", flipX: true });
+    expect(danielFrame("S", true, 0, true, anim).name).toBe("daniel_caminar_lampara_s_0");
+    expect(danielFrame("N", true, 0, true, anim).name).toBe("daniel_caminar_lampara_n_0");
+    expect(danielFrame("E", true, 0, false, anim).name).toBe("daniel_caminar_e_0");
+  });
+  it("con el atlas anterior (sin celdas nuevas) cae a caminar sin lámpara y al reposo de reserva", () => {
+    const viejo = (n: string): boolean => !n.includes("caminar_lampara") && n !== "daniel_reposo_e";
+    expect(danielFrame("E", true, 0, true, anim, viejo).name).toBe("daniel_caminar_e_0");
+    expect(danielFrame("E", false, 0, false, anim, viejo).name).toBe("daniel_caminar_e_3");
+    expect(danielFrame("W", false, 0, false, anim, viejo)).toMatchObject({ name: "daniel_caminar_e_3", flipX: true });
+    // Si falta una sola celda del ciclo con lámpara, no se mezcla: se usa el ciclo sin lámpara entero.
+    const incompleto = (n: string): boolean => n !== "daniel_caminar_lampara_s_5";
+    expect(danielFrame("S", true, 0, true, anim, incompleto).name).toBe("daniel_caminar_s_0");
+    expect(names.opcionales).toContain("daniel_reposo_e");
+    expect(names.opcionales).toContain("daniel_caminar_lampara_n_7");
+    expect(names.obligatorias).toContain("daniel_caminar_e_3");
   });
 });
 

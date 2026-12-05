@@ -16,10 +16,12 @@ export class FogPass {
   private readonly renderer: Renderer;
   drawn = false;
 
-  constructor(renderer: Renderer, rtW: number, rtH: number, light: Texture, headroom: number) {
+  constructor(renderer: Renderer, rtW: number, rtH: number, light: Texture, headroom: number, lightH: number = rtH) {
     this.renderer = renderer;
     this.uniforms = new UniformGroup({
       uRtSize: { value: new Float32Array([rtW, rtH]), type: "vec2<f32>" },
+      // Tamaño de la textura de luz en px del RT de escena (puede llevar margen inferior).
+      uLightSize: { value: new Float32Array([rtW, lightH]), type: "vec2<f32>" },
       uCam: { value: new Float32Array(2), type: "vec2<f32>" },
       uOffset: { value: new Float32Array(2), type: "vec2<f32>" },
       uPhase: { value: 0, type: "f32" },

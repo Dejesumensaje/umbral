@@ -71,15 +71,24 @@ export function flickerEpisodes(seed: number, p: FlickerParams, t0: number, t1: 
 /** Intervalo de la caída suave (modo reducido) asociada a un episodio, recortado al ciclo. */
 export function reducedWindow(e: Episode, c: number, p: FlickerParams): Episode {
   const mid = (e.start + e.end) / 2;
-  const half = Math.min(p.reduced.durationS / 2, (p.cycleS - 2 * p.marginS) / 2);
+  // Tope duro también en reducido: una caída nunca dura más que maxEpisodeS (GDD: ≤ 2 s).
+  const half = Math.min(p.reduced.durationS, p.maxEpisodeS, p.cycleS - 2 * p.marginS) / 2;
   const lo = c * p.cycleS + p.marginS;
   const hi = (c + 1) * p.cycleS - p.marginS;
   const start = Math.max(lo, Math.min(mid - half, hi - 2 * half));
   return { start, end: start + 2 * half };
 }
 
-/** Intensidad de una luz con parpadeo en el instante t (segundos de simulación). */
-export function flickerIntensity(t: number, seed: number, p: FlickerParams, reduceFlicker: boolean): number {
+/**
+ * Intensidad de una luz con parpadeo en el instante t (segundos de simulación).
+ * `suppress` es el veto del GDD §4.4 («nunca coincide con un input crítico o una
+ * transición»): mientras sea true la luz queda en su intensidad base, en modo normal y en
+ * reducido. Quien llama decide cuándo vetar (transición de sala, input crítico); el veto
+ * debe cubrir todo el episodio en curso para no cortar un destello a medias (ver
+ * `flickerVetoUntil`).
+ */
+export function flickerIntensity(t: number, seed: number, p: FlickerParams, reduceFlicker: boolean, suppress = false): number {
+  if (suppress) return p.baseIntensity;
   const c = Math.floor(t / p.cycleS);
   const e = episodeInCycle(c, seed, p);
   if (!e) return p.baseIntensity;
@@ -98,6 +107,47 @@ export function flickerIntensity(t: number, seed: number, p: FlickerParams, redu
   const [fMin, fMax] = p.offFraction;
   const off = (fMin + (fMax - fMin) * hashUnit(seed, c * 64 + SALT_SLOT + k)) * slot;
   return local - k * slot < off ? p.lowIntensity : p.baseIntensity;
+}
+
+/**
+ * Instante hasta el que debe mantenerse un veto que termina en `t` para no soltar la luz
+ * en mitad de un episodio (lo que produciría un escalón): el final de la variación en
+ * curso, o `t` si la luz ya está en su base. Así, al levantar el veto no hay cambio.
+ */
+export function flickerVetoUntil(t: number, seed: number, p: FlickerParams, reduceFlicker: boolean): number {
+  const c = Math.floor(t / p.cycleS);
+  const e = episodeInCycle(c, seed, p);
+  if (!e) return t;
+  const w = reduceFlicker ? reducedWindow(e, c, p) : e;
+  return t >= w.start && t < w.end ? w.end : t;
+}
+
+export interface FlickerVeto {
+  /** true mientras las luces deben quedar en su base. */
+  active: boolean;
+  /** Instante en que acaba la última variación en curso vista (informativo). */
+  holdUntil: number;
+}
+
+export const NO_FLICKER_VETO: Readonly<FlickerVeto> = { active: false, holdUntil: -Infinity };
+
+/**
+ * Avanza el veto un paso. `requested` = hay transición de sala o input crítico en `t`.
+ * Mientras se pide, el veto está activo; al dejar de pedirse sigue activo mientras alguna
+ * de las luces (`seeds`) esté en mitad de un episodio: sólo se suelta en un instante en el
+ * que todas están en su base, así que soltarlo nunca produce un cambio.
+ *
+ * Entrada del veto: en modo normal es inmediata (si cae dentro de un episodio, la luz
+ * vuelve a su base de golpe: una transición, y el destello se acaba). En modo reducido no
+ * se corta una caída suave ya empezada —cortarla sería justo el cambio brusco que ese modo
+ * prohíbe—: el veto entra cuando todas las luces están en su base y cubre las siguientes.
+ */
+export function stepFlickerVeto(prev: FlickerVeto, requested: boolean, t: number, seeds: readonly number[], p: FlickerParams, reduceFlicker: boolean): FlickerVeto {
+  let hold = t;
+  for (const s of seeds) hold = Math.max(hold, flickerVetoUntil(t, s, p, reduceFlicker));
+  const midEpisode = hold > t;
+  if (requested) return { active: prev.active || !reduceFlicker || !midEpisode, holdUntil: hold };
+  return { active: prev.active && midEpisode, holdUntil: hold };
 }
 
 /**

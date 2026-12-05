@@ -3,7 +3,10 @@ precision highp float;
 // Composición (pasada 3): albedo × luz. Los objetos altos (caras de muro norte, props,
 // Daniel) leen la luz del suelo delante de su base (capa de bases), así una cara vertical
 // recibe toda la luz que llega a su pie y un sprite no se sombrea a sí mismo.
-// Después: suelo de legibilidad, bandas Bayer ancladas al mundo, gradación, viñeta, grano.
+// Después: suelo de legibilidad, bandas Bayer ancladas al mundo, gradación y grano. La
+// viñeta va en su propia pasada (vignette.frag), después de niebla y partículas.
+// uSimple (calidad baja): una sola lectura de luz por objeto alto (sin oclusión no hay
+// sombras propias que evitar); el tramado y el grano llegan a cero por sus uniformes.
 in vec2 vUV;
 out vec4 finalColor;
 uniform sampler2D uAlbedo;
@@ -32,11 +35,17 @@ uniform vec3 uGain;
 uniform vec3 uShadowTint;
 uniform vec3 uHighTint;
 uniform float uSaturation;
-uniform vec3 uVignette;
+uniform float uHighSaturation;
+uniform vec3 uHighlightCap;
+uniform float uGradeHighLuma;
 uniform float uGrainAmount;
 uniform float uGrainSeed;
 uniform float uHeadroom;
 uniform float uFlat;
+uniform float uSimple;
+uniform vec4 uBeaconInner;
+uniform vec3 uBeaconColor;
+uniform vec4 uContact;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
@@ -61,12 +70,20 @@ void main() {
     finalColor = vec4(albedo, 1.0);
     return;
   }
+  vec4 base = texture(uBase, vUV);
+  bool tall = base.a > 0.5;
+
+  // Línea de contacto (lectura de colisiones, DL-1): el píxel de suelo justo bajo la base
+  // de un objeto alto (muro norte, prop) toma el color de contorno. Separa el obstáculo del
+  // suelo por valor aunque el arte no traiga la línea. Daniel no la proyecta.
+  if (!tall && uContact.a > 0.0) {
+    vec4 up = texture(uBase, vUV - vec2(0.0, 1.0 / uRtSize.y));
+    if (up.a > 0.5 && mod(floor(up.r * 255.0 + 0.5), 128.0) < 64.0) albedo = mix(albedo, uContact.rgb, uContact.a);
+  }
 
   // ¿Objeto alto? Entonces la luz se lee en su base (+ desplazamiento), no en el píxel.
   // Capa de bases (ver RoomView.encodeBase): alfa = objeto alto; G + 4 bits de R = Y de la
   // base; bit 7 de R = X por píxel; bit 6 = sólo sonda sur; B = X de muestreo módulo 256.
-  vec4 base = texture(uBase, vUV);
-  bool tall = base.a > 0.5;
   bool southOnly = false;
   float baseY = 0.0;
   vec3 L;
@@ -93,7 +110,7 @@ void main() {
       vec2 p3 = vec2(sx, by - 2.0 * uProbe - o);
       vec2 hi = uLightSize - 1.0;
       L = texture(uLight, (clamp(p0, vec2(0.0), hi) + 0.5) / uLightSize).rgb;
-      if (!southOnly)
+      if (!southOnly && uSimple < 0.5)
         L = max(max(L, texture(uLight, (clamp(p1, vec2(0.0), hi) + 0.5) / uLightSize).rgb),
                 max(texture(uLight, (clamp(p2, vec2(0.0), hi) + 0.5) / uLightSize).rgb,
                     texture(uLight, (clamp(p3, vec2(0.0), hi) + 0.5) / uLightSize).rgb));
@@ -121,34 +138,43 @@ void main() {
     L = min(L, uAmbient) + extra * (lq / lum);
   }
 
-  // Suelo de legibilidad: ambiente mínimo y balizas (suelo bajo Daniel, interactuable,
-  // salida). La silueta de Daniel tiene su propio mínimo (más bajo que el suelo que pisa).
-  vec3 floorL = uAmbientTint * uAmbientMin;
+  // Suelo de legibilidad. Ambiente mínimo: máximo por canal. Silueta de Daniel: su propio
+  // mínimo. Balizas (luz de lectura alrededor de Daniel, interactuable, salida): garantizan
+  // una LUMINANCIA mínima; sólo añaden lo que falta, en el color de baliza (neutro-frío), así
+  // no lavan el ámbar del cono ni cuentan como foco cálido. El borde se cuantiza con el
+  // mismo tramado que las bandas.
+  L = max(L, uAmbientTint * uAmbientMin);
   if (isDaniel) {
-    floorL = max(floorL, vec3(uPlayerBase.y));
+    L = max(L, vec3(uPlayerBase.y));
   } else {
+    float m = 0.0;
     vec4 beacons[4] = vec4[4](uBeacon0, uBeacon1, uBeacon2, uBeacon3);
     for (int i = 0; i < 4; i++) {
       vec4 bc = beacons[i];
       if (bc.z <= 0.0) continue;
       float d = length(world + 0.5 - bc.xy);
-      float k = 1.0 - smoothstep(bc.z * 0.6, bc.z, d);
-      floorL = max(floorL, vec3(bc.w * k));
+      float k = 1.0 - smoothstep(bc.z * uBeaconInner[i], bc.z, d);
+      if (uBandCount > 0.5) k = clamp(floor(k * uBandCount + mix(0.5, bayer4(world), uDither)) / uBandCount, 0.0, 1.0);
+      m = max(m, bc.w * k);
     }
+    L += uBeaconColor * max(m - dot(L, LUMA), 0.0);
   }
-  L = max(L, floorL);
 
+  // Tope de luces altas antes de la gradación (ES-15): ningún canal de una superficie
+  // iluminada pasa del de núcleo de lámpara (light.json › highlightCap). Se reduce el
+  // color entero por el canal que más se excede, no canal a canal: así el ámbar no vira a
+  // limón ni a blanco al saturar, y una luz fría no vira a verde al recortarle sólo el azul.
   vec3 c = albedo * L;
+  vec3 over = c / uHighlightCap;
+  c /= max(1.0, max(over.r, max(over.g, over.b)));
 
-  // Gradación por piso.
+  // Gradación por piso. El tinte y la saturación de las luces altas van aparte de los de
+  // la sombra: la identidad del piso vive en la penumbra y la luz de la lámpara sigue ámbar.
   float l = dot(c, LUMA);
-  c *= mix(uShadowTint, uHighTint, smoothstep(0.0, 0.5, l));
+  float hl = smoothstep(0.0, uGradeHighLuma, l);
+  c *= mix(uShadowTint, uHighTint, hl);
   c = uLift + c * (uGain - uLift);
-  c = mix(vec3(dot(c, LUMA)), c, uSaturation);
-
-  // Viñeta con oscurecimiento limitado (x = interior, y = exterior, z = máximo).
-  vec2 v = (vUV - 0.5) * vec2(uRtSize.x / uRtSize.y, 1.0);
-  c *= 1.0 - uVignette.z * smoothstep(uVignette.x, uVignette.y, length(v) * 1.1);
+  c = mix(vec3(dot(c, LUMA)), c, mix(uSaturation, uHighSaturation, hl));
 
   // Grano en espacio de pantalla.
   c += (hash12(pix + uGrainSeed * 17.0) - 0.5) * uGrainAmount;

@@ -15,10 +15,14 @@ import { crop, getPx, newImg, setPx, type Img } from "../assets/lib/types.ts";
 import { analyzeFlicker, judgeFlicker, type FlickerSample } from "./flickerAnalysis.ts";
 import { call, NoDisponible, readPixels, waitReady } from "./hook.ts";
 import { launch, readRendererInfo, assertHardware, type Perfil } from "./launch.ts";
-import { contrastOfRect, toRect, type Rect } from "./legibility.ts";
+import { contrastOfRect, contrastOfSilhouette, toRect, type Rect } from "./legibility.ts";
 import { summarizeFrameTimes } from "./lib/stats.ts";
 
-const DEFAULT_ESC = ["ambient-only", "halo", "lamp-cone-N", "lamp-cone-E", "lamp-cone-S", "lamp-cone-W", "emergency-flicker", "emergency-flicker-reduced", "worst-case-dark", "high-contrast"];
+/** Por defecto, todos los escenarios de content/capture/escenarios.json salvo los marcados `"foto": false`. */
+function defaultEscenarios(): string[] {
+  const all = (JSON.parse(readFileSync(resolve("content/capture/escenarios.json"), "utf8")) as { escenarios: Record<string, { foto?: boolean }> }).escenarios;
+  return Object.keys(all).filter((k) => all[k]?.foto !== false);
+}
 const VIEWPORTS: { w: number; h: number; dpr: number }[] = [
   { w: 1280, h: 720, dpr: 1 },
   { w: 844, h: 390, dpr: 3 },
@@ -300,52 +304,73 @@ async function modoRendimiento(c: Ctx, res: Json, cdpPage: Page): Promise<void> 
 
 // ---------- legibilidad ----------
 async function modoLegibilidad(c: Ctx, res: Json): Promise<void> {
+  // La escena más oscura con el etalonaje con el que se capturó en la ronda 1 y con el del piso 1 (ES-19).
+  const escenas: [string, string][] = [["worst-case-dark", ""], ["worst-case-dark-piso-1", "piso1"]];
   const out: Json = {};
-  await safe(c, "legibilidad", async () => {
-    for (const reforzado of [false, true]) {
-      await call(c.page, "set", { highContrastInteractables: reforzado }).catch(() => undefined);
-      await loadScenario(c, "worst-case-dark");
-      const fin = await readPixels(c.page, "final");
-      const d = await call<Record<string, unknown>>(c.page, "describe");
-      const tile = typeof d["tile"] === "number" ? (d["tile"] as number) : 32;
-      const anillo = flagNum(c.args, "anillo", 3 * tile);
-      const medir = (clave: string, v: unknown): void => {
-        const r = toRect(v);
-        const key = reforzado ? `${clave}Reforzado` : clave;
-        if (!r) {
-          c.noDisp.push(`legibilidad/${key}: describe() no trae rectángulo`);
-          return;
-        }
-        out[key] = contrastOfRect(fin, r, anillo);
-      };
-      if (!reforzado) {
-        medir("daniel", d["player"] ?? d["jugador"]);
-        medir("salida", d["exit"] ?? d["salida"]);
-        const pr = toRect(d["player"] ?? d["jugador"]);
-        const muros = (d["muros"] ?? d["walls"]) as unknown[] | undefined;
-        if (pr && Array.isArray(muros)) {
-          const pcx = pr[0] + pr[2] / 2;
-          const pcy = pr[1] + pr[3] / 2;
-          const res2: number[] = [];
-          for (const m of muros) {
-            const r = toRect(m);
-            if (!r) continue;
-            const dx = Math.max(r[0] - pcx, 0, pcx - (r[0] + r[2]));
-            const dy = Math.max(r[1] - pcy, 0, pcy - (r[1] + r[3]));
-            if (Math.hypot(dx, dy) <= 3 * tile) {
-              const cr = contrastOfRect(fin, r, tile);
-              if (cr) res2.push(cr.ratio);
-            }
+  for (const [escena, clave] of escenas) {
+    const o: Json = {};
+    await safe(c, `legibilidad/${escena}`, async () => {
+      for (const reforzado of [false, true]) {
+        await call(c.page, "set", { highContrastInteractables: reforzado }).catch(() => undefined);
+        await loadScenario(c, escena);
+        const fin = await readPixels(c.page, "final");
+        const d = await call<Record<string, unknown>>(c.page, "describe");
+        const tile = typeof d["tile"] === "number" ? (d["tile"] as number) : 32;
+        const anillo = flagNum(c.args, "anillo", 3 * tile);
+        const medir = (nombre: string, v: unknown): void => {
+          const r = toRect(v);
+          const key = reforzado ? `${nombre}Reforzado` : nombre;
+          if (!r) {
+            c.noDisp.push(`legibilidad/${escena}/${key}: describe() no trae rectángulo`);
+            return;
           }
-          out["murosA3Tiles"] = res2.length ? { minimo: Math.min(...res2), muros: res2.length } : null;
+          o[key] = contrastOfRect(fin, r, anillo);
+        };
+        if (!reforzado) {
+          medir("daniel", d["player"] ?? d["jugador"]);
+          medir("salida", d["exit"] ?? d["salida"]);
+          const pr = toRect(d["player"] ?? d["jugador"]);
+          // DL-9: silueta de Daniel (marca en la capa de bases) frente a su anillo contiguo de 2–6 px.
+          if (pr) {
+            const base = await readPixels(c.page, "base").catch(() => null);
+            if (base && base.w === fin.w && base.h === fin.h) {
+              const esDaniel = (x: number, y: number): boolean => {
+                if (x < 0 || y < 0 || x >= base.w || y >= base.h) return false;
+                const i = (y * base.w + x) * 4;
+                const r = base.data[i] ?? 0;
+                return (base.data[i + 3] ?? 0) > 127 && (r & 64) !== 0 && r < 128;
+              };
+              o["danielSilueta"] = contrastOfSilhouette(fin, esDaniel, [pr[0] - 2, pr[1] - 2, pr[2] + 4, pr[3] + 4]);
+            } else c.noDisp.push(`legibilidad/${escena}/danielSilueta: sin capa de bases`);
+          }
+          const muros = (d["muros"] ?? d["walls"]) as unknown[] | undefined;
+          if (pr && Array.isArray(muros)) {
+            const pcx = pr[0] + pr[2] / 2;
+            const pcy = pr[1] + pr[3] / 2;
+            const res2: number[] = [];
+            for (const m of muros) {
+              const r = toRect(m);
+              if (!r) continue;
+              const dx = Math.max(r[0] - pcx, 0, pcx - (r[0] + r[2]));
+              const dy = Math.max(r[1] - pcy, 0, pcy - (r[1] + r[3]));
+              if (Math.hypot(dx, dy) <= 3 * tile) {
+                const cr = contrastOfRect(fin, r, tile);
+                if (cr) res2.push(cr.ratio);
+              }
+            }
+            o["murosA3Tiles"] = res2.length ? { minimo: Math.min(...res2), muros: res2.length } : null;
+          }
         }
+        medir("interactuable", d["interactable"] ?? d["interactuable"]);
       }
-      medir("interactuable", d["interactable"] ?? d["interactuable"]);
-    }
-    await call(c.page, "set", { highContrastInteractables: false }).catch(() => undefined);
-  });
-  const g = (k: string): number | null => ((out[k] as { ratio: number } | null | undefined)?.ratio ?? null);
-  res["lectura"] = { ...out, daniel_ratio: g("daniel"), interactuable_ratio: g("interactuable"), interactuableReforzado_ratio: g("interactuableReforzado"), salida_ratio: g("salida"), umbral: 3 };
+      await call(c.page, "set", { highContrastInteractables: false }).catch(() => undefined);
+    });
+    const g = (k: string): number | null => ((o[k] as { ratio: number } | null | undefined)?.ratio ?? null);
+    const fila = { escena, ...o, daniel_ratio: g("daniel"), danielSilueta_ratio: g("danielSilueta"), interactuable_ratio: g("interactuable"), interactuableReforzado_ratio: g("interactuableReforzado"), salida_ratio: g("salida") };
+    if (clave) out[clave] = fila;
+    else Object.assign(out, fila);
+  }
+  res["lectura"] = { ...out, umbral: 3, nota: "daniel/salida/interactuable/muros: medias de rectángulo frente a su entorno (aproximación). danielSilueta: silueta frente a anillo contiguo (DL-9)." };
 }
 
 async function main(): Promise<void> {
@@ -353,7 +378,7 @@ async function main(): Promise<void> {
   const ronda = flagNum(args, "ronda", 0);
   const perfil = flagStr(args, "perfil", "ci") as Perfil;
   const modos = (flagStr(args, "modos") ?? ALL_MODES.join(",")).split(",").map((s) => s.trim());
-  const escenarios = (flagStr(args, "escenarios") ?? DEFAULT_ESC.join(",")).split(",");
+  const escenarios = flagStr(args, "escenarios")?.split(",") ?? defaultEscenarios();
   const outDir = resolve(flagStr(args, "out", "artifacts") as string, `ronda-${ronda}`);
   mkdirSync(outDir, { recursive: true });
 

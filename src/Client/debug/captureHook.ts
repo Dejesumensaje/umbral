@@ -8,6 +8,7 @@ import { cameraAt } from "../../Game/Presentation/camera.ts";
 import type { Facing } from "../../Game/Presentation/scriptedPath.ts";
 import type { Settings } from "../../Game/Settings.ts";
 import { rendererInfo } from "../../Render/createRenderer.ts";
+import { exitSign, selectionMark } from "../../Render/legibility.ts";
 import type { PixelTarget } from "../../Render/Pipeline.ts";
 import { renderConfig, STEP_S, type App } from "../app.ts";
 import type { DrawCallCounter, FrameStats } from "./stats.ts";
@@ -28,6 +29,8 @@ interface Scenario {
   flat: boolean;
   /** Daniel sigue el recorrido de demostración desde t = 0. */
   followPath: boolean;
+  /** Veto al parpadeo activo (como durante una transición de sala). */
+  flickerVeto: boolean;
 }
 
 type ScenarioPatch = Partial<Omit<Scenario, "settings">> & { settings?: Partial<Settings> };
@@ -86,12 +89,14 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       solid.push(row);
     }
     const d = view?.daniel ?? null;
-    const player = d ? toScreen(d.box) : toScreen({ x: Math.round(f.player.x) - 16, y: Math.round(f.player.y) - 46, w: 32, h: 48 });
+    const player = d ? toScreen(d.box) : toScreen({ x: Math.round(f.player.x) - renderConfig.daniel.anchor[0], y: Math.round(f.player.y) - renderConfig.daniel.anchor[1], w: renderConfig.daniel.spriteSize[0], h: renderConfig.daniel.spriteSize[1] });
     const sel = view?.placed.find((p) => p.id === f.selectedInteractable) ?? null;
     const interactable = sel ? toScreen({ x: sel.x, y: sel.y, w: sel.frame.w, h: sel.frame.h }) : null;
-    const sign = view?.exitSign ?? null;
-    const S = renderConfig.ui.exitSign;
-    const exit = sign ? toScreen({ x: sign.x - Math.floor(S.w / 2) - 1, y: sign.y - 1, w: S.w + 2, h: S.h + 2 }) : null;
+    // Marca de selección y señal de salida: mismas medidas que dibuja la composición (ui.json).
+    const mark = sel ? selectionMark({ x: sel.x, y: sel.y, w: sel.frame.w, h: sel.frame.h }, renderConfig.ui, f.settings.highContrastInteractables) : null;
+    const anchor = view?.exitSign ?? null;
+    const sign = anchor ? exitSign(anchor, renderConfig.ui) : null;
+    const exit = sign ? toScreen(sign.frame) : null;
     // Muros visibles: caras de muro norte + celdas de tapa (laterales y sur).
     const muros: Rect[] = [];
     for (const r of view?.wallFaces ?? []) muros.push(toScreen(r));
@@ -105,7 +110,9 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       solid,
       player,
       interactable,
+      marca: mark ? { anillos: mark.rings.map(toScreen), corchetes: toScreen(mark.brackets), caja: toScreen(mark.bounds) } : null,
       exit,
+      senalSalida: sign ? { marco: toScreen(sign.frame), panel: toScreen(sign.panel), pictograma: sign.pictogram.map(toScreen), abierta: anchor?.open ?? false } : null,
       muros: muros.filter(onScreen),
       daniel: d ? { frame: d.name, flipX: d.flipX, covered: d.covered, outline: app.pipeline.composite.outlineVisible, feet: { x: d.x - f.cam.intX, y: d.y - f.cam.intY } } : null,
       kit: { ...app.kit.status, sustitutos: [...app.kit.substituted], danielDesdeAtlas: view?.danielFromAtlas ?? false },
@@ -125,6 +132,8 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       internal: { width: W, height: H },
       rt: { width: app.pipeline.rtW, height: app.pipeline.rtH },
       drawCalls: lastDrawCalls,
+      /** Coste del último frame: pases, fragmentos de luz, niebla, partículas y píxeles presentados. */
+      frame: { ...app.pipeline.lastFrame },
       dt: STEP_S,
       firstFrameMs,
       kit: app.kit.status,
@@ -154,6 +163,8 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
         followPath: s.followPath,
       };
       app.prev = app.curr;
+      app.flickerVetoRequested = s.flickerVeto;
+      app.resetParticles();
       for (let i = 0; i < s.warmupSteps; i++) app.step(STEP_S);
       if (s.seekFlicker) {
         const def = app.room.data.lights.find((l) => l.id === s.seekFlicker?.light);
@@ -181,6 +192,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       if (flat !== undefined) app.flat = flat;
       app.curr = { ...app.curr, ...(floorGrade !== undefined ? { floorGrade } : {}), ...(lampOn !== undefined ? { lampOn } : {}), ...(halo !== undefined ? { halo } : {}) };
       app.prev = app.curr;
+      if (floorGrade !== undefined) app.resetParticles();
       renderNow();
       return app.settings;
     },

@@ -1,6 +1,7 @@
 { "floor": 5, "nombre": "Azotea",
-  "ambient": { "color": "#101A2E", "intensity": 0.4 },
-  "grade": { "lift": [0.03, 0.04, 0.07], "gain": [0.9, 0.96, 1.08], "shadowTint": [0.82, 0.92, 1.2], "highlightTint": [0.92, 0.98, 1.08], "saturation": 0.8 },
-  "fog": { "color": "#3E5A7A", "density": 0.0 },
+  "ambient": {"color": "#1C2740", "intensity": 0.34},
+  "legibilityColor": "#6C8CA8",
+  "grade": {"lift": [0.03, 0.045, 0.09], "gain": [0.98, 1.0, 1.0], "shadowTint": [0.82, 0.94, 1.25], "highlightTint": [1.0, 1.0, 1.0], "saturation": 1.15, "highlightSaturation": 1.0},
+  "fog": {"color": "#3E5A7A", "density": 0.0},
   "particles": "lluvia"
 }

@@ -6,25 +6,29 @@
   "_baseSampleOffsetPx": "Caras de muro norte y sprites altos toman la luz del suelo justo delante de su base (y + offset).",
   "lightHeadroom": 3,
   "_lightHeadroom": "Sube de 2 a 3 en la v2: el cono y las lámparas superan 1 sin recortar el tono.",
+  "highlightCap": "L2",
+  "_highlightCap": "ES-15 (ronda 2): tope de albedo × luz antes de la gradación. Ningún canal de una superficie iluminada pasa del de L2 #FADF9E (el color se reduce entero, conservando el tono); el cono va de L3 a L1 y sólo el núcleo llega a L2.",
+  "gradeHighlightLuma": 0.5,
+  "_gradeHighlightLuma": "Luminancia desde la que la gradación del piso usa highlightTint y highlightSaturation (antes fija en el shader).",
   "halo": {
     "originOffsetPx": [
       0,
       -4
     ],
-    "radiusTiles": 4.5,
-    "intensity": 1.9,
-    "falloffExp": 2.2,
-    "color": "N7",
-    "outerColor": "W3",
+    "radiusTiles": 3.5,
+    "intensity": 1.5,
+    "falloffExp": 1.6,
+    "color": "A1",
+    "outerColor": "A1",
     "squashY": 0.8
   },
-  "_halo": "Núcleo N7 brillante bajo los pies con caída rápida (falloffExp 2.2): el suelo que pisa Daniel queda claro y él se lee como silueta (luz-y-efectos §2). No ilumina a Daniel: la composición resta su propio halo y cono de su silueta.",
+  "_halo": "Ronda 2 (ES-17): luz corta y fría (A1) bajo los pies; ya no es un charco cálido. La lectura a 3 tiles la garantiza legibility.playerBeacon, no el halo. No ilumina a Daniel: la composición resta su propio halo y cono de su silueta.",
   "cone": {
-    "rangeTiles": 10,
-    "halfAngleDeg": 30,
+    "rangeTiles": 7.5,
+    "halfAngleDeg": 28,
     "softnessDeg": 8,
-    "intensity": 2.4,
-    "falloffExp": 0.55,
+    "intensity": 2.3,
+    "falloffExp": 0.6,
     "originOffsetPx": {
       "N": [
         0,
@@ -44,9 +48,10 @@
       ]
     },
     "nearFadePx": 14,
-    "color": "W3",
-    "outerColor": "W3"
+    "color": "L1",
+    "outerColor": "L3"
   },
+  "_cone": "Ronda 2 (ES-15, DL-6): tonos L3 (borde lejano) → L1; sobre baldosa el suelo iluminado queda en torno a L1 (luminancia ≈ 0,45, por debajo del anillo W4) y sólo los albedos claros llegan al tope L2.",
   "point": {
     "falloffExp": 1.4,
     "squashY": 1.0
@@ -54,11 +59,23 @@
   "legibility": {
     "ambientMin": 0.06,
     "ambientMinHighContrast": 0.1,
+    "beaconInnerFraction": 0.72,
+    "beaconColor": "A1",
+    "contactLine": {
+      "color": "N0",
+      "alpha": 1
+    },
     "playerBeacon": {
-      "offsetYPx": -8,
-      "radiusPx": 40,
+      "offsetYPx": -16,
+      "radiusPx": 200,
       "minLight": 0.9,
       "silhouetteMinLight": 0.45
+    },
+    "playerCoreBeacon": {
+      "offsetYPx": -16,
+      "radiusPx": 72,
+      "minLight": 1.15,
+      "innerFraction": 0.3
     },
     "interactableBeacon": {
       "radiusPx": 18,
@@ -70,7 +87,7 @@
       "minLight": 0.35
     }
   },
-  "_legibility": "playerBeacon.minLight = suelo bajo Daniel; silhouetteMinLight = mínimo de su silueta (más bajo, para el contraste 3:1).",
+  "_legibility": "Las balizas fijan una LUMINANCIA mínima de luz y sólo añaden lo que falta, en beaconColor (frío, normalizado): no lavan el ámbar ni cuentan como foco cálido. playerBeacon es la luz de lectura alrededor de Daniel (DL-1): plena hasta beaconInnerFraction × radiusPx (144 px: 3 tiles más un obstáculo de 1 tile) y a cero en radiusPx; con minLight 0,9 la baldosa queda con luminancia ≥ 0,112 a 96 px. playerCoreBeacon: suelo más claro pegado a Daniel, centrado a media altura para cubrir también la cabeza (DL-5), para que su silueta oscura no pierda contraste. silhouetteMinLight = mínimo de la silueta de Daniel. contactLine: línea de 1 px bajo la base de muros norte y props (separación por valor).",
   "bands": {
     "count": 5,
     "gamma": 0.5,
@@ -80,7 +97,8 @@
   "vignette": {
     "innerRadius": 0.5,
     "outerRadius": 1.0,
-    "maxDarken": 0.22
+    "maxDarken": 0.22,
+    "radiusGain": 1.1
   },
   "grain": {
     "amount": 0.008,
@@ -103,9 +121,10 @@
     "lowIntensity": 0.12,
     "marginS": 0.5,
     "reduced": {
-      "depth": 0.3,
-      "durationS": 3.0
+      "depth": 0.2,
+      "durationS": 2.0
     },
+    "_reduced": "MV-9 (ronda 2): 2,0 s (igual que el tope del episodio normal) y profundidad 0,2; la pendiente máxima queda en π·depth/durationS ≈ 0,314/s, como antes.",
     "limits": {
       "flashDelta": 0.1,
       "abruptS": 0.25

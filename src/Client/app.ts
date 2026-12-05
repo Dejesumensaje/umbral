@@ -18,6 +18,9 @@ import { lerpCamera, splitCamera } from "../Game/Presentation/camera.ts";
 import { initDemo, stepDemo, type DemoCommand, type DemoContext, type DemoState } from "../Game/Presentation/demo.ts";
 import type { PathSpec } from "../Game/Presentation/scriptedPath.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../Game/Settings.ts";
+import { NO_FLICKER_VETO, stepFlickerVeto, type FlickerVeto } from "../Game/Systems/flicker.ts";
+import { advanceParticles, createParticles, particleTime, setParticleQuality, stepParticles, type ParticleSystem } from "../Game/Systems/particles.ts";
+import { PARTICULAS_CFG, preajusteDeSala } from "../Render/efectos.ts";
 import type { Atmosphere, DanielConfig, LightConfig, RenderConfig, RenderFrame, UiConfig } from "../Render/config.ts";
 import { Pipeline } from "../Render/Pipeline.ts";
 import { loadKit, proceduralKit, type KitSource } from "../Render/world/KitSource.ts";
@@ -84,6 +87,16 @@ export class App {
   prev!: DemoState;
   curr!: DemoState;
   settings: Settings = { ...DEFAULT_SETTINGS };
+  /** Partículas y niebla del piso en curso (se rehacen al cambiar de piso). */
+  particles: ParticleSystem | null = null;
+  private particlesFloor = -1;
+  private particlesT = 0;
+  /**
+   * Gancho del veto al parpadeo (GDD §4.4): quien gestione transiciones de sala (R-06) o
+   * inputs críticos lo pone a true mientras duren. Hoy nadie lo activa salvo las pruebas.
+   */
+  flickerVetoRequested = false;
+  private flickerVeto: FlickerVeto = NO_FLICKER_VETO;
   private pending: DemoCommand[] = [];
   selectedInteractable: string | null = null;
   device = { width: display.internalWidth, height: display.internalHeight };
@@ -128,13 +141,53 @@ export class App {
     this.prev = this.curr;
     this.curr = stepDemo(this.curr, this.pending, dt, this.ctx);
     this.pending = [];
+    const seeds = this.room.data.lights.filter((l) => l.kind === "emergency").map((l) => l.flickerSeed ?? 0);
+    this.flickerVeto = stepFlickerVeto(this.flickerVeto, this.flickerVetoRequested, this.curr.t, seeds, lightJson.flicker as unknown as LightConfig["flicker"], this.settings.reduceFlicker);
+    this.stepParticles(dt);
+  }
+
+  /** Semilla fija por piso: misma escena, mismas partículas. */
+  resetParticles(prewarm = true): void {
+    const floor = this.curr.floorGrade;
+    const preset = preajusteDeSala(floor);
+    const sys = createParticles(PARTICULAS_CFG, preset, floor, this.settings.quality);
+    if (prewarm) {
+      const ctx = this.particleCtx();
+      for (let i = Math.round(preset.precalentarS * PARTICULAS_CFG.pasoHz); i > 0; i--) stepParticles(sys, ctx);
+    }
+    this.particles = sys;
+    this.particlesFloor = floor;
+    this.particlesT = particleTime(sys);
+  }
+
+  private particleCtx(): { camX: number; camY: number; reduceFlicker: boolean } {
+    const cam = splitCamera(this.curr.camera, this.ctx.view);
+    return { camX: cam.intX, camY: cam.intY, reduceFlicker: this.settings.reduceFlicker };
+  }
+
+  private stepParticles(dt: number): void {
+    if (!this.particles || this.particlesFloor !== this.curr.floorGrade) this.resetParticles();
+    const sys = this.particles as ParticleSystem;
+    if (sys.quality !== this.settings.quality) setParticleQuality(sys, this.settings.quality);
+    // Las partículas llevan su propio paso fijo (particulas.json › pasoHz).
+    this.particlesT += dt;
+    advanceParticles(sys, this.particlesT, this.particleCtx());
+  }
+
+  /** Tras `webglcontextrestored`: rehace texturas horneadas y render targets y redibuja. */
+  rebuildResources(): void {
+    this.pipeline.rebuildResources();
+    this.render(1);
   }
 
   resize(dev: { width: number; height: number }): void {
     this.device = dev;
     this.renderer.resize(dev.width, dev.height);
-    const fit = fitPixel(dev, { width: display.internalWidth, height: display.internalHeight }, display.integerScaleMaxLoss);
-    this.pipeline.setPresentRect({ x: fit.x, y: fit.y, w: fit.w, h: fit.h, scale: fit.scale });
+    const design = { width: display.internalWidth, height: display.internalHeight };
+    const fit = fitPixel(dev, design, display.integerScaleMaxLoss);
+    // Calidad baja: siempre la mayor escala entera que quepa (sin bilineal); bajo ×1, la normal.
+    const fitInt = fit.scale >= 1 ? fitPixel(dev, design, 1) : fit;
+    this.pipeline.setPresentRect({ x: fit.x, y: fit.y, w: fit.w, h: fit.h, scale: fit.scale }, { x: fitInt.x, y: fitInt.y, w: fitInt.w, h: fitInt.h, scale: fitInt.scale });
   }
 
   frame(alpha: number): RenderFrame {
@@ -149,10 +202,12 @@ export class App {
       halo: b.halo,
       lightsOff: b.lightsOff,
       timeS: lerp(a.t, b.t),
+      flickerSuppressed: this.flickerVeto.active,
       floorGrade: b.floorGrade,
       settings: this.settings,
       selectedInteractable: this.selectedInteractable,
       flat: this.flat,
+      particles: this.particles,
     };
   }
 

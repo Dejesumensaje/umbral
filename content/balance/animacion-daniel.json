@@ -1,20 +1,24 @@
 {
-  "_nota": "Daniel desde el atlas `daniel` (R-03 ronda 1). Ciclo de dos pasos = 47 px de avance (docs/design/art/daniel.md, «Medidas de movimiento»); 8 celdas por ciclo; fase por distancia recorrida. `rigSustituto` sólo se usa si el atlas no carga.",
+  "_nota": "Daniel desde el atlas `daniel` (R-03 ronda 2). 8 celdas por ciclo de dos pasos; fase por distancia andada desde la última parada (la celda 0 es el contacto del pie adelantado). cyclePx 21: las celdas nuevas retroceden el pie de apoyo 2,58 px por celda al este (medido: E 20,7; lámpara E 21,3), deslizamiento medio 0,58 px. cyclePxBy.walk.N 15: medido 14,7. S (5,3), lámpara S (6,7) y lámpara N (5,3) NO se ponen: darían una cadencia absurda; usan el valor general y su deslizamiento de ~2 px queda como hallazgo abierto. walkSpeedPxPerS no se toca (MV-3, decisión de las personas). `walkLamp` e `idle.E/W` (`daniel_reposo_e`) se usan sólo si el atlas trae esas celdas; si no, caminar sin lámpara e `idleFallback`. `rigSustituto` sólo se usa si el atlas no carga.",
   "atlas": "daniel",
   "spriteSize": [32, 48],
   "anchor": [16, 46],
-  "cyclePx": 47,
+  "cyclePx": 21,
+  "cyclePxBy": { "walk": { "N": 15 }, "walkLamp": {} },
   "framesPerCycle": 8,
   "walkSpeedPxPerS": 80,
   "frames": {
     "walk": { "E": "daniel_caminar_e_{i}", "S": "daniel_caminar_s_{i}", "N": "daniel_caminar_n_{i}", "W": "daniel_caminar_e_{i}" },
     "walkFlipX": { "E": false, "S": false, "N": false, "W": true },
-    "idle": { "S": "daniel_reposo_s", "N": "daniel_reposo_n", "E": "daniel_caminar_e_3", "W": "daniel_caminar_e_3" },
+    "walkLamp": { "E": "daniel_caminar_lampara_e_{i}", "S": "daniel_caminar_lampara_s_{i}", "N": "daniel_caminar_lampara_n_{i}", "W": "daniel_caminar_lampara_e_{i}" },
+    "walkLampFlipX": { "E": false, "S": false, "N": false, "W": true },
+    "idle": { "S": "daniel_reposo_s", "N": "daniel_reposo_n", "E": "daniel_reposo_e", "W": "daniel_reposo_e" },
     "idleFlipX": { "E": false, "S": false, "N": false, "W": true },
+    "idleFallback": { "E": "daniel_caminar_e_3", "W": "daniel_caminar_e_3" },
     "idleLamp": { "S": "daniel_lampara_s", "N": "daniel_lampara_n", "E": "daniel_lampara_e", "W": "daniel_lampara_o" },
     "idleLampFlipX": { "E": false, "S": false, "N": false, "W": false }
   },
-  "huecosDelKit": ["reposo lateral sin lámpara: se usa daniel_caminar_e_3 (piernas juntas)", "caminar con lámpara: no hay celdas; se usa caminar sin lámpara"],
+  "huecosDelKit": ["mientras el atlas no traiga daniel_reposo_e: reposo lateral = daniel_caminar_e_3", "mientras no traiga daniel_caminar_lampara_*: caminar con lámpara = caminar sin lámpara", "S y lámpara N/S: el pie de apoyo patina ~2 px por celda con el cyclePx general"],
   "rigSustituto": {
     "strideLengthPx": 47,
     "bobPx": 1,

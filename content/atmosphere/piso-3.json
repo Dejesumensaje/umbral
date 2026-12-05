@@ -1,6 +1,7 @@
 { "floor": 3, "nombre": "Servicio",
-  "ambient": { "color": "#08161C", "intensity": 0.36 },
-  "grade": { "lift": [0.02, 0.045, 0.05], "gain": [1.02, 1.0, 0.96], "shadowTint": [0.8, 1.02, 1.08], "highlightTint": [1.08, 0.98, 0.9], "saturation": 0.95 },
-  "fog": { "color": "#C9D3D6", "density": 0.0 },
+  "ambient": {"color": "#08161C", "intensity": 0.3},
+  "legibilityColor": "#8FB5B5",
+  "grade": {"lift": [0.012, 0.04, 0.045], "gain": [1.0, 1.0, 0.98], "shadowTint": [0.8, 1.04, 1.08], "highlightTint": [1.0, 1.0, 1.0], "saturation": 0.95, "highlightSaturation": 1.0},
+  "fog": {"color": "#C9D3D6", "density": 0.0},
   "particles": "vapor"
 }

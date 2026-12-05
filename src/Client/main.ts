@@ -1,10 +1,15 @@
+import display from "../../content/balance/display.json";
 import simulation from "../../content/balance/simulation.json";
 import type { DemoCommand } from "../Game/Presentation/demo.ts";
 import { createRenderer } from "../Render/createRenderer.ts";
 import { App, loadAppKit, STEP_S } from "./app.ts";
 import { installCaptureHook } from "./debug/captureHook.ts";
 import { DrawCallCounter, FrameStats } from "./debug/stats.ts";
+import { watchContextLoss } from "./contextLoss.ts";
 import { FixedLoop } from "./loop.ts";
+import { bootRenderer } from "./boot.ts";
+import { applyUrlOverrides, SettingsStore } from "./storage/settingsStore.ts";
+import { detectWebgl, shouldForceNoWebgl } from "./webglSupport.ts";
 import { bindViewport } from "./viewportDom.ts";
 
 console.info(`Umbral build ${__BUILD_SHA__}`);
@@ -15,7 +20,8 @@ const capture = debug && params.get("capture") === "1";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const rotateNotice = document.getElementById("rotate") as HTMLElement;
-const noWebgl = document.getElementById("no-webgl") as HTMLElement;
+const stage = document.getElementById("stage") as HTMLElement;
+const store = new SettingsStore();
 
 /** Teclas de depuración → comandos (sólo ?debug). No es el mapa de controles del juego. */
 const DEBUG_KEYS: Record<string, DemoCommand | "quality" | "reduceFlicker" | "highContrast" | "flat" | number> = {
@@ -33,18 +39,22 @@ const DEBUG_KEYS: Record<string, DemoCommand | "quality" | "reduceFlicker" | "hi
 };
 
 async function start(): Promise<void> {
-  let renderer;
-  try {
-    renderer = await createRenderer(canvas, canvas.clientWidth || 640, canvas.clientHeight || 360);
-  } catch (error) {
-    console.error(error);
-    canvas.style.display = "none";
-    noWebgl.hidden = false;
-    return;
-  }
+  // AC-11: sin WebGL (o forzado con ?debug&sinwebgl=1) se muestra el aviso, no un canvas vacío.
+  const boot = await bootRenderer({
+    forceNoWebgl: shouldForceNoWebgl(params),
+    detectWebgl: () => detectWebgl(),
+    createRenderer: () => createRenderer(canvas, canvas.clientWidth || display.internalWidth, canvas.clientHeight || display.internalHeight),
+    stage,
+    canvas,
+    onError: (error) => console.error(error),
+  });
+  if (boot.kind !== "ok") return;
+  const renderer = boot.renderer;
   const kit = await loadAppKit(renderer, params.get("kit") === "procedural");
   if (kit.status.kind !== "atlas") console.warn("Kit procedural:", kit.status.errors.join("; "));
   const app = new App(renderer, kit);
+  // Ajustes persistentes (localStorage). Los parámetros de URL sólo valen con ?debug.
+  app.settings = debug ? applyUrlOverrides(store.load(), params) : store.load();
   app.render(1);
   // Desde el inicio de la navegación hasta el primer frame dibujado (atlas incluidos).
   const firstFrameMs = performance.now();
@@ -56,6 +66,7 @@ async function start(): Promise<void> {
     document.body.appendChild(overlay);
   }
 
+  let resumeAfterRestore = false;
   let fpsAcc = 0;
   let fpsN = 0;
   const loop = new FixedLoop(
@@ -100,16 +111,31 @@ async function start(): Promise<void> {
     window.addEventListener("keydown", (e) => {
       const k = DEBUG_KEYS[e.code];
       if (!k) return;
-      if (k === "quality") app.settings = { ...app.settings, quality: app.settings.quality === "alta" ? "baja" : "alta" };
-      else if (k === "reduceFlicker") app.settings = { ...app.settings, reduceFlicker: !app.settings.reduceFlicker };
-      else if (k === "highContrast") app.settings = { ...app.settings, highContrastInteractables: !app.settings.highContrastInteractables };
-      else if (k === "flat") app.flat = !app.flat;
+      if (k === "quality" || k === "reduceFlicker" || k === "highContrast") {
+        const s = app.settings;
+        if (k === "quality") app.settings = { ...s, quality: s.quality === "alta" ? "baja" : "alta" };
+        else if (k === "reduceFlicker") app.settings = { ...s, reduceFlicker: !s.reduceFlicker };
+        else app.settings = { ...s, highContrastInteractables: !s.highContrastInteractables };
+        store.save(app.settings);
+      } else if (k === "flat") app.flat = !app.flat;
       else if (typeof k === "number") {
         const light = app.room.data.lights[k];
         if (light) app.command({ type: "light.toggle", id: light.id });
       } else app.command(k);
     });
   }
+
+  // Pérdida de contexto WebGL: pausa; al recuperarlo, rehace los recursos y sigue.
+  watchContextLoss(canvas, {
+    onLost: () => {
+      resumeAfterRestore = loop.running;
+      loop.stop();
+    },
+    onRestored: () => {
+      app.rebuildResources();
+      if (resumeAfterRestore) loop.start();
+    },
+  });
 
   if (capture && counter) installCaptureHook(app, canvas, loop, counter, stats, firstFrameMs);
   else loop.start();

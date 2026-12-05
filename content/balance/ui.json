@@ -1,17 +1,28 @@
 {
-  "_nota": "R-03: marcas sin iluminar. Colores = IDs de assets/palette.json. Pulso ≥ 1,5 s (visual-style §6). Propuesto, a validar.",
+  "_nota": "R-03: marcas sin iluminar. Colores = IDs de assets/palette.json. Pulso ≥ 1,5 s (visual-style §6). Propuesto, a validar. Ronda 2: las medidas del anillo y de la señal de salida viven aquí (AC-7); el gancho de captura las lee de aquí.",
   "selectionPulsePeriodS": 1.6,
   "selectionPulseMinAlpha": 0.55,
+  "_selectionPulse": "DL-4 (ronda 2): el pulso anima sólo los corchetes; los anillos van siempre a valor pleno. Con Reducir parpadeo no hay pulso.",
   "colors": {
     "selection": "W4",
     "selectionOutline": "N0",
-    "exitPictogram": "G2",
-    "exitHousing": "G1",
-    "markOutline": "N0",
+    "exitPanel": "G2",
+    "exitPictogram": "N0",
+    "exitFrame": "N0",
     "occlusionOutline": "N7",
     "lampLens": "W3"
   },
-  "selection": { "padPx": 2, "bracketPx": 3, "bracketGapPx": 4 },
-  "exitSign": { "w": 14, "h": 10, "offsetYPx": 1, "_nota": "Sustituto del motor hasta que exista el asset de la señal de salida." },
+  "selection": { "padPx": 2, "bracketPx": 3, "bracketGapPx": 4, "highContrastGapExtraPx": 1 },
+  "exitSign": {
+    "_nota": "Sustituto del motor hasta que exista el asset de la señal de salida. DL-2 (ronda 2): 24 × 16 con marco de 2 px, panel pleno y pictograma oscuro; se separa del muro por valor, no por el verde. Rectángulos del pictograma [x, y, w, h] desde la esquina del marco.",
+    "w": 24,
+    "h": 16,
+    "framePx": 2,
+    "offsetYPx": 1,
+    "pictogram": {
+      "open": [[11, 3, 2, 1], [10, 4, 4, 1], [9, 5, 6, 1], [8, 6, 8, 1], [11, 7, 2, 6]],
+      "closed": [[6, 4, 2, 8], [11, 4, 2, 8], [16, 4, 2, 8], [5, 7, 14, 2]]
+    }
+  },
   "occlusionOutline": { "minCoveredFraction": 0.33, "_nota": "visual-style §3: más de un tercio tapado" }
 }

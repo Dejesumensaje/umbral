@@ -5,7 +5,7 @@ import { decodePng } from "../assets/lib/png.ts";
 /** Método ausente o fallido: se registra, no rompe. */
 export class NoDisponible extends Error {}
 
-export type Capa = "scene" | "albedo" | "light" | "final";
+export type Capa = "scene" | "albedo" | "light" | "final" | "base";
 
 export async function waitReady(page: Page, timeoutMs = 20000): Promise<void> {
   await page.evaluate(
