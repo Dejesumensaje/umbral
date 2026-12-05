@@ -9,7 +9,9 @@ import type { Facing } from "../../Game/Presentation/scriptedPath.ts";
 import type { Settings } from "../../Game/Settings.ts";
 import { rendererInfo } from "../../Render/createRenderer.ts";
 import type { PixelTarget } from "../../Render/Pipeline.ts";
+import simulation from "../../../content/balance/simulation.json";
 import { renderConfig, STEP_S, type App } from "../app.ts";
+import { probeEnvFromApp, runPerf, type ProbeOptions } from "./perfProbe.ts";
 import type { DrawCallCounter, FrameStats } from "./stats.ts";
 import type { FixedLoop } from "../loop.ts";
 
@@ -56,9 +58,9 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
   let lastDrawCalls = 0;
   /** Ajustes fijados con set(): se mantienen sobre los del escenario en cada load(). */
   let sticky: Partial<Settings> = {};
+  // Una sola definición de «llamadas de dibujo»: DrawCallCounter.countDuring (sólo app.render).
   const renderNow = (): void => {
-    app.render(1);
-    lastDrawCalls = counter.calls;
+    lastDrawCalls = counter.countDuring(() => app.render(1));
     counter.endFrame();
   };
 
@@ -188,9 +190,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
     pose: (p: { x: number; y: number; facing: Facing; moving: boolean; distance: number }) => {
       app.curr = { ...app.curr, player: { ...p }, camera: cameraAt(p.x, p.y, app.ctx.view, app.ctx.room), followPath: false };
       app.prev = app.curr;
-      app.render(1);
-      lastDrawCalls = counter.calls;
-      counter.endFrame();
+      renderNow();
       return describe();
     },
     input: (cmds: DemoCommand[]) => {
@@ -253,6 +253,8 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       return { mean: sum / n, global: sum / n, darkFraction: dark / n, bloques: bs.map((v, i) => v / Math.max(1, bn[i] as number)) };
     },
     describe,
+    /** Sonda de coste (perfProbe.ts): CPU, GPU y bucle sin vsync. Llamar tras load(). */
+    perf: (o: ProbeOptions) => runPerf(probeEnvFromApp(app, canvas, (fn) => counter.countDuring(fn), STEP_S, simulation.maxFrameS, () => rendererInfo(app.renderer, VERSION).gpu), o),
     startPerf: () => {
       stats.reset();
       loop.start();

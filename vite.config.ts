@@ -13,6 +13,10 @@ function buildSha(): string {
 
 export default defineConfig({
   define: { __BUILD_SHA__: JSON.stringify(buildSha()) },
-  build: { target: "es2023" },
+  build: {
+    target: "es2023",
+    // Entradas: el juego y la página de medición en dispositivo (herramienta de QA).
+    rollupOptions: { input: { main: "index.html", medicion: "medicion.html" } },
+  },
   test: { include: ["tests/**/*.test.ts"] },
 });

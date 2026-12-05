@@ -121,6 +121,18 @@
     "reduceFlicker": true
    }
   },
+  "perf-peor-caso": {
+   "_nota": "Peor caso de coste (AC-06): todas las luces de la sala (lights vacío = todas encendidas), lámpara y halo de Daniel, Daniel recorriendo el camino de demostración, parpadeo activo, calidad alta. Se mide 60 s. Grano y viñeta (light.json) no tienen variante por piso: siempre al valor configurado. fog.density es 0 en los 5 pisos, así que ningún parámetro de atmósfera cambia hoy el coste; se usa el piso 5 por ser el último (convención, no una medida de coste).",
+   "floorGrade": 5,
+   "lampOn": true,
+   "halo": true,
+   "followPath": true,
+   "lights": {},
+   "settings": {
+    "reduceFlicker": false,
+    "quality": "alta"
+   }
+  },
   "worst-case-dark": {
    "floorGrade": 4,
    "lights": {
