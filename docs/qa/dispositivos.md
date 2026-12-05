@@ -1,0 +1,91 @@
+# Dispositivos de prueba — Umbral
+
+> Define el «dispositivo móvil objetivo» que exigen el [GDD §9](../design/gdd.md#9-métricas-de-aceptación-del-diseño) y el [harness §14](../harness.md#14-próxima-acción). Los gates G2/G3 se validan en los dispositivos marcados como **bloqueantes**.
+>
+> Dueño: Mario. Insumo de R-02 (AC-05, AC-06) y R-03 (AC-01, AC-06).
+
+## 1. Dispositivos
+
+| Rol | Dispositivo | Navegador / modo | Bloqueante | Para qué |
+|---|---|---|---|---|
+| **Primario** | Android gama media — *modelo: pendiente* | Chrome | Sí | Piso de rendimiento (≥ 55 fps), tacto y legibilidad. Si funciona aquí, funciona en el resto |
+| **Compatibilidad iOS** | iPhone — *modelo: pendiente* | Safari, instalado en pantalla de inicio (PWA) — ver [P-02](#5-preguntas-abiertas) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
+| Referencia | Android gama alta — *modelo: pendiente* | Chrome | No | Pantallas 20:9 muy anchas y DPR alto; detectar problemas de escala |
+| Escritorio | Portátil del equipo | Chrome y Firefox | Sí (teclado) | Controles de teclado, redimensionado de ventana |
+
+**Por qué el gama media es el primario:** el riesgo principal del juego es rendimiento de la luz y legibilidad en la oscuridad; ambos se degradan primero en un móvil modesto. Diseñar contra el gama alta esconde los problemas hasta el final.
+
+## 2. Registro de dispositivos
+
+**Cómo registrar un dispositivo:** modelo exacto, versión de Android/iOS, versión del navegador y resolución física en horizontal. Se anota una vez aquí y cada receipt lo cita por su rol («Primario», «Compatibilidad iOS»).
+
+Mario rellena las celdas `pendiente`. Mientras Primario y Compatibilidad iOS estén pendientes, ningún AC que diga «móvil objetivo» puede pasar G2/G3. Si cambia el SO o el navegador de forma mayor, se actualiza la fila y la fecha.
+
+| Rol | Modelo exacto | SO y versión | Navegador y versión | Resolución física (horizontal) | DPR | Tasa de refresco | Registrado (fecha) |
+|---|---|---|---|---|---|---|---|
+| Primario | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | — |
+| Compatibilidad iOS | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | — |
+| Referencia | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | — |
+| Escritorio | pendiente | pendiente | Chrome pendiente · Firefox pendiente | pendiente (ventana) | pendiente | pendiente | — |
+
+DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`; refresco en ajustes de pantalla). Sirven para interpretar capturas nítidas (R-03, DPR 3) y lecturas de FPS.
+
+## 3. Umbral de FPS y cómo se mide
+
+**Umbral:** ≥ 55 fps sostenidos en el **Primario**. Compatibilidad iOS y Referencia se miden y se anotan, pero sólo bloquea el Primario. Discrepancia con la spec de R-03: ver [P-01](#5-preguntas-abiertas).
+
+**Condiciones de la medición** (todas se anotan en el receipt):
+
+| Condición | Valor |
+|---|---|
+| Build | Preview de Netlify de la PR (build de producción), no `npm run dev` |
+| Orientación | Horizontal, pantalla completa del navegador, sin otras pestañas abiertas |
+| Brillo | 50 % (el mismo de R-03 AC-01) |
+| Batería | ≥ 50 %, sin cargar, modo ahorro **desactivado** |
+| Lectura | Contador de FPS del modo debug (alcance de R-03) |
+| Duración | 10 s de calentamiento sin registrar + 60 s registrados |
+| Durante los 60 s | Mover a Daniel de forma continua por toda la sala, incluidos los bordes (cámara en movimiento) |
+| Registro | FPS mínimo y medio de la ventana de 60 s, más captura del contador |
+
+**Criterio de «sostenido» (propuesta QA):** FPS medio ≥ 55 y ningún valor mostrado por debajo de 55 durante más de 1 s seguido. Ver [P-03](#5-preguntas-abiertas).
+
+**Medición informativa, no bloqueante:** repetir con modo ahorro activado (caso límite de R-03) y anotar el resultado.
+
+**Cuándo se mide:**
+
+| Receipt | Escena | Qué se anota |
+|---|---|---|
+| R-03 (AC-06) | Sala de prueba con todas las luces: ambiente, halo, cono y emergencia parpadeando | FPS mínimo y medio |
+| R-05 | Sala con luces y Vigía patrullando | FPS mínimo y medio |
+| R-06 | Cambio de piso | Que no haya caída visible durante el fundido; FPS mínimo en los 5 s posteriores |
+| R-09 | Recorrido completo; carga inicial | FPS por piso; tiempo hasta primer movimiento < 2 s ([GDD §9](../design/gdd.md#9-métricas-de-aceptación-del-diseño)) |
+
+## 4. Matriz de entrada
+
+Controles según [GDD §3](../design/gdd.md#3-acciones-y-controles). Teclado y tacto emiten los mismos comandos de dominio; la matriz comprueba ambos lados.
+
+| Qué se prueba | Primario | Compat. iOS | Referencia | Escritorio | Origen |
+|---|---|---|---|---|---|
+| Stick: Daniel sigue la dirección del arrastre; dentro de la zona muerta no se mueve | B | B | I | — | R-02 AC-05 |
+| Arrastre y pellizco sobre el canvas: sin scroll ni zoom de la página | B | B | I | — | R-02 AC-06 |
+| Gestos del sistema (barras de Safari, deslizar desde el borde) no roban el stick ni los botones | I | B | — | — | Rol iOS |
+| Botones táctiles fuera del centro de la escena; icono + verbo, nunca sólo icono | B | B | B (20:9) | — | GDD §3, §7 |
+| Vertical: aviso de girar; al girar, canvas visible | B | B | I | — | R-01 AC-05 |
+| WASD y flechas; diagonal con dos teclas | — | — | — | B (Chrome y Firefox) | R-02 AC-01…03 |
+| Perder el foco con teclas pulsadas: Daniel se detiene | — | — | — | B | R-02 AC-07 |
+| Esc pausa el núcleo hasta reanudar | — | — | — | B | R-02 AC-08 |
+| Redimensionar ventana: el canvas se adapta sin cortar la escena | — | — | — | B | Rol Escritorio |
+| Prompts enlazados a ID de acción, no a tecla escrita en el texto | B | B | — | B | AGENTS.md |
+
+**B** = bloqueante para G2/G3 de la receipt de origen. **I** = informativo: se anota, no bloquea. **—** = no aplica.
+
+Las acciones que aún no existen (interactuar, lámpara, empuje, bitácora) se añaden a esta matriz cuando su receipt tenga spec (R-04, R-05).
+
+## 5. Preguntas abiertas
+
+| ID | Pregunta | Quién decide | Antes de |
+|---|---|---|---|
+| P-01 | **Umbral de FPS.** Este documento fija ≥ 55 fps (decisión de Mario); la spec de R-03 AC-06 propone «≥ 50 FPS sostenidos». Hay que alinear la spec con este valor, o cambiar este documento, en una PR. Hasta entonces, QA de R-03 aplica ≥ 55. | Mario (responsable de R-03) | G0 de R-03 |
+| P-02 | **Modo PWA en iOS.** El rol Compatibilidad iOS pide Safari «instalado en pantalla de inicio (PWA)», pero la spec de R-01 deja PWA y service worker fuera de alcance. ¿Se prueba en pestaña de Safari (bloqueante) y en pantalla de inicio sólo como informativo, o entra en alcance algún modo standalone? | Mario + William | G0 de R-02 |
+| P-03 | **Definición de «sostenido».** El criterio de §3 (media ≥ 55 y ninguna caída por debajo de 55 más de 1 s) es una propuesta de QA. Confirmarlo o sustituirlo, y llevar la misma definición a R-03 AC-06. | Mario | G0 de R-03 |
+| P-04 | **Modelos pendientes.** Primario y Compatibilidad iOS bloquean G2/G3 de R-02 y R-03 mientras no estén registrados en §2. | Mario | R-02 |
