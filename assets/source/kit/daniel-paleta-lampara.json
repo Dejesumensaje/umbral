@@ -1,0 +1,98 @@
+{
+  "version": "0.1",
+  "fuente": "assets/palette.json (subpaleta cerrada de Daniel, ES-6)",
+  "nota": "Daniel con lámpara: la subpaleta de daniel-paleta.json más N6 (cuerpo de la lámpara) y W3 (lente).",
+  "colores": [
+    {
+      "id": "N0",
+      "hex": "#0B0D12",
+      "rol": "Oscuridad total, vacío fuera de la sala, barras, contorno de 1 px",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N1",
+      "hex": "#161921",
+      "rol": "Sombra profunda; fondo de paneles y botones de UI",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N2",
+      "hex": "#22252D",
+      "rol": "Sombra media, juntas",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N3",
+      "hex": "#2E2F36",
+      "rol": "Cara frontal de muro",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N6",
+      "hex": "#8C877C",
+      "rol": "Tapa de muro, suelo claro; texto terciario",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W1",
+      "hex": "#6B4A2E",
+      "rol": "Madera, mochila",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W3",
+      "hex": "#E0A24A",
+      "rol": "Luz cálida: apliques, lente de la lámpara; franjas de riesgo (con N0)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D1",
+      "hex": "#4A4A30",
+      "rol": "Chaqueta de Daniel, sombra",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D2",
+      "hex": "#6E6B42",
+      "rol": "Chaqueta de Daniel, oliva gastado",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D3",
+      "hex": "#C08A64",
+      "rol": "Piel",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D4",
+      "hex": "#2B2018",
+      "rol": "Pelo y barba",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D5",
+      "hex": "#DF9362",
+      "rol": "Piel, luz",
+      "grupo": "rampa-daniel",
+      "uso": "asset"
+    },
+    {
+      "id": "D6",
+      "hex": "#68553F",
+      "rol": "Mochila y cuero",
+      "grupo": "rampa-daniel",
+      "uso": "asset"
+    }
+  ]
+}

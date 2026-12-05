@@ -1,0 +1,813 @@
+{
+  "fuente": "../../../../render/artifacts/ronda-2/kit-daniel/mosaico-daniel.png",
+  "procedencia": {
+    "escala": {
+      "v2": 0.10284463894967177,
+      "lamp": 0.1271262734456551
+    },
+    "nota": "Cada rect apunta a un fotograma de los clips v4 dentro del mosaico (fuera de git; se regenera con artifacts/tools/extraer-frames.swift + generar.mjs en el árbol render). Las 8 claves de cada dirección se eligen por la posición del pie de apoyo (lineal), no por tiempo: artifacts/tools/elegir.mjs. Clave k y k+4 son el mismo instante de la zancada con las piernas cambiadas.",
+    "paleta": "daniel-paleta.json"
+  },
+  "salidas": [
+    {
+      "id": "daniel_caminar_e_0",
+      "rect": [
+        395,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 20,
+        "instante_s": 0.8333,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 473.5
+      }
+    },
+    {
+      "id": "daniel_caminar_e_1",
+      "rect": [
+        1527,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 23,
+        "instante_s": 0.9583,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 453.5
+      }
+    },
+    {
+      "id": "daniel_caminar_e_2",
+      "rect": [
+        2659,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 26,
+        "instante_s": 1.0833,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 420
+      }
+    },
+    {
+      "id": "daniel_caminar_e_3",
+      "rect": [
+        3791,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 29,
+        "instante_s": 1.2083,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 400.5
+      }
+    },
+    {
+      "id": "daniel_caminar_e_4",
+      "rect": [
+        4923,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 34,
+        "instante_s": 1.4167,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 476
+      }
+    },
+    {
+      "id": "daniel_caminar_e_5",
+      "rect": [
+        6055,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 40,
+        "instante_s": 1.6667,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 457
+      }
+    },
+    {
+      "id": "daniel_caminar_e_6",
+      "rect": [
+        7187,
+        140,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 42,
+        "instante_s": 1.75,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 429
+      }
+    },
+    {
+      "id": "daniel_caminar_e_7",
+      "rect": [
+        395,
+        920,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 46,
+        "instante_s": 1.9167,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 396.5
+      }
+    },
+    {
+      "id": "daniel_caminar_s_0",
+      "rect": [
+        1542,
+        936,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 57,
+        "instante_s": 2.375,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 463
+      }
+    },
+    {
+      "id": "daniel_caminar_s_1",
+      "rect": [
+        2674,
+        936,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 59,
+        "instante_s": 2.4583,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 458
+      }
+    },
+    {
+      "id": "daniel_caminar_s_2",
+      "rect": [
+        3806,
+        936,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 61,
+        "instante_s": 2.5417,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 454
+      }
+    },
+    {
+      "id": "daniel_caminar_s_3",
+      "rect": [
+        4938,
+        936,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 62,
+        "instante_s": 2.5833,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 446
+      }
+    },
+    {
+      "id": "daniel_caminar_s_4",
+      "rect": [
+        6070,
+        936,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 67,
+        "instante_s": 2.7917,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 463
+      }
+    },
+    {
+      "id": "daniel_caminar_s_5",
+      "rect": [
+        7202,
+        936,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 69,
+        "instante_s": 2.875,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 460
+      }
+    },
+    {
+      "id": "daniel_caminar_s_6",
+      "rect": [
+        410,
+        1716,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 70,
+        "instante_s": 2.9167,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 454
+      }
+    },
+    {
+      "id": "daniel_caminar_s_7",
+      "rect": [
+        1542,
+        1716,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-frente-v2.mp4",
+        "fotograma": 72,
+        "instante_s": 3,
+        "rectEnFotograma": [
+          260,
+          6,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 448
+      }
+    },
+    {
+      "id": "daniel_caminar_n_0",
+      "rect": [
+        2673,
+        1723,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 73,
+        "instante_s": 3.0417,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 396
+      }
+    },
+    {
+      "id": "daniel_caminar_n_1",
+      "rect": [
+        3805,
+        1723,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 76,
+        "instante_s": 3.1667,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 413
+      }
+    },
+    {
+      "id": "daniel_caminar_n_2",
+      "rect": [
+        4937,
+        1723,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 79,
+        "instante_s": 3.2917,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 425
+      }
+    },
+    {
+      "id": "daniel_caminar_n_3",
+      "rect": [
+        6069,
+        1723,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 82,
+        "instante_s": 3.4167,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 454
+      }
+    },
+    {
+      "id": "daniel_caminar_n_4",
+      "rect": [
+        7201,
+        1723,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 85,
+        "instante_s": 3.5417,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 394
+      }
+    },
+    {
+      "id": "daniel_caminar_n_5",
+      "rect": [
+        409,
+        2503,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 88,
+        "instante_s": 3.6667,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 408
+      }
+    },
+    {
+      "id": "daniel_caminar_n_6",
+      "rect": [
+        1541,
+        2503,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 92,
+        "instante_s": 3.8333,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 433
+      }
+    },
+    {
+      "id": "daniel_caminar_n_7",
+      "rect": [
+        2673,
+        2503,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-espalda-v2.mp4",
+        "fotograma": 95,
+        "instante_s": 3.9583,
+        "rectEnFotograma": [
+          259,
+          13,
+          311,
+          467
+        ],
+        "pieApoyoFuentePx": 443
+      }
+    },
+    {
+      "id": "daniel_reposo_e",
+      "rect": [
+        7187,
+        4820,
+        311,
+        467
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 30
+      },
+      "origen": {
+        "clip": "daniel-lado-v2.mp4",
+        "fotograma": 28,
+        "instante_s": 1.1667,
+        "rectEnFotograma": [
+          245,
+          -10,
+          311,
+          467
+        ],
+        "nota": "piernas juntas: fotograma de mínimo ancho de pies (27, 28, 94, 95 empatan en 78 px)"
+      }
+    }
+  ]
+}

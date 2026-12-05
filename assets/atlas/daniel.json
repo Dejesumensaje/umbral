@@ -170,8 +170,584 @@
     },
     "daniel_caminar_e_7": {
       "frame": {
-        "x": 1,
-        "y": 53,
+        "x": 253,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_0": {
+      "frame": {
+        "x": 289,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_1": {
+      "frame": {
+        "x": 325,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_2": {
+      "frame": {
+        "x": 361,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_3": {
+      "frame": {
+        "x": 397,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_4": {
+      "frame": {
+        "x": 433,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_5": {
+      "frame": {
+        "x": 469,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_6": {
+      "frame": {
+        "x": 505,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_e_7": {
+      "frame": {
+        "x": 541,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_0": {
+      "frame": {
+        "x": 577,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_1": {
+      "frame": {
+        "x": 613,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_2": {
+      "frame": {
+        "x": 649,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_3": {
+      "frame": {
+        "x": 685,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_4": {
+      "frame": {
+        "x": 721,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_5": {
+      "frame": {
+        "x": 757,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_6": {
+      "frame": {
+        "x": 793,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_n_7": {
+      "frame": {
+        "x": 829,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_0": {
+      "frame": {
+        "x": 865,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_1": {
+      "frame": {
+        "x": 901,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_2": {
+      "frame": {
+        "x": 937,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_3": {
+      "frame": {
+        "x": 973,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_4": {
+      "frame": {
+        "x": 1009,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_5": {
+      "frame": {
+        "x": 1045,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_6": {
+      "frame": {
+        "x": 1081,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_caminar_lampara_s_7": {
+      "frame": {
+        "x": 1117,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -194,8 +770,8 @@
     },
     "daniel_caminar_n_0": {
       "frame": {
-        "x": 37,
-        "y": 53,
+        "x": 1153,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -218,8 +794,8 @@
     },
     "daniel_caminar_n_1": {
       "frame": {
-        "x": 73,
-        "y": 53,
+        "x": 1189,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -242,8 +818,8 @@
     },
     "daniel_caminar_n_2": {
       "frame": {
-        "x": 109,
-        "y": 53,
+        "x": 1225,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -266,8 +842,8 @@
     },
     "daniel_caminar_n_3": {
       "frame": {
-        "x": 145,
-        "y": 53,
+        "x": 1261,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -290,8 +866,8 @@
     },
     "daniel_caminar_n_4": {
       "frame": {
-        "x": 181,
-        "y": 53,
+        "x": 1297,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -314,8 +890,8 @@
     },
     "daniel_caminar_n_5": {
       "frame": {
-        "x": 217,
-        "y": 53,
+        "x": 1333,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -338,8 +914,8 @@
     },
     "daniel_caminar_n_6": {
       "frame": {
-        "x": 1,
-        "y": 105,
+        "x": 1369,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -362,8 +938,8 @@
     },
     "daniel_caminar_n_7": {
       "frame": {
-        "x": 37,
-        "y": 105,
+        "x": 1405,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -386,8 +962,8 @@
     },
     "daniel_caminar_s_0": {
       "frame": {
-        "x": 73,
-        "y": 105,
+        "x": 1441,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -410,8 +986,8 @@
     },
     "daniel_caminar_s_1": {
       "frame": {
-        "x": 109,
-        "y": 105,
+        "x": 1477,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -434,8 +1010,8 @@
     },
     "daniel_caminar_s_2": {
       "frame": {
-        "x": 145,
-        "y": 105,
+        "x": 1513,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -458,8 +1034,8 @@
     },
     "daniel_caminar_s_3": {
       "frame": {
-        "x": 181,
-        "y": 105,
+        "x": 1549,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -482,8 +1058,8 @@
     },
     "daniel_caminar_s_4": {
       "frame": {
-        "x": 217,
-        "y": 105,
+        "x": 1585,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -506,8 +1082,8 @@
     },
     "daniel_caminar_s_5": {
       "frame": {
-        "x": 1,
-        "y": 157,
+        "x": 1621,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -530,8 +1106,8 @@
     },
     "daniel_caminar_s_6": {
       "frame": {
-        "x": 37,
-        "y": 157,
+        "x": 1657,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -554,8 +1130,8 @@
     },
     "daniel_caminar_s_7": {
       "frame": {
-        "x": 73,
-        "y": 157,
+        "x": 1693,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -578,8 +1154,8 @@
     },
     "daniel_lampara_e": {
       "frame": {
-        "x": 109,
-        "y": 157,
+        "x": 1729,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -602,8 +1178,8 @@
     },
     "daniel_lampara_n": {
       "frame": {
-        "x": 145,
-        "y": 157,
+        "x": 1765,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -626,8 +1202,8 @@
     },
     "daniel_lampara_o": {
       "frame": {
-        "x": 181,
-        "y": 157,
+        "x": 1801,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -650,8 +1226,32 @@
     },
     "daniel_lampara_s": {
       "frame": {
-        "x": 217,
-        "y": 157,
+        "x": 1837,
+        "y": 1,
+        "w": 32,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "daniel_reposo_e": {
+      "frame": {
+        "x": 1873,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -674,8 +1274,8 @@
     },
     "daniel_reposo_n": {
       "frame": {
-        "x": 1,
-        "y": 209,
+        "x": 1909,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -698,8 +1298,8 @@
     },
     "daniel_reposo_s": {
       "frame": {
-        "x": 37,
-        "y": 209,
+        "x": 1945,
+        "y": 1,
         "w": 32,
         "h": 48
       },
@@ -732,6 +1332,36 @@
       "daniel_caminar_e_6",
       "daniel_caminar_e_7"
     ],
+    "daniel_caminar_lampara_e": [
+      "daniel_caminar_lampara_e_0",
+      "daniel_caminar_lampara_e_1",
+      "daniel_caminar_lampara_e_2",
+      "daniel_caminar_lampara_e_3",
+      "daniel_caminar_lampara_e_4",
+      "daniel_caminar_lampara_e_5",
+      "daniel_caminar_lampara_e_6",
+      "daniel_caminar_lampara_e_7"
+    ],
+    "daniel_caminar_lampara_n": [
+      "daniel_caminar_lampara_n_0",
+      "daniel_caminar_lampara_n_1",
+      "daniel_caminar_lampara_n_2",
+      "daniel_caminar_lampara_n_3",
+      "daniel_caminar_lampara_n_4",
+      "daniel_caminar_lampara_n_5",
+      "daniel_caminar_lampara_n_6",
+      "daniel_caminar_lampara_n_7"
+    ],
+    "daniel_caminar_lampara_s": [
+      "daniel_caminar_lampara_s_0",
+      "daniel_caminar_lampara_s_1",
+      "daniel_caminar_lampara_s_2",
+      "daniel_caminar_lampara_s_3",
+      "daniel_caminar_lampara_s_4",
+      "daniel_caminar_lampara_s_5",
+      "daniel_caminar_lampara_s_6",
+      "daniel_caminar_lampara_s_7"
+    ],
     "daniel_caminar_n": [
       "daniel_caminar_n_0",
       "daniel_caminar_n_1",
@@ -759,8 +1389,8 @@
     "image": "daniel.png",
     "format": "RGBA8888",
     "size": {
-      "w": 250,
-      "h": 258
+      "w": 1978,
+      "h": 50
     },
     "scale": "1"
   }
