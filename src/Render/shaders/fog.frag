@@ -7,6 +7,7 @@ in vec2 vUV;
 out vec4 finalColor;
 uniform sampler2D uLight;
 uniform vec2 uRtSize;
+uniform vec2 uLightSize;
 uniform vec2 uCam;
 uniform vec2 uOffset;
 uniform float uPhase;
@@ -80,7 +81,7 @@ void main() {
   float level = floor(m * uBands + mix(0.5, bayer4(world), uDither)) / uBands;
   float a = clamp(level, 0.0, 1.0) * uAlphaMax;
   if (a <= 0.0) discard;
-  vec3 L = texture(uLight, vUV).rgb * uHeadroom;
+  vec3 L = texture(uLight, vUV * uRtSize / uLightSize).rgb * uHeadroom;
   vec3 rgb = uFogColor * mix(vec3(1.0), L, uLitMix);
   finalColor = vec4(clamp(rgb, 0.0, 1.0) * a, a);
 }

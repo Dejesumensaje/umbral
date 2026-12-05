@@ -387,23 +387,24 @@
    "kind": "point",
    "x": 2.7,
    "y": 5.5,
-   "radiusTiles": 7,
-   "intensity": 1.8,
-   "color": "W3",
-   "outerColor": "W2",
+   "radiusTiles": 3.6,
+   "intensity": 1.6,
+   "color": "L1",
+   "outerColor": "L3",
    "squashY": 0.65,
-   "falloffExp": 0.9
+   "falloffExp": 1.3
   },
   {
    "id": "emergencia-norte",
    "kind": "emergency",
    "x": 12,
    "y": 2.3,
-   "radiusTiles": 3.5,
-   "intensity": 1.4,
+   "radiusTiles": 2.4,
+   "intensity": 1.0,
    "color": "W3",
+   "outerColor": "W2",
    "squashY": 0.65,
-   "falloffExp": 0.8,
+   "falloffExp": 1.2,
    "flickerSeed": 7331
   }
  ],

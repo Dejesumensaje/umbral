@@ -51,7 +51,7 @@ class LayerMesh {
   private readonly geometry: Geometry;
   quads = 0;
 
-  constructor(capacity: number, lit: boolean, light: Texture, rtW: number, rtH: number, p: ParticleRenderParams) {
+  constructor(capacity: number, lit: boolean, light: Texture, rtW: number, rtH: number, p: ParticleRenderParams, lightH: number) {
     const v = capacity * 4;
     this.pos = new Float32Array(v * 2);
     this.local = new Float32Array(v * 2);
@@ -75,6 +75,7 @@ class LayerMesh {
     });
     this.uniforms = new UniformGroup({
       uRtSize: { value: new Float32Array([rtW, rtH]), type: "vec2<f32>" },
+      uLightSize: { value: new Float32Array([rtW, lightH]), type: "vec2<f32>" },
       uCam: { value: new Float32Array(2), type: "vec2<f32>" },
       uLit: { value: lit ? 1 : 0, type: "f32" },
       uHeadroom: { value: p.headroom, type: "f32" },
@@ -110,11 +111,11 @@ export class ParticlePass {
   private emisores: { capa: Capa; forma: number; rgb: [number, number, number]; umbral: number; luzMin: number; achatado: number }[] = [];
   private preset: PreajusteDef | null = null;
 
-  constructor(renderer: Renderer, rtW: number, rtH: number, capacity: number, light: Texture, params: ParticleRenderParams) {
+  constructor(renderer: Renderer, rtW: number, rtH: number, capacity: number, light: Texture, params: ParticleRenderParams, lightH: number = rtH) {
     this.renderer = renderer;
     this.layers = {
-      iluminada: new LayerMesh(capacity, true, light, rtW, rtH, params),
-      emisiva: new LayerMesh(capacity, false, light, rtW, rtH, params),
+      iluminada: new LayerMesh(capacity, true, light, rtW, rtH, params, lightH),
+      emisiva: new LayerMesh(capacity, false, light, rtW, rtH, params, lightH),
     };
     for (const c of CAPAS) this.root.addChild(this.layers[c].mesh);
   }

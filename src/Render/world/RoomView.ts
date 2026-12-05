@@ -113,6 +113,8 @@ export class RoomView {
   private readonly rigBase = new RectPool();
   private readonly alphaCache = new Map<string, Uint8Array>();
   private last: DanielDraw | null = null;
+  /** Las celdas nuevas de Daniel se usan sólo si el atlas las trae. */
+  private readonly hasDanielFrame = (name: string): boolean => this.kit.atlasFrame(name) !== null;
 
   private readonly renderer: Renderer;
   readonly room: Room;
@@ -135,7 +137,7 @@ export class RoomView {
     this.world.addChild(this.sorted);
     this.baseWorld.addChild(this.baseSorted);
     this.buildSorted();
-    this.danielFromAtlas = kit.atlasFrame(cfg.daniel.frames.idle.S) !== null;
+    this.danielFromAtlas = kit.atlasFrame(cfg.daniel.frames.idleLamp.S) !== null && kit.atlasFrame(cfg.daniel.frames.idle.S) !== null;
     const [ax, ay] = cfg.daniel.anchor;
     const [sw, sh] = cfg.daniel.spriteSize;
     for (const s of [this.danielSprite, this.danielBase]) s.anchor.set(ax / sw, ay / sh);
@@ -286,7 +288,7 @@ export class RoomView {
     const [sw, sh] = D.spriteSize;
     const box: Box = { x: px - ax, y: py - ay, w: sw, h: sh };
     if (this.danielFromAtlas) {
-      const sel = danielFrame(frame.player.facing, frame.player.moving, frame.player.distance, frame.lampOn, D);
+      const sel = danielFrame(frame.player.facing, frame.player.moving, frame.player.distance, frame.lampOn, D, this.hasDanielFrame);
       const f = this.kit.atlasFrame(sel.name) ?? this.kit.frame(D.frames.idle.S);
       for (const s of [this.danielSprite, this.danielBase]) {
         s.position.set(px, py);

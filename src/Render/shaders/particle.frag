@@ -13,6 +13,7 @@ in vec2 vLightP;
 out vec4 finalColor;
 uniform sampler2D uLight;
 uniform vec2 uRtSize;
+uniform vec2 uLightSize;
 uniform vec2 uCam;
 uniform float uLit;
 uniform float uHeadroom;
@@ -72,7 +73,7 @@ void main() {
   if (a <= 0.0) discard;
   vec3 rgb = vTint.rgb;
   if (uLit > 0.5) {
-    vec3 L = texture(uLight, (pix + 0.5) / uRtSize).rgb * uHeadroom;
+    vec3 L = texture(uLight, (pix + 0.5) / uLightSize).rgb * uHeadroom;
     float lum = dot(L, LUMA);
     if (lum < vLightP.x) discard;
     if (lum > 1e-5 && uLightBands > 0.5) {

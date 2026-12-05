@@ -65,7 +65,8 @@ export function stepDemo(s: DemoState, commands: readonly DemoCommand[], dt: num
     const p = samplePath(ctx.path, t);
     player = { x: p.x, y: p.y, facing: p.facing, moving: p.moving, distance: p.distance };
   } else {
-    player = { ...player, moving: false };
+    // Parado: la fase del ciclo vuelve a 0 (MV-5).
+    player = { ...player, moving: false, distance: 0 };
   }
   next = { ...next, t, player, camera: cameraStep(s.camera, s.player, player, dt, ctx.camera, ctx.view, ctx.room) };
   return next;

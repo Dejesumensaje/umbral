@@ -1,17 +1,23 @@
 // Pasada 3: sceneRT = composición (albedo × luz leída en la base de cada objeto alto, con
-// legibilidad, bandas, gradación, viñeta y grano) y, encima, la capa emisiva sin iluminar:
+// legibilidad, bandas, gradación y grano). `renderOverlay` (tras niebla y partículas) añade
+// la viñeta y, encima, la capa emisiva sin iluminar:
 // marca del interactuable seleccionado, señal de salida (sustituto del motor) y contorno de
 // Daniel cuando un objeto de delante lo tapa.
 import { Container, RenderTexture, Sprite, UniformGroup, type Renderer, type Shader, type Texture } from "pixi.js";
 import type { Atmosphere, RenderConfig, RenderFrame } from "../config.ts";
+import { exitSign, frameBeacons, ambientFloor, selectionMark, selectionPulse } from "../legibility.ts";
 import { colorRgb01, pal } from "../palette.ts";
 import compositeFrag from "../shaders/composite.frag?raw";
+import vignetteFrag from "../shaders/vignette.frag?raw";
 import { RectPool, type DanielDraw, type RoomView } from "../world/RoomView.ts";
 import { quadGeometry, quadMesh } from "./quad.ts";
 
 export class CompositePass {
   readonly sceneRT: RenderTexture;
   private readonly root = new Container();
+  /** Segunda parte: viñeta (multiplica) + capa emisiva, tras niebla y partículas. */
+  private readonly overlayRoot = new Container();
+  private readonly vignetteUniforms: UniformGroup;
   private readonly cam = new Container();
   private readonly emissive = new RectPool();
   private readonly outline = new Sprite();
@@ -56,11 +62,17 @@ export class CompositePass {
       uShadowTint: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
       uHighTint: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
       uSaturation: { value: 1, type: "f32" },
-      uVignette: { value: new Float32Array(3), type: "vec3<f32>" },
+      uHighSaturation: { value: 1, type: "f32" },
+      uHighlightCap: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
+      uGradeHighLuma: { value: 1, type: "f32" },
       uGrainAmount: { value: 0, type: "f32" },
       uGrainSeed: { value: 0, type: "f32" },
       uHeadroom: { value: 1, type: "f32" },
       uFlat: { value: 0, type: "f32" },
+      uSimple: { value: 0, type: "f32" },
+      uBeaconInner: { value: new Float32Array(4), type: "vec4<f32>" },
+      uBeaconColor: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
+      uContact: { value: new Float32Array(4), type: "vec4<f32>" },
     });
     this.mesh = quadMesh(
       "umbral-composite",
@@ -68,7 +80,15 @@ export class CompositePass {
       { uAlbedo: albedo.source, uLight: light.source, uBase: base.source, compositeUniforms: this.uniforms },
       quadGeometry(0, 0, rtW, rtH),
     );
-    this.root.addChild(this.mesh, this.cam);
+    this.root.addChild(this.mesh);
+    this.vignetteUniforms = new UniformGroup({
+      uRtSize: { value: new Float32Array([rtW, rtH]), type: "vec2<f32>" },
+      uVignette: { value: new Float32Array(3), type: "vec3<f32>" },
+      uAspectGain: { value: 1, type: "f32" },
+    });
+    const vignette = quadMesh("umbral-vignette", vignetteFrag, { vignetteUniforms: this.vignetteUniforms }, quadGeometry(0, 0, rtW, rtH));
+    vignette.blendMode = "multiply";
+    this.overlayRoot.addChild(vignette, this.cam);
     this.cam.addChild(this.emissive.container, this.outline);
   }
 
@@ -94,53 +114,67 @@ export class CompositePass {
     u["uBaseOffset"] = L.baseSampleOffsetPx;
     // Semilado de una huella de 1 tile: las sondas laterales quedan justo fuera de ella.
     u["uProbe"] = T / 2;
-    u["uAmbientMin"] = hc ? L.legibility.ambientMinHighContrast : L.legibility.ambientMin;
+    const low = frame.settings.quality === "baja";
+    u["uSimple"] = low ? 1 : 0;
+    const leg = L.legibility;
+    u["uAmbientMin"] = ambientFloor(leg, hc);
     const amb = colorRgb01(atmos.ambient.color);
     const ambMax = Math.max(...amb, 1e-6);
     (u["uAmbientTint"] as Float32Array).set(amb.map((c) => c / ambMax));
     // Mismo ambiente que limpia el lightRT (LightPass), ya en unidades de luz.
     (u["uAmbient"] as Float32Array).set(amb.map((c) => (c / ambMax) * atmos.ambient.intensity));
+    const bcol = colorRgb01(atmos.legibilityColor ?? leg.beaconColor);
+    const bl = Math.max(1e-6, 0.2126 * bcol[0] + 0.7152 * bcol[1] + 0.0722 * bcol[2]);
+    (u["uBeaconColor"] as Float32Array).set(bcol.map((c) => c / bl));
+    const cl = colorRgb01(leg.contactLine.color);
+    (u["uContact"] as Float32Array).set([cl[0], cl[1], cl[2], leg.contactLine.alpha]);
 
-    const beacons = [0, 1, 2, 3].map((i) => u[`uBeacon${i}`] as Float32Array);
-    for (const b of beacons) b.fill(0);
-    let bi = 0;
-    const put = (x: number, y: number, r: number, m: number): void => {
-      const b = beacons[bi];
-      if (!b) return;
-      b.set([x, y, r, m]);
-      bi++;
-    };
-    const pb = L.legibility.playerBeacon;
-    put(frame.player.x, frame.player.y + (pb.offsetYPx ?? 0), pb.radiusPx, pb.minLight);
-    if (daniel) {
-      (u["uPlayerBox"] as Float32Array).set([daniel.box.x, daniel.box.y, daniel.box.x + daniel.box.w, daniel.box.y + daniel.box.h]);
-      (u["uPlayerBase"] as Float32Array).set([daniel.y, pb.silhouetteMinLight ?? pb.minLight]);
-      (u["uSelfLight"] as Float32Array).set(selfLight);
-    }
     const view = this.view;
     const room = view?.room ?? null;
-    const ib = L.legibility.interactableBeacon;
-    const eb = L.legibility.exitBeacon;
-    const sign = view?.exitSign ?? null;
-    if (room) {
-      for (const e of room.data.entities)
-        if (e.kind === "interactable" && e.id === frame.selectedInteractable)
-          put(e.x * T, e.y * T, ib.radiusPx, hc ? (ib.minLightHighContrast ?? ib.minLight) : ib.minLight);
+    const anchor = view?.exitSign ?? null;
+    const sign = anchor ? exitSign(anchor, UI) : null;
+    const selected = room?.data.entities.find((e) => e.kind === "interactable" && e.id === frame.selectedInteractable) ?? null;
+    const list = frameBeacons(
+      {
+        player: frame.player,
+        interactable: selected ? { x: selected.x * T, y: selected.y * T } : null,
+        exit: sign ? { x: sign.frame.x + sign.frame.w / 2, y: sign.frame.y + sign.frame.h / 2 } : null,
+        highContrast: hc,
+      },
+      leg,
+    );
+    for (let i = 0; i < 4; i++) {
+      const b = list[i];
+      const arr = u[`uBeacon${i}`] as Float32Array;
+      if (b) arr.set([b.x, b.y, b.radiusPx, b.minLight]);
+      else arr.fill(0);
+      (u["uBeaconInner"] as Float32Array)[i] = b?.innerFraction ?? 0;
     }
-    if (sign) put(sign.x, sign.y + UI.exitSign.h / 2, eb.radiusPx, eb.minLight);
+    if (daniel) {
+      (u["uPlayerBox"] as Float32Array).set([daniel.box.x, daniel.box.y, daniel.box.x + daniel.box.w, daniel.box.y + daniel.box.h]);
+      (u["uPlayerBase"] as Float32Array).set([daniel.y, leg.playerBeacon.silhouetteMinLight ?? leg.playerBeacon.minLight]);
+      (u["uSelfLight"] as Float32Array).set(selfLight);
+    }
 
     u["uHeadroom"] = L.lightHeadroom;
     u["uBandCount"] = L.bands.count;
     u["uBandGamma"] = L.bands.gamma;
-    u["uDither"] = L.bands.ditherAmount;
+    // Calidad baja: bandas duras (sin tramado) y sin grano.
+    u["uDither"] = low ? 0 : L.bands.ditherAmount;
     const g = atmos.grade;
     (u["uLift"] as Float32Array).set(g.lift);
     (u["uGain"] as Float32Array).set(g.gain);
     (u["uShadowTint"] as Float32Array).set(g.shadowTint);
     (u["uHighTint"] as Float32Array).set(g.highlightTint);
     u["uSaturation"] = g.saturation;
-    (u["uVignette"] as Float32Array).set([L.vignette.innerRadius, L.vignette.outerRadius, L.vignette.maxDarken]);
-    u["uGrainAmount"] = L.grain.amount;
+    u["uHighSaturation"] = g.highlightSaturation ?? g.saturation;
+    (u["uHighlightCap"] as Float32Array).set(colorRgb01(L.highlightCap));
+    u["uGradeHighLuma"] = L.gradeHighlightLuma;
+    const vu = this.vignetteUniforms.uniforms as Record<string, unknown>;
+    (vu["uVignette"] as Float32Array).set([L.vignette.innerRadius, L.vignette.outerRadius, frame.flat ? 0 : L.vignette.maxDarken]);
+    vu["uAspectGain"] = L.vignette.radiusGain;
+    this.vignetteUniforms.update();
+    u["uGrainAmount"] = low ? 0 : L.grain.amount;
     u["uGrainSeed"] = frame.settings.reduceFlicker ? 0 : Math.floor(frame.timeS * L.grain.fps) % 997;
     this.uniforms.update();
 
@@ -151,47 +185,20 @@ export class CompositePass {
     this.outlineVisible = false;
     this.outline.visible = false;
     if (!frame.flat) {
-      if (room) {
-        for (const e of room.data.entities) {
-          if (e.kind !== "interactable" || e.id !== frame.selectedInteractable) continue;
-          const placed = view?.placed.find((p) => p.id === e.id);
-          if (!placed) continue;
-          const pad = UI.selection.padPx;
-          const x = placed.x - pad;
-          const y = placed.y - pad;
-          const w = placed.frame.w + 2 * pad;
-          const h = placed.frame.h + 2 * pad;
-          const pulse =
-            hc && !frame.settings.reduceFlicker
-              ? UI.selectionPulseMinAlpha + (1 - UI.selectionPulseMinAlpha) * (0.5 + 0.5 * Math.cos((2 * Math.PI * frame.timeS) / UI.selectionPulsePeriodS))
-              : 1;
-          this.ring(x, y, w, h, pal(C.selectionOutline), 1);
-          this.ring(x - 1, y - 1, w + 2, h + 2, pal(C.selection), pulse);
-          if (hc) this.ring(x - 2, y - 2, w + 4, h + 4, pal(C.selectionOutline), 1);
-          const gap = UI.selection.bracketGapPx + (hc ? 1 : 0);
-          this.brackets(x - gap, y - gap, w + 2 * gap, h + 2 * gap, pal(C.selection), UI.selection.bracketPx);
-        }
+      const placed = selected ? view?.placed.find((p) => p.id === selected.id) : undefined;
+      if (placed) {
+        const mark = selectionMark({ x: placed.x, y: placed.y, w: placed.frame.w, h: placed.frame.h }, UI, hc);
+        // Los anillos van siempre a valor pleno (DL-4); el pulso sólo anima los corchetes.
+        for (const r of mark.rings) this.ring(r.x, r.y, r.w, r.h, pal(r.role === "outline" ? C.selectionOutline : C.selection), 1);
+        const b = mark.brackets;
+        this.brackets(b.x, b.y, b.w, b.h, pal(C.selection), b.armPx, selectionPulse(frame.timeS, UI, hc, frame.settings.reduceFlicker));
       }
       if (sign) {
-        // SUSTITUTO del motor hasta que exista el asset: carcasa G1 con borde, pictograma G2
-        // (flecha arriba si está abierta, barras si no).
-        const S = UI.exitSign;
-        const sx = sign.x - Math.floor(S.w / 2);
-        const sy = sign.y;
-        em.rect(sx - 1, sy - 1, S.w + 2, S.h + 2, pal(C.markOutline));
-        em.rect(sx, sy, S.w, S.h, pal(C.exitHousing));
-        const g2 = pal(C.exitPictogram);
-        const cx = sx + Math.floor(S.w / 2);
-        if (sign.open) {
-          em.rect(cx - 1, sy + 3, 2, S.h - 5, g2);
-          em.rect(cx - 3, sy + 4, 6, 1, g2);
-          em.rect(cx - 2, sy + 3, 4, 1, g2);
-          em.rect(cx - 1, sy + 2, 2, 1, g2);
-        } else {
-          em.rect(sx + 3, sy + 2, 2, S.h - 4, g2);
-          em.rect(sx + S.w - 5, sy + 2, 2, S.h - 4, g2);
-          em.rect(sx + 2, sy + Math.floor(S.h / 2), S.w - 4, 1, g2);
-        }
+        // SUSTITUTO del motor hasta que exista el asset: marco, panel pleno y pictograma
+        // oscuro (flecha arriba si está abierta, barras si no). Medidas en ui.json.
+        em.rect(sign.frame.x, sign.frame.y, sign.frame.w, sign.frame.h, pal(C.exitFrame));
+        em.rect(sign.panel.x, sign.panel.y, sign.panel.w, sign.panel.h, pal(C.exitPanel));
+        for (const r of sign.pictogram) em.rect(r.x, r.y, r.w, r.h, pal(C.exitPictogram));
       }
       // Contorno de Daniel si más de una fracción de su silueta queda detrás de algo.
       if (daniel?.frame && view && daniel.covered >= UI.occlusionOutline.minCoveredFraction) {
@@ -214,6 +221,11 @@ export class CompositePass {
     return this.sceneRT;
   }
 
+  /** Viñeta y capa emisiva sobre sceneRT (sin limpiar). Llamar tras `render` y los efectos. */
+  renderOverlay(): void {
+    this.renderer.render({ container: this.overlayRoot, target: this.sceneRT, clear: false });
+  }
+
   private ring(x: number, y: number, w: number, h: number, color: number, alpha: number): void {
     const em = this.emissive;
     em.rect(x, y, w, 1, color, alpha);
@@ -222,7 +234,7 @@ export class CompositePass {
     em.rect(x + w - 1, y + 1, 1, h - 2, color, alpha);
   }
 
-  private brackets(x: number, y: number, w: number, h: number, color: number, k: number): void {
+  private brackets(x: number, y: number, w: number, h: number, color: number, k: number, alpha: number): void {
     const em = this.emissive;
     for (const [bx, by, sx, sy] of [
       [x, y, 1, 1],
@@ -230,8 +242,8 @@ export class CompositePass {
       [x, y + h - 1, 1, -1],
       [x + w - 1, y + h - 1, -1, -1],
     ] as const) {
-      em.rect(sx > 0 ? bx : bx - k + 1, by, k, 1, color);
-      em.rect(bx, sy > 0 ? by : by - k + 1, 1, k, color);
+      em.rect(sx > 0 ? bx : bx - k + 1, by, k, 1, color, alpha);
+      em.rect(bx, sy > 0 ? by : by - k + 1, 1, k, color, alpha);
     }
   }
 

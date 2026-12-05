@@ -1,5 +1,5 @@
 {
- "_nota": "Escenarios de captura (R-03). Posiciones en tiles. Se cargan con window.__capture.load(id) en ?debug&capture=1.",
+ "_nota": "Escenarios de captura (R-03). Posiciones en tiles. Se cargan con window.__capture.load(id) en ?debug&capture=1. `npm run capture` fotografía todos salvo los marcados con \"foto\": false (recorridos y hojas). high-contrast y high-contrast-pulso-bajo son las fases alta y baja del pulso de los corchetes (timeS + 1 s de calentamiento).",
  "defaults": {
   "room": "muestra-lobby",
   "warmupSteps": 30,
@@ -20,7 +20,8 @@
   },
   "seekFlicker": null,
   "flat": false,
-  "followPath": false
+  "followPath": false,
+  "flickerVeto": false
  },
  "escenarios": {
   "ambient-only": {
@@ -133,8 +134,20 @@
     "facing": "S"
    }
   },
+  "worst-case-dark-piso-1": {
+   "floorGrade": 1,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 7.5,
+    "y": 4.2,
+    "facing": "S"
+   }
+  },
   "high-contrast": {
-   "floorGrade": 4,
+   "floorGrade": 1,
    "lights": {
     "lampara-recepcion": false,
     "emergencia-norte": false
@@ -146,7 +159,24 @@
    },
    "settings": {
     "highContrastInteractables": true
-   }
+   },
+   "timeS": 0.6
+  },
+  "high-contrast-pulso-bajo": {
+   "floorGrade": 1,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 7.5,
+    "y": 4.2,
+    "facing": "S"
+   },
+   "settings": {
+    "highContrastInteractables": true
+   },
+   "timeS": 1.4
   },
   "grade-piso-1": {
    "floorGrade": 1,
@@ -218,25 +248,68 @@
     "x": 5.0,
     "y": 8.5,
     "facing": "E"
-   }
+   },
+   "foto": false
   },
   "walk-S": {
    "player": {
     "x": 12.0,
     "y": 3.5,
     "facing": "S"
-   }
+   },
+   "foto": false
   },
   "walk-N": {
    "player": {
     "x": 12.0,
     "y": 12.0,
     "facing": "N"
-   }
+   },
+   "foto": false
   },
   "camara-seguimiento": {
    "followPath": true,
-   "warmupSteps": 0
+   "warmupSteps": 0,
+   "foto": false
+  },
+  "salida-en-cono": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 8.0,
+    "y": 5.2,
+    "facing": "N"
+   }
+  },
+  "interactuable-en-cono": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 8.6,
+    "y": 6.2,
+    "facing": "W"
+   }
+  },
+  "emergency-flicker-veto": {
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 12.0,
+    "y": 4.2,
+    "facing": "N"
+   },
+   "seekFlicker": {
+    "light": "emergencia-norte",
+    "state": "low"
+   },
+   "flickerVeto": true
   }
  },
  "demoPath": {

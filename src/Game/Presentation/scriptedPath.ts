@@ -17,7 +17,11 @@ export interface PathSample {
   y: number;
   facing: Facing;
   moving: boolean;
-  /** Distancia recorrida acumulada (px); alimenta la fase del ciclo de paso. */
+  /**
+   * Distancia andada desde la última parada (px); alimenta la fase del ciclo de paso, que
+   * así arranca siempre en la celda 0. En reposo vale 0. Sin pausas (`pauseS` 0) no hay
+   * paradas entre tramos y la distancia se acumula.
+   */
   distance: number;
 }
 
@@ -52,9 +56,10 @@ export function samplePath(spec: PathSpec, t: number): PathSample {
     tt -= laps * total;
   } else if (tt >= total) {
     const last = legs[legs.length - 1] as (typeof legs)[number];
-    return { x: last.bx, y: last.by, facing: facingFromDelta(last.bx - last.ax, last.by - last.ay, "S"), moving: false, distance: totalLen };
+    return { x: last.bx, y: last.by, facing: facingFromDelta(last.bx - last.ax, last.by - last.ay, "S"), moving: false, distance: 0 };
   }
-  let dist = laps * totalLen;
+  const stops = spec.pauseS > 0;
+  let dist = stops ? 0 : laps * totalLen;
   for (let i = 0; i < legs.length; i++) {
     const l = legs[i] as (typeof legs)[number];
     const lt = legTimes[i] as number;
@@ -65,11 +70,11 @@ export function samplePath(spec: PathSpec, t: number): PathSample {
         const u = l.len > 0 ? (tt * spec.speedPxPerS) / l.len : 1;
         return { x: l.ax + (l.bx - l.ax) * u, y: l.ay + (l.by - l.ay) * u, facing, moving: true, distance: dist + l.len * u };
       }
-      return { x: l.bx, y: l.by, facing, moving: false, distance: dist + l.len };
+      return { x: l.bx, y: l.by, facing, moving: false, distance: 0 };
     }
     tt -= lt;
-    dist += l.len;
+    if (!stops) dist += l.len;
   }
   const last = legs[legs.length - 1] as (typeof legs)[number];
-  return { x: last.bx, y: last.by, facing: "S", moving: false, distance: dist };
+  return { x: last.bx, y: last.by, facing: "S", moving: false, distance: 0 };
 }

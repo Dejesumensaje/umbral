@@ -55,3 +55,20 @@ export function contrastOfRect(img: Img, rect: Rect, anillo: number): ContrastRe
   if (obj.n === 0 || bg.n === 0) return null;
   return { ratio: contrastRatio(obj.lum, bg.lum), luminanciaObjeto: obj.lum, luminanciaFondo: bg.lum, pixelesObjeto: obj.n, pixelesFondo: bg.n };
 }
+
+/**
+ * Contraste WCAG entre una silueta (`inside`) y su fondo contiguo: los píxeles que no son
+ * silueta y quedan a más de `hueco` y hasta `anillo` px de ella (DL-9: silueta frente a
+ * anillo contiguo, no medias de rectángulo). `box` acota la búsqueda.
+ */
+export function contrastOfSilhouette(img: Img, inside: (x: number, y: number) => boolean, box: Rect, hueco = 1, anillo = 6): ContrastResult | null {
+  const near = (x: number, y: number, k: number): boolean => {
+    for (let dy = -k; dy <= k; dy++) for (let dx = -k; dx <= k; dx++) if (inside(x + dx, y + dy)) return true;
+    return false;
+  };
+  const obj = meanLum(img, inside, box);
+  const outer: Rect = [box[0] - anillo, box[1] - anillo, box[2] + 2 * anillo, box[3] + 2 * anillo];
+  const bg = meanLum(img, (x, y) => !inside(x, y) && !near(x, y, hueco) && near(x, y, anillo), outer);
+  if (obj.n === 0 || bg.n === 0) return null;
+  return { ratio: contrastRatio(obj.lum, bg.lum), luminanciaObjeto: obj.lum, luminanciaFondo: bg.lum, pixelesObjeto: obj.n, pixelesFondo: bg.n };
+}

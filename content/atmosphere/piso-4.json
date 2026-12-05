@@ -1,6 +1,7 @@
 { "floor": 4, "nombre": "Planta quemada",
-  "ambient": { "color": "#140C0A", "intensity": 0.3 },
-  "grade": { "lift": [0.045, 0.028, 0.022], "gain": [1.1, 0.95, 0.82], "shadowTint": [1.1, 0.9, 0.85], "highlightTint": [1.12, 0.98, 0.8], "saturation": 0.55 },
-  "fog": { "color": "#4F4747", "density": 0.0 },
+  "ambient": {"color": "#140C0A", "intensity": 0.14},
+  "legibilityColor": "B2",
+  "grade": {"lift": [0.035, 0.016, 0.012], "gain": [1.0, 0.94, 0.86], "shadowTint": [1.15, 0.88, 0.8], "highlightTint": [1.0, 1.0, 1.0], "saturation": 0.7, "highlightSaturation": 1.0},
+  "fog": {"color": "#4F4747", "density": 0.0},
   "particles": "brasas"
 }
