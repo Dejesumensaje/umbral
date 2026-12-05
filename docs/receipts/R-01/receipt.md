@@ -4,7 +4,7 @@
 
 **Spec:** [../../specs/R-01-base-publicable.md](../../specs/R-01-base-publicable.md)
 **Estado QA:** _(lo rellena el revisor)_
-**Build/commit:** `d7df1a8` en `feat/R-01-base`, más el merge de `main` (2026-12-05: decisiones P-04, D-04, FPS y dueños; ADR-002). Las capturas headless muestran `eefd058` porque se hicieron antes del commit   **PR:** [#7](https://github.com/Dejesumensaje/umbral/pull/7)   **Preview:** **falla**. Netlify está conectado (cuenta de William), pero el deploy preview de la PR termina en error ([deploy](https://app.netlify.com/projects/umbral-videogame/deploys/6b144613d9905c454169a3ab)); el log sólo lo ve el dueño de la cuenta
+**Build/commit:** `d7df1a8` en `feat/R-01-base`, más el merge de `main` (2026-12-05: decisiones P-04, D-04, FPS y dueños; ADR-002). Las capturas headless muestran `eefd058` porque se hicieron antes del commit   **PR:** [#7](https://github.com/Dejesumensaje/umbral/pull/7)   **Preview:** [deploy-preview-7](https://deploy-preview-7--umbral-videogame.netlify.app/?debug), publicada al subir `768246b` (antes fallaba; Netlify es de la cuenta de William)
 **Entorno de las pruebas locales:** macOS (darwin arm64), Node 24.17.0, npm 11.13.0, Chrome headless 158 (WebGL por software, no GPU real). Firefox headless no arrancó en este entorno (sandbox).
 **Verificado por:** _(lo rellena el revisor)_
 
@@ -103,11 +103,11 @@ Con emulación CDP (`setDeviceMetricsOverride`) la línea «lienzo» del overlay
 | ID | Resultado esperado | Resultado observado (borrador del responsable) | Estado |
 |---|---|---|---|
 | AC-01 | `npm ci` + `npm run build` con Node de `.nvmrc` terminan y producen `dist/` | Hecho en local desde limpio con Node 24.17.0 (salida arriba) | Verificado en local; falta el clon limpio del revisor |
-| AC-02 | CI verde y deploy preview de Netlify enlazada con Node de `.nvmrc` en el log | CI de la PR #7 en verde: `typecheck, test, build` ([run 47546510940](https://github.com/Dejesumensaje/umbral/actions/runs/47546510940)); el log muestra `node: v24.17.0` (= `.nvmrc`). El deploy preview de Netlify **falla**: no hay enlace publicado ni log de Node de Netlify | **Pendiente** (parte de Netlify: William revisa el log) |
+| AC-02 | CI verde y deploy preview de Netlify enlazada con Node de `.nvmrc` en el log | CI de la PR #7 en verde: `typecheck, test, build` ([run 47546510940](https://github.com/Dejesumensaje/umbral/actions/runs/47546510940)); el log muestra `node: v24.17.0` (= `.nvmrc`). Netlify publicó el deploy preview de `768246b` y lo enlazó en la PR (check «Deploy Preview ready!»). Falta el tramo del log de Netlify con `Now using node v24.17.0`, que sólo ve William | **Pendiente** (log de Node de Netlify) |
 | AC-03 | Primario (Chrome y Samsung Internet) horizontal con `?debug`: escala y ancho lógico según la regla, patrón sin deformar, sin scroll, sobrante `N0` | La regla está cubierta por AC-10; en headless el patrón es exacto a escala entera y el sobrante es `N0` | **Pendiente** (captura en el S23, los dos navegadores; necesita preview) |
 | AC-04 | Escritorio Chrome y Firefox: recalcula al redimensionar o cambiar DPR, sin deformar ni desbordar | Chrome headless: recalcula al cambiar tamaño y DPR. Firefox no se pudo probar aquí | **Pendiente** (Chrome y Firefox reales, vídeo) |
 | AC-05 | Aviso al estar en vertical en Primario e iOS; desaparece al girar; en escritorio una ventana alta no lo muestra | Emulación CDP: aviso en vertical táctil; desaparece al girar y recalcula; ventana de escritorio alta sin aviso | **Pendiente** (S23 y iPhone 14; necesita preview) |
-| AC-06 | El sha corto en consola coincide con la cabeza de la PR; con `?debug` también en el overlay | Local: `eefd058` en consola y overlay (= `git rev-parse --short HEAD`). En Netlify sale de `COMMIT_REF` | Verificado en local; **pendiente** en la preview |
+| AC-06 | El sha corto en consola coincide con la cabeza de la PR; con `?debug` también en el overlay | Local: `eefd058` en consola y overlay (= `git rev-parse --short HEAD`). En Netlify sale de `COMMIT_REF`: el bundle de la preview contiene `[umbral] build 768246b` = cabeza de la PR en ese momento (comprobado con curl) | Verificado en local; en la preview, comprobado en el bundle; falta la captura de consola en navegador |
 | AC-07 | Un archivo de `src/Game/` que importe `pixi.js` o algo de fuera, o use `window`/`document`, hace fallar CI nombrando el archivo | Sonda local: fallan las dos capas y nombran `src/Game/sonda.ts`. El fixture lo nombra el test | Verificado en local; **pendiente** el log de CI de la rama de sonda |
 | AC-08 | Safari iOS en pestaña con barras: canvas entero, sin scroll, recalcula al ocultar o mostrar barras | Escucha `visualViewport.resize/scroll`; no probado en iOS | **Pendiente** (iPhone 14; necesita preview) |
 | AC-09 | iPhone desde la pantalla de inicio: sin barras; en vertical, «Gira el móvil» | Manifest + metadatos Apple listos; no probado | **Pendiente** (iPhone 14; necesita preview) |
@@ -132,7 +132,9 @@ Mínimo soportado medido (AC-11): _pendiente_. Se compara por dimensión (D-04, 
 
 ## Netlify: qué falta (dueño de la cuenta: William)
 
-Netlify ya está conectado al repo: la PR #7 dispara un deploy preview, pero falla. Mario no tiene acceso al log; lo revisa William.
+**Actualización:** al subir `768246b` el deploy preview pasó y está publicado. El fallo anterior no se diagnosticó (no se vio el log) y `netlify.toml` no se cambió. Queda pendiente de William el paso 3 (tramo del log con la versión de Node). Hallazgo: Netlify sirve `/manifest.webmanifest` como `application/octet-stream` (en local, `application/manifest+json`); puede afectar a AC-09. Se corrige con una cabecera en `netlify.toml` si el iPhone lo confirma.
+
+Pasos originales, por si vuelve a fallar:
 
 1. Abrir el log del [deploy fallido](https://app.netlify.com/projects/umbral-videogame/deploys/6b144613d9905c454169a3ab) y pegar en la PR #7 el tramo del error.
 2. Comprobar en **Project configuration → Build & deploy** que la UI no sobrescribe `netlify.toml`: base directory vacío, comando `npm run build`, publicación `dist`, sin `NODE_VERSION` distinto de `24.17.0` en las variables de entorno. El archivo manda.
