@@ -17,7 +17,7 @@
 ## Decisiones vigentes
 
 - Reparto híbrido: William hace lenguaje visual + render de R-03 en borrador; Mario R-01, R-02, esquemas, G0/G3.
-- Propuesta de Visual (pendiente de validación de Mario): tile 32×32, render interno 640×360 ×2, Daniel en celda 32×48.
+- `visual-style.md` v0.3 fusiona la v0.2 de Mario (tile 16, 320×180) con la propuesta de 32 px / 640×360. **Decisión abierta VS-16: confirmar 32 o 16 antes de producir el kit.** Daniel 32×48, hitbox propuesta 20×12.
 - Umbral de FPS: ≥ 55 en el dispositivo Primario (`docs/qa/dispositivos.md`, P-01).
 - Assets generados: `placeholder: true` hasta decidir licencias.
 - Tope de gasto en generación de imágenes: 75 USD. Gastado: 0 USD (ver [FAL.md](FAL.md)).
@@ -28,11 +28,11 @@
 |---|---|
 | PR `docs/plan-v2` | Hecha (#1) |
 | Registro de rondas | Hecho |
-| Enmienda de la spec R-03 | Pendiente |
+| Enmienda de la spec R-03 | Hecha (`0098bab`); falta G0 de Mario |
 | Investigación de referentes | Pendiente |
-| Análisis de láminas: recortes y paleta medida | Pendiente |
-| `visual-style.md` v0 | Pendiente |
-| Rúbrica de críticos | Pendiente |
+| Análisis de láminas: recortes y paleta medida | Hecho (`docs/design/research/laminas-analisis.md`, recortes en `artifacts/refs/`) |
+| `visual-style.md` | v0.3 fusionada con la de Mario; VS-16 abierta |
+| Rúbrica de críticos | Hecha (`RUBRICA.md`) |
 | Primera tanda de referencias de identidad → elegir y fijar | Pendiente |
 
 ## Hallazgos abiertos
@@ -41,4 +41,4 @@ Ninguno todavía.
 
 ## Siguiente acción
 
-Lanzar en paralelo investigación, análisis de láminas y rúbrica; después `visual-style.md` v0 y la primera tanda de referencias.
+Investigación de referentes y primera tanda de referencias de identidad (no dependen de VS-16). Antes de la ronda 1: confirmar VS-16 y que Mario apruebe la PR #1.
