@@ -64,7 +64,7 @@
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
-| VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
+| VS-12 | Hitbox de Daniel en `player.json`. **Condicional a VS-01 (pendiente):** con la propuesta A (tile 16 px, 320×180) sería 10×6 px en los pies; con la B (tile 32 px, 640×360, Daniel 32×48) queda por recalcular (visual-style propone 20×12). No se fija valor hasta cerrar VS-01. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
 | D-01 (radio) | **Cerrada (2026-12-05, Mario).** Radio 56 px CSS; D-01 (60) se retira. Valor sólo en `content/balance/input.json`; visual-style §8.2 lo cita. (No confundir con VS-13 de visual-style, que trata de la zona del stick, no del radio) | Mario | Cerrada |
 | Sala | **Cerrada (2026-12-05, Mario).** La sala de prueba es del rol Desarrollo: fixture de colisión, no diseño de nivel. Contradicción PLAN D1.1 / §2 corregida | Mario | Cerrada |
 | Dueño (como R-01 C-7) | **Cerrada (2026-12-05, Mario).** `content/balance/simulation.json` es del rol Desarrollo; el rol Visual aprueba los valores visuales. Añadido a [PLAN §2](../PLAN.md) | Mario | Cerrada |
