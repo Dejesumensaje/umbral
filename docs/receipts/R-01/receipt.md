@@ -130,6 +130,28 @@ iPhone 18 Pro Max, Safari 27.2 en pestaña, horizontal, barras visibles, sobre p
 
 Observado: el canvas se ve entero y sin scroll con las barras de Safari visibles. Sin comprobar: el recálculo al ocultarse las barras, el modo de pantalla de inicio (AC-09) y la nitidez del patrón.
 
+**Segunda tanda (mismo iPhone, misma build `e92425a`):**
+
+| Caso | Overlay | Esperado | Resultado |
+|---|---|---|---|
+| Vertical, pestaña | viewport 440 × 742 px CSS, DPR 3, área 1320 × 2226; ×2 entera (K = 2,063); lógico 660 × 360; búfer 1320 × 720 | K = 1320 / 640 = 2,063; ×2 pierde un 3 %, así que entera; ancho lógico 660 | Coincide. Aparece «Gira el móvil» y el overlay queda por encima, legible (AC-05, parte de iOS en pestaña) |
+| Horizontal, pestaña, barras visibles | Igual que la primera captura: 956 × 330, ×2,75, lógico 800 | — | Coincide. Mario confirma que **la página no hace scroll** (AC-08) |
+
+- **Las barras de Safari no se ocultan al arrastrar**, precisamente porque la página no hace scroll. El caso «cuando las barras se ocultan o reaparecen» de AC-08 no se puede provocar con un gesto de scroll; sólo con la opción de Safari de ocultar la barra de herramientas. Falta esa captura, o que el revisor acepte que el caso no se da.
+
+**Tercera tanda, sin `?debug` (mismo iPhone, pestaña de Safari):**
+
+- **Vertical:** sólo se ve «Gira el móvil», centrado, sin canvas ni scroll.
+- **Horizontal, escala ×2,75:** el patrón de prueba se ve entero. Medido sobre la captura original (2868 × 1320 px), contando píxeles físicos en las rayas de 1 px lógico:
+
+| Zona | Anchos de raya (px físicos) | Contraste | Píxeles mezclados |
+|---|---|---|---|
+| Rayas verticales | Se repite 3, 3, 3, 2 (media 2,75) | Completo: de 12 a 226 sobre 255 | 45 de 164 (27 %); como mucho 1 por borde |
+| Rayas horizontales | Se repite 3, 3, 3, 2 | Completo: de 12 a 226 | 44 de 164 (27 %); como mucho 1 por borde |
+| Ajedrezado | Se repite 3, 3, 3, 2 | Reducido en la fila medida (de 61 a 177): cayó en una fila mezclada | 46 de 166 |
+
+  Lectura: no hay rayas deformadas ni de grosor irregular más allá de la alternancia 3/2 que impone ×2,75, y la mezcla se queda en un píxel físico por borde, con valores al 25, 50 y 75 %. Es el resultado que busca el *sharp-bilinear*, aunque el camino sea el aproximado. Falta juzgarlo a ojo en el propio dispositivo y con arte real (VS-17, R-03).
+
 Hallazgos:
 - **El overlay tapa el patrón de prueba** con 330 px CSS de alto. No se puede juzgar la nitidez en la misma captura; hace falta otra sin `?debug` o un overlay plegable.
 - **«lienzo n/d en este navegador»:** Safari no da el tamaño del lienzo en px físicos, así que en iOS la relación 1:1 con el búfer no se puede leer del overlay.
