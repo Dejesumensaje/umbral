@@ -68,12 +68,12 @@ DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`
 
 Controles según [GDD §3](../design/gdd.md#3-acciones-y-controles). Teclado y tacto emiten los mismos comandos de dominio; la matriz comprueba ambos lados.
 
-| Qué se prueba | Primario | Compat. iOS | Referencia | Escritorio | Origen |
+| Qué se prueba | Primario | Compat. iOS | Referencia (los dos) | Escritorio | Origen |
 |---|---|---|---|---|---|
 | Stick: Daniel sigue la más cercana de las 8 direcciones al arrastre; dentro de la zona muerta no se mueve | B | B | I | — | R-02 AC-05 |
 | Arrastre, pellizco, doble toque, deslizar desde arriba y pulsación larga: sin scroll, zoom ni recarga | B | B | I | — | R-02 AC-06 |
 | Gestos del sistema (barras de Safari, deslizar desde el borde) no roban el stick ni los botones | I | B | — | — | Rol iOS |
-| Botones táctiles fuera del centro de la escena; icono + verbo, nunca sólo icono | B | B | B (20:9) | — | GDD §3, §7 |
+| Botones táctiles fuera del centro de la escena; icono + verbo, nunca sólo icono | B | B | I | — | GDD §3, §7 |
 | Horizontal: escala y ancho lógico según visual-style §2, sin scroll | B | — | I | — | R-01 AC-03 |
 | Vertical: aviso de girar; al girar, canvas visible | B | B | I | — | R-01 AC-05 |
 | Pestaña de Safari con las barras visibles: canvas entero, se recalcula al ocultarse | — | B | — | — | R-01 AC-08 |
@@ -85,7 +85,7 @@ Controles según [GDD §3](../design/gdd.md#3-acciones-y-controles). Teclado y t
 | Redimensionar ventana o cambiar el zoom: la escala se recalcula sin deformar ni desbordar | — | — | — | B (Chrome y Firefox) | R-01 AC-04 |
 | Prompts enlazados a ID de acción, no a tecla escrita en el texto | B | B | — | B | AGENTS.md |
 
-**B** = bloqueante para G2/G3 de la receipt de origen. **I** = informativo: se anota, no bloquea. **—** = no aplica.
+**B** = bloqueante para G2/G3 de la receipt de origen. **I** = informativo: se anota, no bloquea. **—** = no aplica. La columna Referencia cubre el iPhone 14 Pro Max y el Pixel 8, cada uno en su navegador de §1; por la política de soporte nunca bloquea. La pantalla ancha la cubre el Primario (S23, 19,5:9).
 
 Las acciones que aún no existen (interactuar, lámpara, empuje, bitácora) se añaden a esta matriz cuando su receipt tenga spec (R-04, R-05).
 
