@@ -1,0 +1,278 @@
+{
+  "fuente": "../../../artifacts/fal/kit-1/tiles-p1.png",
+  "salidas": [
+    {
+      "id": "suelo_baldosa",
+      "rect": [
+        3,
+        7,
+        406,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "suelo_baldosa_grieta",
+      "rect": [
+        425,
+        7,
+        407,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "suelo_baldosa_mancha",
+      "rect": [
+        849,
+        7,
+        407,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "suelo_baldosa_papeles",
+      "rect": [
+        1272,
+        7,
+        407,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "suelo_moqueta",
+      "rect": [
+        1695,
+        8,
+        408,
+        409
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "suelo_madera",
+      "rect": [
+        2119,
+        7,
+        406,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_liso",
+      "rect": [
+        3,
+        433,
+        406,
+        407
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_desconchado",
+      "rect": [
+        425,
+        433,
+        408,
+        408
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_ladrillo",
+      "rect": [
+        849,
+        433,
+        407,
+        408
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_rejilla",
+      "rect": [
+        1272,
+        433,
+        407,
+        408
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_interruptor",
+      "rect": [
+        1695,
+        433,
+        408,
+        407
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_emergencia",
+      "rect": [
+        2119,
+        433,
+        406,
+        408
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_puerta_cerrada",
+      "rect": [
+        3,
+        1279,
+        406,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_puerta_abierta",
+      "rect": [
+        425,
+        1279,
+        408,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_ventana",
+      "rect": [
+        848,
+        1279,
+        408,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "muro_n_escalera",
+      "rect": [
+        1272,
+        1279,
+        407,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "suelo_baldosa_felpudo",
+      "rect": [
+        2119,
+        1279,
+        406,
+        410
+      ],
+      "celda": [
+        64,
+        64
+      ],
+      "fondo": false,
+      "limpiar": 0
+    },
+    {
+      "id": "columna",
+      "rect": [
+        1795,
+        1276,
+        209,
+        416
+      ],
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "fondo": "magenta"
+    }
+  ]
+}
