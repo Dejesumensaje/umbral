@@ -1,6 +1,6 @@
 # Estilo visual — Umbral
 
-> **Estado:** v0.4 (2026-12-05; añade rampas de albedo §5.1 ter y muro norte de 48 px). Base v0.3: Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
+> **Estado:** v0.5 (2026-12-05; corrige el muro norte de §3: remate de 8 px + cara de 56 px en `N6`, medido en la ronda 1). Base v0.4: añade rampas de albedo §5.1 ter y muro norte de 48 px (corregido en v0.5). Base v0.3: Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
 > **Dueño:** William (Visual). **Revisa:** Mario (viabilidad técnica: escalado, coste de render, que las medidas sirvan a R-01 y R-02).
 > **Fuente de verdad:** este documento manda sobre medidas visuales. El GDD manda sobre reglas de juego; si chocan, va a [§10](#10-preguntas-abiertas). Las imágenes de `references/` son contexto de lectura, no reglas ni assets.
 > Los valores de luz (intensidades, radios, tiempos de parpadeo) no van aquí: van en `content/balance/light.json` (M1.4). Aquí sólo la intención y los mínimos de legibilidad que esos valores deben cumplir.
@@ -78,10 +78,14 @@ Cada figura se reconoce por su forma en negro sobre gris, sin color.
 
 | Muro | Dibujo | Colisión |
 |---|---|---|
-| Norte (al fondo) | Cara frontal de **48 px** (`N3`) + tapa de 16 px (`N6`): 64 px, dos tiles. Puertas y ventanas de 32 × 48 dentro de la cara (confirmado por William el 2026-12-05, [VS-19](#10-preguntas-abiertas)) | Las dos filas de tile que ocupa |
-| Laterales y sur | Sólo tapa, 16 px de grosor visual | Tile completo |
+| Norte (al fondo) | **Remate de 8 px** (filas 0–6 de remate claro `C3`/`C4`/`N6` + fila 7 de contacto oscuro) + **cara frontal de 56 px** (`N6`, como en la referencia de albedo): 64 px, dos tiles. Puertas y ventanas de 32 × 48 dentro de la cara | Las dos filas de tile que ocupa |
+| Laterales y sur | Sólo tapa (`muro_tapa`), 16 px de grosor visual. El remate del muro norte continúa por estas tapas: la sala se cierra con la misma pieza | Tile completo |
 
 La tapa de un muro sur se dibuja por encima de Daniel cuando él está detrás; entonces aplica la regla de oclusión de arriba.
+
+**Origen de la medida (v0.5).** El crítico de Estilo midió las referencias fijadas en la ronda 1: [docs/qa/rondas/ronda-1/estilo.md](../qa/rondas/ronda-1/estilo.md), «Pregunta 3: remate del muro norte (8 + 56 frente a 16 + 48)» y hallazgo ES-8. Ninguna referencia llega a un remate de 16 px. La guía se corrige al kit, no al revés. Antes decía cara de 48 px en `N3` y tapa de 16 px en `N6`.
+
+**Sin alinear todavía con esta corrección:** los roles de `N3` y `N6` en [§5.1](#51-paleta-base-25-colores), la fila de colisiones de [§6](#6-luz-y-legibilidad-intención), el par `N6` sobre `N3` de [§7.2](#72-pares-medidos) y el texto de [VS-19](#10-preguntas-abiertas) siguen describiendo 48 + 16 con cara `N3`.
 
 ### Reglas de píxel (v0.3)
 
@@ -354,6 +358,12 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 > Los nombres de la columna «Quién decide» en VS-01…VS-14 son los de la v0.2, escritos con la asignación anterior. Con el plan v2 ([PR #1](https://github.com/Dejesumensaje/umbral/pull/1)), lo visual lo decide William y lo técnico Mario.
 
 ## 11. Cambios
+
+### v0.5 respecto a v0.4
+
+- **§3, muro norte:** remate de 8 px (filas 0–6 de remate claro `C3`/`C4`/`N6` + fila 7 de contacto oscuro) y cara de 56 px en `N6`. Antes: cara de 48 px en `N3` y tapa de 16 px en `N6`. Medido por el crítico de Estilo en las referencias fijadas ([ronda 1](../qa/rondas/ronda-1/estilo.md), pregunta 3); la guía se corrige al kit.
+- **§3, laterales y sur:** el remate continúa por `muro_tapa` para cerrar la sala con la misma pieza (ES-8).
+- **Sin cambios:** escala, paleta, contraste y preguntas abiertas. §5.1, §6, §7.2 y VS-19 quedan por alinear con la medida nueva.
 
 ### v0.3 respecto a v0.2
 

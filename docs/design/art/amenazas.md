@@ -95,12 +95,77 @@
 | ART-A4 | Ana gira la cabeza: ¿se permite? Narrative dice «ambigua hasta el piso 4». |
 | ART-A5 | Fuego del piso 4 con Sombra: ¿la Sombra cruza el resplandor naranja? Falta regla. |
 
-## Medidas de movimiento (clips V1, 2026-12-05)
+## Medidas de movimiento (ronda 2, 2026-12-05)
 
-| Figura | Medida | Valor |
+> **Fuente única de las cifras:** [`assets/source/kit/kit-2.procedencia.json`](../../../assets/source/kit/kit-2.procedencia.json), claves `medidasVigia` y `medidasSombra`. Los valores van copiados tal cual, con el punto decimal del JSON. Lo que el JSON no trae figura como «sin medir».
+> Son medidas de los clips de referencia, para dibujar y ordenar fotogramas. No son valores de juego: velocidades, rangos y tiempos van en `content/balance/`.
+
+### Vigía v2: caminar (vigente)
+
+Clip `vigia-lado-v2 (01a2474b-6f22)`, vista lateral. **Sustituye a las medidas del clip V1** (25,6 fotogramas por paso, 1,07 s; zancada/altura 0,37), que eran del diseño anterior y quedan retiradas.
+
+| Medida | Valor | Unidad | Clave en `medidasVigia` |
+|---|---|---|---|
+| Cadencia del clip | `24` | fps | `fps` |
+| Periodo de un paso | `35.85` | fotogramas | `periodoPasoFotogramas` |
+| Periodo de un paso | `1.494` | s | `periodoPasoSegundos` |
+| Fotogramas por ciclo (dos pasos) | `72` | fotogramas | `fotogramasPorCiclo` |
+| Zancada / altura | `0.403` | relación | `zancadaRelativaAltura` |
+| Zancada | `25.0` | px | `zancadaPx` |
+| Ciclo de dos pasos | `49.9` | px de juego | `cicloPx` |
+| Fotogramas clave del ciclo | `19, 28, 37, 46, 55, 64, 73, 82` | n.º de fotograma del clip | `fotogramasClave` |
+| Contactos de pie | `19, 54, 91` | n.º de fotograma del clip | `contactos` |
+
+- Nota del JSON (`medidasVigia.nota`): «Ciclo de dos pasos en píxeles de juego = 2 × zancada × 62. El clip repite cada fotograma 2-3 veces (cadencia efectiva ~8-12 fps).»
+- Los ocho fotogramas clave son los de `vigia_caminar_e_0` … `vigia_caminar_e_7` (celda 32 × 64, ancla 16, 62; `escala` `6.5`, píxeles de clip por píxel de juego).
+- **Sin medir:** comparación con el paso de Daniel (el «40 % más lento» era del clip V1); velocidad de desplazamiento; caminar hacia el norte y hacia el sur (el clip es lateral); descripción de tronco, brazos y bajo del abrigo en el clip v2.
+
+### Sombra: reposo
+
+| Medida | Valor | Fuente |
 |---|---|---|
-| Vigía | Fotogramas por paso (24 fps) | 25,6 (1,07 s): un 40 % más lento que Daniel |
-| Vigía | Zancada / altura | 0,37 (pasos cortos); tronco rígido, brazos casi quietos, el bajo del abrigo oscila tras cada paso |
-| Sombra | Reposo | Ondulación del borde y del lóbulo frontal, sin desplazamiento. Sirve para el estado de reposo |
-| Sombra | Embestida | **Falta**: el clip V1 no la muestra. Hace falta otro clip con fotograma inicial (reposo) y final (estirada) |
+| Reposo | Ondulación del borde y del lóbulo frontal, sin desplazamiento. Sirve para el estado de reposo | Clip V1 (sin cambios) |
+
+### Sombra: embestida
+
+Clip `sombra-embestida (artifacts/video/v3/sombra-embestida.mp4)`, `24` fps (`medidasSombra.fps`). Medidas de origen: `artifacts/video/medidas-sombra-embestida.json` (`fuenteMedidas`). **Unidad: píxeles de clip**, no de juego (`unidades`).
+
+Fases (`medidasSombra.fases`):
+
+| Fase | Fotogramas (inicio–fin) | Duración en fotogramas | Duración (s) | Detalle del JSON |
+|---|---|---|---|---|
+| Reposo (`reposo`) | `0`–`21` | `22` | `0.92` | — |
+| Contracción (`contraccion`) | `22`–`45` | `24` | `1.0` | «22-26 se recoge (ancho 218→157, alto 114→150); 26-39 meseta en bola alta (154×158); 40-45 se aplasta antes de salir (160×123)» |
+| Salto (`salto`) | `46`–`56` | `11` | `0.46` | «46-52 aceleración (centroide x 304→555, ~41 px/fotograma como máximo, 6 fotogramas = 0.25 s); 52-56 frena hasta cx 600» |
+| Asentado (`asentado`) | `56`–`66` | `10` | `0.42` | «ancho 326→248 y alto 75→99; caja y área estables desde 66 (cx 605, 248×99)» |
+| Quieta (`quieta`) | `66`–`106` | sin medir | sin medir | — |
+
+Forma y recorrido:
+
+| Medida | Valor | Unidad | Clave en `medidasSombra` |
+|---|---|---|---|
+| Reposo: ancho | `224` | px de clip | `reposo.ancho` |
+| Reposo: alto | `111` | px de clip | `reposo.alto` |
+| Reposo: relación ancho/alto | `2.02` | relación | `reposo.relacion` |
+| Distancia del centroide | `358` | px de clip | `distancia.centroidePx` |
+| Distancia en anchos de reposo | `1.6` | anchos de reposo | `distancia.enAnchosDeReposo` |
+| Ancho máximo | `427` (fotograma `50`) | px de clip | `estiramiento.anchoMax.px` |
+| Ancho máximo frente a reposo | `1.91` | × reposo | `estiramiento.anchoMax.vsReposo` |
+| Alto máximo | `204` (fotograma `48`) | px de clip | `estiramiento.altoMax.px` |
+| Alto máximo frente a reposo | `1.84` | × reposo | `estiramiento.altoMax.vsReposo` |
+| Alto mínimo | `66` (fotograma `52`) | px de clip | `estiramiento.altoMin.px` |
+| Alto mínimo frente a reposo | `0.59` | × reposo | `estiramiento.altoMin.vsReposo` |
+| Relación ancho/alto máxima | `6.17` (fotograma `52`) | relación | `estiramiento.relacionAnchoAltoMax.valor` |
+| Relación máxima frente a reposo | `3.05` | × reposo | `estiramiento.relacionAnchoAltoMax.vsReposo` |
+| Final: ancho | `248` | px de clip | `final.ancho` |
+| Final: alto | `99` | px de clip | `final.alto` |
+| Final frente a reposo: ancho | `1.11` | × reposo | `final.vsReposoAncho` |
+| Final frente a reposo: alto | `0.89` | × reposo | `final.vsReposoAlto` |
+
+- Nota de distancia (`distancia.nota`): «centroide x 247→605; el borde izquierdo avanza 335 px (1,5 anchos)».
+- Nota del final (`final.nota`): «queda más baja y 11 % más ancha que en reposo».
+- **Fotogramas que no valen** (`fotogramasNoValidos`): `26-39` «silueta alta de fantasma con dos ranuras claras a modo de ojos»; `40-45` «bola con lóbulo, forma ambigua»; `46-50` «babosa en diagonal (sin extremidades, pero no es una mancha baja)».
+- **Fotogramas limpios** (`fotogramasLimpios`): `52-66` «mancha baja alargada, sin ojos ni extremidades; contorno de 1 px; cola afilada a la izquierda»; `0-21` «reposo charco con borde ondulado».
+- Propuesta del JSON (`propuesta`), sin aplicar: «No sustituidos. Candidatos: sombra_embestida = f52 o f54 (estirada, baja, horizontal); sombra_retroceso/asentada = f60-f64. El final (cúpula con cola) no coincide con el charco de reposo: la mancha cambia de forma al asentarse.»
+- **Sin medir:** todas las medidas anteriores en píxeles de juego o en tiles (el JSON no da la escala del clip de la Sombra); velocidad de la embestida en unidades de juego; duración de la fase quieta; embestida en otras direcciones.
 
