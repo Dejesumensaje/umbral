@@ -23,7 +23,7 @@ Detalle en [harness §4](harness.md#4-decisiones).
 | Decisión | Responsable | Antes de |
 |---|---|---|
 | Mínimos de viewport: se miden dentro de R-01 (AC-11). Escalado: regla de `visual-style.md` §2, base 640 × 360 acordada | Mario + William | cierre de R-01 |
-| Tamaño lógico de tile y vista exacta | William | R-02 |
+| Tamaño lógico de tile y vista exacta: 32 px y 640 × 360 (VS-16 resuelta; [validada por cálculo](qa/validacion-escala-32px.md), medición de 55 fps en R-03). Abierto: ancho 640–800 y límite de búfer (VS-01) | William · Mario valida | R-03 |
 | Dispositivo móvil objetivo y umbral de FPS (`docs/qa/dispositivos.md`: faltan modelos, P-04; abiertas P-01 y P-03; P-02 cerrada) | Mario | R-02/R-03 |
 | ¿La bitácora pausa el mundo? | William + Mario | R-04 |
 | ¿La defensa ocupa inventario? ¿Nunca más de 4 objetos? | William + Mario | R-04 |
