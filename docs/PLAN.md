@@ -24,7 +24,7 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | `package.json`, lockfile, `vite.config.*`, `tsconfig.*`, `.nvmrc` | Mario | No edita (dependencias sólo vía ADR) |
 | `.github/workflows/`, `netlify.toml`, `docs/adr/` | Mario | Revisa |
 | `content/**/*.schema.json` (esquemas) | Mario | Pide cambios en la PR o en la reunión diaria |
-| `content/levels/`, `content/text/`, `content/words/` (datos) | William | Mario no edita valores; CI los valida con el esquema |
+| `content/levels/`, `content/text/`, `content/words/` (datos; excepto la sala de prueba de colisión, que es fixture del rol Desarrollo en `tests/fixtures/`) | William | Mario no edita valores; CI los valida con el esquema |
 | `content/balance/player.json`, `input.json`, `enemies.json`, `items.json` | Mario | William propone valores en la PR |
 | `content/balance/light.json`, `ui.json` | William | Mario propone valores en la PR |
 | `docs/design/visual-style.md`, `docs/design/floors/`, `docs/design/ui.md`, `docs/design/art/`, `docs/design/research/` | William | Revisa la viabilidad técnica |
@@ -106,7 +106,7 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 
 | William | Mario |
 |---|---|
-| **V1.1** Kit temporal: Daniel, suelo, pared e interactuable, registrados en `assets/manifest.json` | **D1.1** Primero, una PR pequeña con `content/levels/room.schema.json` y la sala de prueba |
+| **V1.1** Kit temporal: Daniel, suelo, pared e interactuable, registrados en `assets/manifest.json` | **D1.1** Primero, una PR pequeña con `content/levels/room.schema.json` y la sala de prueba de colisión (fixture de Desarrollo en `tests/fixtures/`, no diseño de nivel) |
 | **V1.2** `floors/piso-1-lobby.md`: ASCII, rutas, punto seguro, patrulla del Vigía, posición de llave, `NO` y escalera | **D1.2** R-02: comandos, movimiento, colisión, teclado, stick y bloqueo de scroll |
 | **V1.3** QA de R-02 en el móvil real (AC-05, AC-06) | **D1.3** Overlay de depuración con colisiones visibles, para que William valide sus layouts |
 | **V1.4** R-03: `visual-style.md` final, valores de `light.json` y render en borrador (§5.1, V-F) | **D1.4** R-03: revisar y adoptar el render (cámara por sala, capa de luz PixiJS, parpadeo y ajustes con persistencia) |

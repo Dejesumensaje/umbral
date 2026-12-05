@@ -16,7 +16,7 @@
 - Icono de pausa placeholder arriba a la derecha (visual-style §8.2) que emite `Pause`. `Pause` conmuta: pausa y reanuda.
 - Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; paso de tiempo fijo.
 - Colisión AABB por ejes separados contra una rejilla de tiles sólidos. Sólo separación por ejes, sin corrección de esquina.
-- Sala de prueba como datos en `content/levels/` (esquema `room.schema.json`, tarea D1.1 del [PLAN](../PLAN.md)). Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
+- Sala de prueba de colisión como fixture del rol Desarrollo en `tests/fixtures/`, con el formato de `room.schema.json` (tarea D1.1 del [PLAN](../PLAN.md)); no es diseño de nivel. Cabe entera en el área segura de juego de [visual-style §2](../design/visual-style.md), porque no hay cámara, y contiene una esquina interior, una exterior y un pasillo de 1 tile.
 - Bloqueo de scroll, zoom (pellizco y doble toque), pull-to-refresh y pulsación larga sobre el área de juego, incluidas las barras `N0`.
 - Pausa real: el update del núcleo no avanza. Contador de ticks del núcleo en el overlay `?debug` de R-01.
 
@@ -66,6 +66,6 @@
 |---|---|---|---|
 | VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
 | D-01 / VS-13 | visual-style §8.2 dibuja la base con radio 56 px y pide que coincida con la entrada; D-01 fija 60. ¿William ajusta §8.2 a 60 o pide reabrir D-01? | William | No bloquea AC-05 (el placeholder usa `stickRadiusCssPx`); bloquea el cierre de VS-13 |
-| Sala | Quién escribe la sala de prueba: PLAN D1.1 dice Mario; PLAN §2 da los datos de `content/levels/` a William | Mario + William | AC-04 y los vídeos (AC-03 usa su propio fixture) |
+| Sala | **Cerrada (2026-12-05, Mario).** La sala de prueba es del rol Desarrollo: fixture de colisión, no diseño de nivel. Contradicción PLAN D1.1 / §2 corregida | Mario | Cerrada |
 | Dueño (como R-01 C-7) | **Cerrada (2026-12-05, Mario).** `content/balance/simulation.json` es del rol Desarrollo; el rol Visual aprueba los valores visuales. Añadido a [PLAN §2](../PLAN.md) | Mario | Cerrada |
 | P-04 | **Cerrada (2026-12-05).** Modelos en [dispositivos.md](../qa/dispositivos.md); faltan sólo las versiones, que salen de `?debug` | Mario | Cerrada. G2/G3 de AC-05, AC-06, AC-07 (táctil) esperan las capturas |
