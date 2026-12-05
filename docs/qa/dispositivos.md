@@ -19,7 +19,7 @@
 
 ## 2. Registro de dispositivos
 
-**Cómo registrar un dispositivo:** modelo exacto, versión de Android/iOS, versión del navegador y resolución física en horizontal. Se anota una vez aquí y cada receipt lo cita por su rol («Primario», «Compatibilidad iOS»).
+**Cómo registrar un dispositivo:** modelo exacto, versión de Android/iOS, versión del navegador y resolución física en horizontal. Se anota una vez aquí y cada receipt lo cita por su rol («Primario», «Compatibilidad iOS»). **Un AC que cita un rol se cumple en todos los navegadores y modos de ese rol** (Primario: Chrome y Samsung Internet; Compatibilidad iOS: pestaña y pantalla de inicio), salvo que el AC nombre uno.
 
 Los modelos están registrados (P-04, cerrada). Las versiones de sistema y navegador, la resolución, el DPR y el refresco se toman de la captura del modo `?debug` en cada dispositivo y se rellenan al capturarlas; mientras una celda diga `pendiente`, el AC que dependa de ella no puede pasar G2/G3. Si cambia el SO o el navegador de forma mayor, se actualiza la fila y la fecha.
 
@@ -45,6 +45,7 @@ DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`
 | Orientación | Horizontal, pantalla completa del navegador, sin otras pestañas abiertas |
 | Brillo | 50 % (el mismo de R-03 AC-01) |
 | Batería | ≥ 50 %, sin cargar, modo ahorro **desactivado** |
+| Navegador | Chrome y Samsung Internet en el Primario; cada uno es una medición y los dos deben cumplir |
 | Lectura | Contador de FPS del modo debug (alcance de R-03) |
 | Duración | 10 s de calentamiento sin registrar + 60 s registrados |
 | Durante los 60 s | Mover a Daniel de forma continua por toda la sala, incluidos los bordes (cámara en movimiento) |
