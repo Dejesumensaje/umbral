@@ -74,8 +74,8 @@ Evidencia: secuencias de fotogramas (mín. 60 consecutivos por escena), `metrica
 | V3 | Cámara | Suavizado sin temblor; se detiene en los límites y nunca muestra el exterior de la sala (AC-02); sin corte brusco |
 | V4 | Cadencia del parpadeo | Episodios ≤ 2 s, ≤ 3 destellos/s, nunca en transición; con `Reducir parpadeo`, variación suave (AC-03, AC-04) |
 | V5 | Partículas y niebla | Deriva lenta; no bloquea lectura (D1–D4); sin saltos de tamaño de píxel |
-| V6 | Vigía | Silueta vertical, lenta, se detiene al ver a Daniel; el cono de visión se lee |
-| V7 | Sombra | Forma baja y rápida; reacciona a luz/sonido; se lee antes del contacto |
+| V6 | Vigía | Silueta vertical y paso lento en su bucle de movimiento; la cuña de suelo que marca hacia dónde mira se lee. No se puntúa comportamiento (es R-05) |
+| V7 | Sombra | Forma baja y rápida en su bucle de movimiento; el borde claro la mantiene legible sobre suelo oscuro. No se puntúa comportamiento (es R-06) |
 | V8 | Ana | Nunca se lee como enemiga (sin silueta, velocidad ni trayectoria de amenaza); se oye antes de verse |
 
 Umbral de paso: V4 < 8 es `bloqueante` (WCAG 2.3.1). V8 < 8 es `bloqueante`. V6–V8 se puntúan «n/a» si la ronda no incluye criaturas (no cuenta como 8). Métricas: M8, M9, M10, M11.
