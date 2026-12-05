@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ui.schema.json",
+  "title": "Textos de interfaz (es)",
+  "description": "Textos visibles de la capa de UI. Los escribe Visual y pasan por anti-slop-game.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "rotateNotice"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "title": {
+      "description": "Título del juego.",
+      "type": "string",
+      "minLength": 1
+    },
+    "rotateNotice": {
+      "description": "Aviso para girar el dispositivo en vertical con puntero táctil.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

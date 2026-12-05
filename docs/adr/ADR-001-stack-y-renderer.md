@@ -30,15 +30,23 @@ Reglas:
 
 ## Versiones fijadas
 
-_Se completan en R-01:_
+Fijadas en R-01 (2026-12-05), leídas de `package-lock.json` (lockfile v3, npm 11.13.0). Versiones exactas en `package.json`, sin rangos.
 
-| Paquete | Versión |
-|---|---|
-| node | |
-| typescript | |
-| vite | |
-| pixi.js | |
-| vitest | |
+| Paquete | Versión | Tipo |
+|---|---|---|
+| node | 24.17.0 (LTS «Krypton») en `.nvmrc` y `NODE_VERSION` de `netlify.toml`; `engines.node`: `>=24.17.0 <25` | entorno |
+| typescript | 7.0.2 (binario nativo; el lockfile lleva los paquetes `@typescript/typescript-<plataforma>`, incluidos darwin-arm64 y linux-x64) | desarrollo |
+| vite | 8.4.1 (empaqueta con rolldown 1.3.4) | desarrollo |
+| pixi.js | 8.23.0 | **runtime (la única)** |
+| vitest | 5.1.2 | desarrollo |
+
+**Dependencias de desarrollo** (además de typescript, vite y vitest):
+
+| Paquete | Versión | Para qué |
+|---|---|---|
+| @types/node | 24.19.4 (misma mayor que Node) | Tipos de `node:fs`, `node:child_process` y `process` en `vite.config.ts` y en los tests que leen archivos (frontera del núcleo, esquemas de `content/`). Sólo en `tsconfig.node.json`; ni `src/` ni el bundle los ven |
+
+Sin linter ni formateador: la frontera del núcleo se comprueba con `tsconfig.game.json` y un test de Vitest (render-notas §6), y la validación de `content/` usa un validador propio en `scripts/lib/`.
 
 ## Consecuencias
 

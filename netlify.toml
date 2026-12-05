@@ -1,0 +1,16 @@
+# Netlify (spec R-01). La versión de Node coincide con .nvmrc (lo comprueba tests/unit/content.test.ts).
+# Las deploy previews por PR se activan en la UI de Netlify (Deploy settings > Deploy Previews);
+# este archivo fija el mismo build para producción y previews.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24.17.0"
+
+[context.deploy-preview]
+  command = "npm run build"
+
+[context.branch-deploy]
+  command = "npm run build"

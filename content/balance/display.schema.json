@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "display.schema.json",
+  "title": "Escala del mundo (visual-style §2, spec R-01)",
+  "description": "Resolución lógica del mundo y umbral para usar escala entera. Valores en px lógicos salvo maxIntegerScaleLoss.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["logicalHeight", "minLogicalWidth", "maxLogicalWidth", "maxIntegerScaleLoss"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "logicalHeight": {
+      "description": "Alto lógico fijo del mundo, en px lógicos.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "minLogicalWidth": {
+      "description": "Ancho lógico mínimo (área segura de juego), en px lógicos.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxLogicalWidth": {
+      "description": "Ancho lógico máximo en pantallas anchas, en px lógicos. Debe ser >= minLogicalWidth.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxIntegerScaleLoss": {
+      "description": "Pérdida lineal máxima (fracción 0–1) de la escala entera frente a la máxima para preferirla (VS-18).",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

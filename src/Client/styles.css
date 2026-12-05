@@ -1,0 +1,109 @@
+/*
+ * Capa de UI nativa y marco de la página (visual-style §2, §4, §8).
+ * Colores de visual-style §5.1; provisionales hasta assets/palette.json (R-03).
+ * Medidas de UI en px CSS ancladas al área segura (env(safe-area-inset-*)).
+ */
+:root {
+  --n0: #0b0d12; /* sobrante y barras */
+  --n1: #161921; /* fondo de paneles */
+  --n8: #e6e2d8; /* texto principal */
+  --ui-margin: 16px; /* visual-style §8.2 */
+  --ui-text: 16px; /* visual-style §8.3, mínimo de cuerpo */
+  --notice-text: 18px; /* visual-style §8.3, verbo del prompt */
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--n0);
+  color: var(--n8);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Fondo fijo del tamaño del viewport visible: 100dvh con 100vh de respaldo (render-notas §3). */
+#stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--n0);
+}
+
+/* Posición y tamaño en px los fija main.ts a partir de la regla de escala. */
+#world {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  z-index: 2; /* por encima del aviso de girar: el overlay ?debug se captura también en vertical */
+  pointer-events: none;
+}
+
+#title {
+  position: absolute;
+  top: calc(var(--ui-margin) + env(safe-area-inset-top, 0px));
+  left: calc(var(--ui-margin) + env(safe-area-inset-left, 0px));
+  margin: 0;
+  padding: 4px 8px;
+  font-size: var(--ui-text);
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--n1);
+}
+
+#debug {
+  position: absolute;
+  bottom: calc(var(--ui-margin) + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--ui-margin) + env(safe-area-inset-left, 0px));
+  max-width: calc(100vw - 2 * var(--ui-margin) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  margin: 0;
+  padding: 8px;
+  font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: rgb(22 25 33 / 0.9); /* N1, α 0,9 (visual-style §7.1) */
+  pointer-events: auto;
+  user-select: text;
+}
+
+#debug[hidden] {
+  display: none;
+}
+
+#rotate-notice {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  background: var(--n0);
+  font-size: var(--notice-text);
+  text-align: center;
+}
+
+/* Sólo móvil/tablet en vertical: una ventana de escritorio alta no muestra el aviso (spec R-01). */
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate-notice {
+    display: flex;
+  }
+  #stage,
+  #title {
+    visibility: hidden;
+  }
+}
