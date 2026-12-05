@@ -64,7 +64,7 @@
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
-| VS-16 | Cierre formal del tile en visual-style (Mario adopta 32 en D-03, R-01) | William | AC-03, AC-04 y la sala de prueba |
+| VS-16 | Tile de 32 acordado por los dos (2026-12-05); falta anotarlo como cerrado en visual-style | William | AC-03, AC-04 y la sala de prueba |
 | VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
 | D-01 / VS-13 | visual-style §8.2 dibuja la base con radio 56 px y pide que coincida con la entrada; D-01 fija 60. ¿William ajusta §8.2 a 60 o pide reabrir D-01? | William | No bloquea AC-05 (el placeholder usa `stickRadiusCssPx`); bloquea el cierre de VS-13 |
 | Sala | Quién escribe la sala de prueba: PLAN D1.1 dice Mario; PLAN §2 da los datos de `content/levels/` a William | Mario + William | AC-04 y los vídeos (AC-03 usa su propio fixture) |

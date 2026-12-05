@@ -67,7 +67,7 @@
 
 ## Dependencias y riesgos
 - ADR-001 aceptada.
-- [visual-style](../design/visual-style.md) v0.3, §1, §2, §4 y §8 (William). La spec depende de que William cierre VS-16 y VS-01 en ese archivo.
+- [visual-style](../design/visual-style.md) v0.3, §1, §2, §4 y §8 (William). Tile 32 y base 640×360 están acordados por Mario y William (2026-12-05); falta que William anote VS-16 y VS-01 como cerradas en ese archivo.
 - Textos `title` y `rotateNotice` de William. Hasta entonces, placeholder marcado como tal.
 - Conectar el repo a Netlify requiere acceso de un humano a la cuenta; el agente prepara `netlify.toml` y documenta el paso.
 - Riesgo (AC-09): no está confirmado que iOS permita fijar la orientación horizontal al abrir desde la pantalla de inicio. Se prueba en el dispositivo y se anota en el receipt; el AC no depende de ello.
@@ -77,7 +77,7 @@
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
-| VS-16, VS-01 | Cierre formal en visual-style de tile 32, base 640×360 y ancho 640–800 (Mario ya lo adopta en D-03) | William | AC-03, AC-04, AC-08, AC-09, AC-10 y los valores de `display.json` |
+| VS-16, VS-01 | Acordado por los dos (2026-12-05): tile 32 y base 640×360. Falta el registro en visual-style y confirmar el ancho 640–800 | William | AC-03, AC-04, AC-08, AC-09, AC-10 y los valores de `display.json` |
 | VS-18 | Umbral de pérdida para la escala entera: Mario adopta el de §2 en D-03; falta anotarlo como cerrado en visual-style | William (registro) | AC-10 |
 | P-04 | Modelos de Primario y Compatibilidad iOS | Mario | AC-11 (no se puede medir sin ellos) y G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
 | D-04 | Qué es «el menor» si un viewport es más estrecho y el otro más bajo | Mario | AC-11, sólo en ese caso |
