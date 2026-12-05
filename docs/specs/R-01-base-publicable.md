@@ -1,6 +1,6 @@
 # R-01 — Base publicable
 
-**Estado:** propuesta (revisada para G0 de William, 2026-12-05)
+**Estado:** en curso (G0 aprobado por William el 2026-12-05 en la revisión del [PR #4](https://github.com/Dejesumensaje/umbral/pull/4))
 **Responsable:** Mario — Desarrollo (agente Fable)   **Revisor:** William — QA
 **Casos de uso GDD:** — (habilita CU-01)
 
