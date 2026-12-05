@@ -146,7 +146,7 @@
     },
     "lampara_mesa": {
       "frame": {
-        "x": 411,
+        "x": 447,
         "y": 211,
         "w": 14,
         "h": 24
@@ -416,9 +416,29 @@
         "h": 64
       }
     },
-    "papelera": {
+    "muro_tapa": {
       "frame": {
         "x": 389,
+        "y": 211,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "papelera": {
+      "frame": {
+        "x": 425,
         "y": 211,
         "w": 18,
         "h": 24
@@ -466,7 +486,7 @@
     },
     "radio": {
       "frame": {
-        "x": 429,
+        "x": 465,
         "y": 211,
         "w": 20,
         "h": 22
@@ -490,7 +510,7 @@
     },
     "reloj": {
       "frame": {
-        "x": 453,
+        "x": 489,
         "y": 211,
         "w": 18,
         "h": 18
@@ -732,7 +752,7 @@
     "image": "kit-piso-1.png",
     "format": "RGBA8888",
     "size": {
-      "w": 502,
+      "w": 508,
       "h": 264
     },
     "scale": "1"
