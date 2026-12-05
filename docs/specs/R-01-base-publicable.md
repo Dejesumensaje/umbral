@@ -67,7 +67,7 @@
 
 ## Dependencias y riesgos
 - ADR-001 aceptada.
-- [visual-style](../design/visual-style.md) v0.3, §1, §2, §4 y §8 (William). Tile 32 y base 640×360 están acordados por Mario y William (2026-12-05); falta que William anote VS-16 y VS-01 como cerradas en ese archivo.
+- [visual-style](../design/visual-style.md) v0.3, §1, §2, §4 y §8 (William). VS-16 está resuelta en ese archivo (2026-12-05): tile 32 y 640×360 lógicos. Sigue abierta VS-01 (ancho lógico 640–800).
 - Textos `title` y `rotateNotice`: los revisa William con `anti-slop-game`. Valor inicial de `rotateNotice`: «Gira el móvil» (decisión de Mario).
 - Conectar el repo a Netlify requiere acceso de un humano a la cuenta; el agente prepara `netlify.toml` y documenta el paso.
 - Riesgo (AC-09): no está confirmado que iOS permita fijar la orientación horizontal al abrir desde la pantalla de inicio. Se prueba en el dispositivo y se anota en el receipt; el AC no depende de ello.
@@ -77,7 +77,7 @@
 ### Decisiones abiertas que bloquean
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
-| VS-16, VS-01 | Acordado por los dos (2026-12-05): tile 32 y base 640×360. Falta el registro en visual-style y confirmar el ancho 640–800 | William | AC-03, AC-04, AC-08, AC-09, AC-10 y los valores de `display.json` |
+| VS-01 | Confirmar el ancho lógico variable 640–800 y los campos de `display.json` (tile 32 y 640×360 ya están resueltos en VS-16) | William + Mario | Los casos de pantalla ancha de AC-03, AC-08 y AC-10, y `minLogicalWidth`/`maxLogicalWidth` |
 | VS-18 | Umbral de pérdida para la escala entera: Mario adopta el de §2 en D-03; falta anotarlo como cerrado en visual-style | William (registro) | AC-10 |
 | P-04 | Modelos de Primario y Compatibilidad iOS | Mario | AC-11 (no se puede medir sin ellos) y G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
 | D-04 | Qué es «el menor» si un viewport es más estrecho y el otro más bajo | Mario | AC-11, sólo en ese caso |
