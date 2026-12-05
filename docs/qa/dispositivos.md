@@ -8,24 +8,27 @@
 
 | Rol | Dispositivo | Navegador / modo | Bloqueante | Para qué |
 |---|---|---|---|---|
-| **Primario** | Android gama media — *modelo: pendiente* | Chrome | Sí | Piso de rendimiento (≥ 55 fps), tacto y legibilidad. Si funciona aquí, funciona en el resto |
-| **Compatibilidad iOS** | iPhone — *modelo: pendiente* | Safari en pestaña **y** abierto desde la pantalla de inicio; los dos modos bloquean ([P-02](#5-preguntas-abiertas), cerrada) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
-| Referencia | Android gama alta — *modelo: pendiente* | Chrome | No | Pantallas 20:9 muy anchas y DPR alto; detectar problemas de escala |
+| **Primario** | Samsung Galaxy S23 | Chrome y Samsung Internet | Sí | Piso de rendimiento (≥ 55 fps), tacto y legibilidad. Los dos navegadores bloquean |
+| **Compatibilidad iOS** | iPhone 14 | Safari en pestaña **y** abierto desde la pantalla de inicio; los dos modos bloquean ([P-02](#5-preguntas-abiertas), cerrada) | Sí | Rarezas de Safari: barras, gestos, audio y modo standalone |
+| Referencia | iPhone 14 Pro Max y Google Pixel 8 | Safari (iPhone) y Chrome (Pixel) | No | Pantallas grandes y anchas, DPR alto; detectar problemas de escala |
 | Escritorio | Portátil del equipo | Chrome y Firefox | Sí (teclado) | Controles de teclado, redimensionado de ventana |
 
-**Por qué el gama media es el primario:** el riesgo principal del juego es rendimiento de la luz y legibilidad en la oscuridad; ambos se degradan primero en un móvil modesto. Diseñar contra el gama alta esconde los problemas hasta el final.
+**Política de soporte (decisión de Mario, 2026-12-05):** Android de gama S23 o superior e iPhone 14 o superior. Los dispositivos inferiores no se prueban y no bloquean receipts. El juego no promete rendimiento por debajo de esa gama.
+
+**Por qué el S23 es el primario:** es el piso de la política de soporte, no un gama media; el riesgo principal del juego (rendimiento de la luz y legibilidad en la oscuridad) se mide contra ese piso. Un móvil más modesto queda fuera por política, no por resolución.
 
 ## 2. Registro de dispositivos
 
 **Cómo registrar un dispositivo:** modelo exacto, versión de Android/iOS, versión del navegador y resolución física en horizontal. Se anota una vez aquí y cada receipt lo cita por su rol («Primario», «Compatibilidad iOS»).
 
-Mario rellena las celdas `pendiente`. Mientras Primario y Compatibilidad iOS estén pendientes, ningún AC que diga «móvil objetivo» puede pasar G2/G3. Si cambia el SO o el navegador de forma mayor, se actualiza la fila y la fecha.
+Los modelos están registrados (P-04, cerrada). Las versiones de sistema y navegador, la resolución, el DPR y el refresco se toman de la captura del modo `?debug` en cada dispositivo y se rellenan al capturarlas; mientras una celda diga `pendiente`, el AC que dependa de ella no puede pasar G2/G3. Si cambia el SO o el navegador de forma mayor, se actualiza la fila y la fecha.
 
 | Rol | Modelo exacto | SO y versión | Navegador y versión | Resolución física (horizontal) | DPR | Tasa de refresco | Registrado (fecha) |
 |---|---|---|---|---|---|---|---|
-| Primario | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | — |
-| Compatibilidad iOS | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | — |
-| Referencia | pendiente | pendiente | pendiente | pendiente | pendiente | pendiente | — |
+| Primario | Samsung Galaxy S23 | pendiente (captura `?debug`) | Chrome pendiente · Samsung Internet pendiente | pendiente | pendiente | pendiente | modelo 2026-12-05 |
+| Compatibilidad iOS | iPhone 14 | pendiente (captura `?debug`) | Safari pendiente (pestaña y pantalla de inicio) | pendiente | pendiente | pendiente | modelo 2026-12-05 |
+| Referencia | iPhone 14 Pro Max | pendiente (captura `?debug`) | Safari pendiente | pendiente | pendiente | pendiente | modelo 2026-12-05 |
+| Referencia | Google Pixel 8 | pendiente (captura `?debug`) | Chrome pendiente | pendiente | pendiente | pendiente | modelo 2026-12-05 |
 | Escritorio | pendiente | pendiente | Chrome pendiente · Firefox pendiente | pendiente (ventana) | pendiente | pendiente | — |
 
 DPR y tasa de refresco se leen en el propio navegador (`window.devicePixelRatio`; refresco en ajustes de pantalla). Sirven para interpretar capturas nítidas (R-03, DPR 3) y lecturas de FPS.
@@ -92,4 +95,4 @@ Las acciones que aún no existen (interactuar, lámpara, empuje, bitácora) se a
 | P-01 | **Umbral de FPS.** Este documento fija ≥ 55 fps (decisión de Mario); la spec de R-03 AC-06 propone «≥ 50 FPS sostenidos». Hay que alinear la spec con este valor, o cambiar este documento, en una PR. Hasta entonces, QA de R-03 aplica ≥ 55. | Mario (responsable de R-03) | G0 de R-03 |
 | P-02 | **Modo de prueba en iOS — cerrada (2026-12-05, decisión de Mario).** Los dos modos son bloqueantes y cada uno tiene su AC en la spec de R-01: pestaña de Safari con las barras visibles, y abierto desde la pantalla de inicio sin barras. Motivo: quien llega por un enlace no instala el juego. R-01 añade lo mínimo para el modo de pantalla de inicio; service worker y uso sin conexión siguen fuera de alcance. | Mario | Cerrada |
 | P-03 | **Definición de «sostenido».** El criterio de §3 (media ≥ 55 y ninguna caída por debajo de 55 más de 1 s) es una propuesta de QA. Confirmarlo o sustituirlo, y llevar la misma definición a R-03 AC-06. | Mario | G0 de R-03 |
-| P-04 | **Modelos pendientes.** Primario y Compatibilidad iOS bloquean G2/G3 de R-02 y R-03 mientras no estén registrados en §2. | Mario | R-02 |
+| P-04 | **Modelos de dispositivo — cerrada (2026-12-05, decisión de Mario).** Primario: Galaxy S23 (Chrome y Samsung Internet). Compatibilidad iOS: iPhone 14 (Safari en pestaña y pantalla de inicio). Referencia: iPhone 14 Pro Max y Pixel 8. Versiones de sistema y navegador, desde `?debug`. | Mario | Cerrada |

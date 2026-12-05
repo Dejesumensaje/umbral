@@ -79,7 +79,7 @@
 |---|---|---|---|
 | VS-01 | Confirmar el ancho lógico variable 640–800 y los campos de `display.json` (tile 32 y 640×360 ya están resueltos en VS-16) | William + Mario | Los casos de pantalla ancha de AC-03, AC-08 y AC-10, y `minLogicalWidth`/`maxLogicalWidth`. Con ancho 800 a ×3 el búfer supera el límite de 2,1 MP de render-notas §3 ([validación §2](../qa/validacion-escala-32px.md)) |
 | VS-18 | Umbral de pérdida para la escala entera: Mario adopta el de §2 en D-03; falta anotarlo como cerrado en visual-style | William (registro) | AC-10 |
-| P-04 | Modelos de Primario y Compatibilidad iOS | Mario | AC-11 (no se puede medir sin ellos) y G2/G3 de AC-03, AC-05, AC-08 y AC-09 |
+| P-04 | **Cerrada (2026-12-05).** Modelos en [dispositivos.md](../qa/dispositivos.md): Primario Galaxy S23 (Chrome y Samsung Internet), Compatibilidad iOS iPhone 14. Faltan sólo las versiones, que salen de `?debug` | Mario | Cerrada. G2/G3 de AC-03, AC-05, AC-08, AC-09 y AC-11 esperan las capturas |
 | D-04 | Qué es «el menor» si un viewport es más estrecho y el otro más bajo | Mario | AC-11, sólo en ese caso |
 | VS-02 | Qué se muestra por debajo del mínimo (escala < 1): ¿aviso? | William + Mario | Caso límite de AC-04 (ventana muy pequeña) |
 | Dueño (C-7 del informe G0) | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
