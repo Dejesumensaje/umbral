@@ -1,0 +1,5 @@
+{
+  "_nota": "R-03: periodo del pulso del interactuable seleccionado con contraste reforzado (visual-style §6: ≥ 1,5 s). Propuesto, a validar.",
+  "selectionPulsePeriodS": 1.6,
+  "selectionPulseMinAlpha": 0.55
+}

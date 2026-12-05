@@ -1,75 +1,100 @@
-import display from '../../content/balance/display.json';
-import uiText from '../../content/text/ui.json';
-import { WorldRenderer } from '../Render/WorldRenderer';
-import { applyUiText, formatDebugInfo, isDebugEnabled, showDebugOverlay } from './ui';
-import { assertValidDisplayConfig, fitViewport, type ViewportFit } from './viewport';
-import { measureViewport, observeCanvasDeviceSize, watchViewport } from './viewportDom';
-import './styles.css';
+import simulation from "../../content/balance/simulation.json";
+import type { DemoCommand } from "../Game/Presentation/demo.ts";
+import { createRenderer } from "../Render/createRenderer.ts";
+import { App, STEP_S } from "./app.ts";
+import { installCaptureHook } from "./debug/captureHook.ts";
+import { DrawCallCounter, FrameStats } from "./debug/stats.ts";
+import { FixedLoop } from "./loop.ts";
+import { bindViewport } from "./viewportDom.ts";
 
-/** Arranque web (harness §8, src/Client): une medición del viewport, regla de escala, render y UI. */
+console.info(`Umbral build ${__BUILD_SHA__}`);
+
+const params = new URLSearchParams(location.search);
+const debug = params.has("debug");
+const capture = debug && params.get("capture") === "1";
+
+const canvas = document.getElementById("game") as HTMLCanvasElement;
+const rotateNotice = document.getElementById("rotate") as HTMLElement;
+const noWebgl = document.getElementById("no-webgl") as HTMLElement;
+
+/** Teclas de depuración → comandos (sólo ?debug). No es el mapa de controles del juego. */
+const DEBUG_KEYS: Record<string, DemoCommand | "quality" | "reduceFlicker" | "highContrast"> = {
+  KeyL: { type: "lamp.toggle" },
+  KeyG: { type: "grade.next" },
+  KeyP: { type: "path.toggle" },
+  Digit1: { type: "light.toggle", id: "aplique-recepcion" },
+  Digit2: { type: "light.toggle", id: "emergencia-salida" },
+  KeyK: "quality",
+  KeyR: "reduceFlicker",
+  KeyH: "highContrast",
+};
+
 async function start(): Promise<void> {
-  console.info(`[umbral] build ${__BUILD_SHA__}`);
+  let renderer;
+  try {
+    renderer = await createRenderer(canvas, canvas.clientWidth || 640, canvas.clientHeight || 360);
+  } catch (error) {
+    console.error(error);
+    canvas.style.display = "none";
+    noWebgl.hidden = false;
+    return;
+  }
+  const app = new App(renderer);
+  const counter = debug ? new DrawCallCounter(renderer.gl as WebGL2RenderingContext) : null;
+  const stats = new FrameStats();
+  const overlay = debug && !capture ? document.createElement("pre") : null;
+  if (overlay) {
+    overlay.id = "debug";
+    document.body.appendChild(overlay);
+  }
 
-  assertValidDisplayConfig(display);
-  applyUiText(uiText);
+  let fpsAcc = 0;
+  let fpsN = 0;
+  const loop = new FixedLoop(
+    STEP_S,
+    simulation.maxFrameS,
+    (dt) => app.step(dt),
+    (alpha, frameMs) => {
+      const t0 = performance.now();
+      app.render(alpha);
+      const cpu = performance.now() - t0;
+      stats.push(frameMs, cpu);
+      counter?.endFrame();
+      if (overlay) {
+        fpsAcc += frameMs;
+        fpsN++;
+        if (fpsAcc >= 500) {
+          const fps = (1000 * fpsN) / fpsAcc;
+          fpsAcc = 0;
+          fpsN = 0;
+          const s = app.settings;
+          overlay.textContent =
+            `${fps.toFixed(1)} fps · ${counter?.lastFrame ?? 0} draw calls · cpu ${cpu.toFixed(2)} ms\n` +
+            `calidad ${s.quality} · reducir parpadeo ${s.reduceFlicker ? "sí" : "no"} · contraste ${s.highContrastInteractables ? "sí" : "no"} · piso ${app.curr.floorGrade}\n` +
+            `L lámpara · 1 aplique · 2 emergencia · K calidad · R parpadeo · H contraste · G piso · P recorrido`;
+        }
+      }
+    },
+  );
 
-  const canvas = document.getElementById('world');
-  if (!(canvas instanceof HTMLCanvasElement)) throw new Error('index.html: falta el canvas #world');
-
-  const world = await WorldRenderer.create(canvas, display.minLogicalWidth);
-  const debug = isDebugEnabled(window.location.search);
-
-  let lastFit: ViewportFit | null = null;
-  let lastViewport = measureViewport();
-  let canvasDeviceSize: { width: number; height: number } | null = null;
-
-  const refreshDebug = (): void => {
-    if (!debug || !lastFit) return;
-    showDebugOverlay(
-      formatDebugInfo({
-        sha: __BUILD_SHA__,
-        viewport: lastViewport,
-        fit: lastFit,
-        canvasDeviceSize,
-        renderer: world.backendName,
-        userAgent: navigator.userAgent,
-      }),
-    );
-  };
-
-  const layout = (): void => {
-    const viewport = measureViewport();
-    const fit = fitViewport(viewport, display);
-    const dpr = viewport.devicePixelRatio;
-
-    // El canvas ocupa exactamente el búfer: su tamaño CSS es búfer / DPR y su posición cae en un
-    // píxel físico entero, para que el navegador lo componga 1:1 sin reescalarlo.
-    // visualViewport.offset* puede ser fraccionario (zoom con pellizco): se lleva a px físicos enteros.
-    canvas.style.left = `${(Math.round(viewport.offsetLeft * dpr) + fit.offsetX) / dpr}px`;
-    canvas.style.top = `${(Math.round(viewport.offsetTop * dpr) + fit.offsetY) / dpr}px`;
-    canvas.style.width = `${fit.bufferWidth / dpr}px`;
-    canvas.style.height = `${fit.bufferHeight / dpr}px`;
-
-    world.render(fit);
-    lastFit = fit;
-    lastViewport = viewport;
-    refreshDebug();
-  };
+  bindViewport(canvas, rotateNotice, (dev) => {
+    app.resize(dev);
+    if (!loop.running) app.render(1);
+  });
 
   if (debug) {
-    observeCanvasDeviceSize(canvas, (size) => {
-      canvasDeviceSize = size;
-      refreshDebug();
+    window.addEventListener("keydown", (e) => {
+      const k = DEBUG_KEYS[e.code];
+      if (!k) return;
+      if (k === "quality") app.settings = { ...app.settings, quality: app.settings.quality === "alta" ? "baja" : "alta" };
+      else if (k === "reduceFlicker") app.settings = { ...app.settings, reduceFlicker: !app.settings.reduceFlicker };
+      else if (k === "highContrast") app.settings = { ...app.settings, highContrastInteractables: !app.settings.highContrastInteractables };
+      else app.command(k);
     });
   }
 
-  layout();
-  watchViewport(layout);
-  // Sin bucle de render en R-01: tras perder y recuperar el contexto WebGL (pestaña en segundo plano
-  // en móvil) hay que volver a dibujar.
-  canvas.addEventListener('webglcontextrestored', () => requestAnimationFrame(layout));
+  if (capture && counter) installCaptureHook(app, canvas, loop, counter, stats);
+  else loop.start();
 }
 
-start().catch((error: unknown) => {
-  console.error('[umbral] no se pudo arrancar', error);
-});
+void start();

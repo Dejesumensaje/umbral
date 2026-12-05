@@ -1,0 +1,44 @@
+{
+  "_nota": "R-03 render v1. Valores de partida; los marcados en el informe como «propuesto, a validar» no vienen de visual-style.md.",
+  "wallBleedPx": 40,
+  "lightHeadroom": 2,
+  "occlusionRadiusTiles": 8,
+  "halo": { "originOffsetPx": [0, -8], "radiusTiles": 5, "intensity": 0.9, "falloffExp": 1.4, "color": "#E8D6B0" },
+  "cone": {
+    "rangeTiles": 7,
+    "halfAngleDeg": 26,
+    "softnessDeg": 10,
+    "intensity": 1.1,
+    "falloffExp": 1.2,
+    "originOffsetPx": { "N": [0, -26], "E": [8, -12], "S": [0, -8], "W": [-8, -12] },
+    "nearFadePx": 14,
+    "color": "#F3A11C"
+  },
+  "pointFalloffExp": 1.6,
+  "legibility": {
+    "ambientMin": 0.055,
+    "ambientMinHighContrast": 0.1,
+    "playerBeacon": { "offsetYPx": -18, "radiusPx": 26, "minLight": 0.55 },
+    "interactableBeacon": { "radiusPx": 18, "minLight": 0.4, "minLightHighContrast": 0.6 },
+    "exitBeacon": { "radiusPx": 22, "minLight": 0.3 }
+  },
+  "bands": { "count": 7, "gamma": 0.5, "ditherAmount": 1.0 },
+  "vignette": { "innerRadius": 0.45, "outerRadius": 0.95, "maxDarken": 0.35 },
+  "grain": { "amount": 0.02, "fps": 12 },
+  "lowQualityLightScale": 0.5,
+  "flicker": {
+    "cycleS": 6.0,
+    "episodeChance": 0.8,
+    "episodeMinS": 0.9,
+    "episodeMaxS": 1.8,
+    "maxEpisodeS": 2.0,
+    "maxFlashesPerS": 3,
+    "slotS": 0.45,
+    "offFraction": [0.2, 0.55],
+    "baseIntensity": 1.0,
+    "lowIntensity": 0.12,
+    "marginS": 0.5,
+    "reduced": { "depth": 0.3, "durationS": 3.0 },
+    "limits": { "flashDelta": 0.1, "abruptS": 0.25 }
+  }
+}

@@ -1,15 +1,26 @@
-/**
- * Colores de visual-style §5.1 que usa R-01 (patrón de prueba), como 0xRRGGBB.
- *
- * Provisional: cuando exista `assets/palette.json` (William, ronda 1 de R-03), estos valores se leen
- * de allí y este archivo desaparece. El sobrante `N0` de la página está en src/Client/styles.css.
- */
-export const PALETTE = {
-  N0: 0x0b0d12,
-  N2: 0x22252d,
-  N5: 0x62605a,
-  N8: 0xe6e2d8,
-  W3: 0xe0a24a,
-} as const;
+// Paleta fijada (assets/palette.json, de Visual). El render sólo la lee.
+import paletteJson from "../../assets/palette.json";
 
-export type PaletteId = keyof typeof PALETTE;
+interface PaletteEntry {
+  id: string;
+  hex: string;
+}
+
+const MAP = new Map<string, number>();
+for (const c of (paletteJson as { colores: PaletteEntry[] }).colores) MAP.set(c.id, parseInt(c.hex.slice(1), 16));
+
+/** Color 0xRRGGBB de un ID de paleta. Lanza si el ID no existe (evita colores inventados). */
+export function pal(id: string): number {
+  const v = MAP.get(id);
+  if (v === undefined) throw new Error(`Color de paleta desconocido: ${id}`);
+  return v;
+}
+
+export function hexToRgb01(hex: string): [number, number, number] {
+  const v = parseInt(hex.replace("#", ""), 16);
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+}
+
+export function intToRgb01(v: number): [number, number, number] {
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+}

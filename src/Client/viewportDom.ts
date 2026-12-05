@@ -1,75 +1,56 @@
-import type { ViewportInput } from './viewport';
+import { isPortrait, type Size } from "./viewport.ts";
 
-/**
- * Adaptador del navegador para la regla de escala: mide el viewport visible y avisa cuando cambia.
- * Fuentes de cambio (render-notas §3): visualViewport (barras de Safari), resize, orientationchange
- * y cambio de devicePixelRatio (zoom del navegador, otro monitor).
- */
-
-export function measureViewport(): ViewportInput & { offsetLeft: number; offsetTop: number } {
+function cssSize(): Size {
   const vv = window.visualViewport;
-  return {
-    cssWidth: vv?.width ?? window.innerWidth,
-    cssHeight: vv?.height ?? window.innerHeight,
-    devicePixelRatio: window.devicePixelRatio || 1,
-    offsetLeft: vv?.offsetLeft ?? 0,
-    offsetTop: vv?.offsetTop ?? 0,
-  };
-}
-
-/** Llama a `onChange` (como mucho una vez por frame) cada vez que puede haber cambiado el viewport. */
-export function watchViewport(onChange: () => void): void {
-  let scheduled = false;
-  const schedule = (): void => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      onChange();
-    });
-  };
-
-  window.addEventListener('resize', schedule);
-  window.addEventListener('orientationchange', schedule);
-  window.visualViewport?.addEventListener('resize', schedule);
-  window.visualViewport?.addEventListener('scroll', schedule);
-
-  // El DPR no dispara `resize` en todos los navegadores: se vigila con una media query que se
-  // vuelve a crear con el valor nuevo cada vez que cambia.
-  let dprQuery: MediaQueryList | null = null;
-  const watchDpr = (): void => {
-    dprQuery?.removeEventListener('change', onDprChange);
-    dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    dprQuery.addEventListener('change', onDprChange);
-  };
-  function onDprChange(): void {
-    watchDpr();
-    schedule();
-  }
-  watchDpr();
+  return vv ? { width: vv.width, height: vv.height } : { width: window.innerWidth, height: window.innerHeight };
 }
 
 /**
- * Tamaño real del canvas en px físicos según el navegador (ResizeObserver con
- * `device-pixel-content-box`). Sirve para comprobar en el overlay que el navegador no reescala el
- * búfer. Safari no lo soporta: entonces se informa `null`.
+ * Mide el canvas en píxeles físicos y avisa en cada cambio. Usa
+ * `devicePixelContentBoxSize` cuando existe; si no, round(css × dpr).
+ * Devuelve una función para desuscribir.
  */
-export function observeCanvasDeviceSize(
-  canvas: HTMLCanvasElement,
-  onSize: (size: { width: number; height: number } | null) => void,
-): void {
-  if (typeof ResizeObserver === 'undefined') {
-    onSize(null);
-    return;
-  }
-  const observer = new ResizeObserver((entries) => {
-    const box = entries[0]?.devicePixelContentBoxSize?.[0];
-    onSize(box ? { width: box.inlineSize, height: box.blockSize } : null);
+export function bindViewport(canvas: HTMLCanvasElement, rotateNotice: HTMLElement, onResize: (device: Size) => void): () => void {
+  let last = { width: 0, height: 0 };
+  const emit = (dev: Size): void => {
+    if (dev.width === last.width && dev.height === last.height) return;
+    last = dev;
+    onResize(dev);
+  };
+  const fallback = (): void => {
+    const portrait = isPortrait(cssSize());
+    rotateNotice.hidden = !portrait;
+    canvas.style.visibility = portrait ? "hidden" : "visible";
+    const r = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    emit({ width: Math.max(1, Math.round(r.width * dpr)), height: Math.max(1, Math.round(r.height * dpr)) });
+  };
+  const ro = new ResizeObserver((entries) => {
+    const e = entries[0];
+    const box = e?.devicePixelContentBoxSize?.[0];
+    const dpr = window.devicePixelRatio || 1;
+    const css = e?.contentRect;
+    // Con emulación de DPR (Playwright, DevTools) devicePixelContentBoxSize puede ignorar el
+    // factor; si discrepa más de 2 px de round(css × dpr), manda el cálculo con dpr.
+    const consistent = !!box && !!css && Math.abs(box.inlineSize - Math.round(css.width * dpr)) <= 2;
+    if (box && consistent) {
+      const portrait = isPortrait(cssSize());
+      rotateNotice.hidden = !portrait;
+      canvas.style.visibility = portrait ? "hidden" : "visible";
+      emit({ width: box.inlineSize, height: box.blockSize });
+    } else fallback();
   });
   try {
-    observer.observe(canvas, { box: 'device-pixel-content-box' });
+    ro.observe(canvas, { box: "device-pixel-content-box" });
   } catch {
-    observer.disconnect();
-    onSize(null);
+    ro.observe(canvas);
   }
+  fallback();
+  window.addEventListener("orientationchange", fallback);
+  window.visualViewport?.addEventListener("resize", fallback);
+  return () => {
+    ro.disconnect();
+    window.removeEventListener("orientationchange", fallback);
+    window.visualViewport?.removeEventListener("resize", fallback);
+  };
 }

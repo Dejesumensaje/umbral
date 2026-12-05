@@ -129,3 +129,29 @@ export function fitViewport(input: ViewportInput, config: DisplayConfig): Viewpo
   const availableHeight = Math.max(0, Math.round(input.cssHeight * input.devicePixelRatio));
   return fitPhysical(availableWidth, availableHeight, config);
 }
+
+export interface PixelFit {
+  /** Píxeles físicos por píxel lógico. */
+  scale: number;
+  integer: boolean;
+  /** Rectángulo de destino en px físicos, centrado. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Escala de presentación (visual-style §2, render-notas §3): K = min(devW/W, devH/H);
+ * se usa ⌊K⌋ si pierde como mucho `maxLoss` (fracción lineal) frente a K; si no, K
+ * fraccionario (sharp-bilinear). Por debajo de ×1 se usa K tal cual.
+ */
+export function fitPixel(dev: Size, design: Size, maxLoss: number): PixelFit {
+  const k = Math.max(0, Math.min(dev.width / design.width, dev.height / design.height));
+  const fk = Math.floor(k);
+  const integer = fk >= 1 && (k - fk) / k <= maxLoss + 1e-12;
+  const scale = integer ? fk : k;
+  const w = Math.round(design.width * scale);
+  const h = Math.round(design.height * scale);
+  return { scale, integer, w, h, x: Math.floor((dev.width - w) / 2), y: Math.floor((dev.height - h) / 2) };
+}

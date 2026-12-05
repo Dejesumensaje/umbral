@@ -1,0 +1,25 @@
+{
+  "_nota": "R-03 rig v1 de Daniel (32×48, ancla en los pies). Provisional: otra ronda lo afina con medidas de vídeo.",
+  "spriteSize": [32, 48],
+  "anchor": [16, 44],
+  "walkSpeedPxPerS": 80,
+  "strideLengthPx": 28,
+  "bobPx": 1,
+  "legLiftPx": 2,
+  "legSwingPx": 3,
+  "armSwingPx": 1,
+  "idleBreathPeriodS": 2.6,
+  "idleBreathPx": 1,
+  "parts": {
+    "head": { "w": 10, "h": 11, "sideW": 9 },
+    "hairRows": 3,
+    "beardRows": 3,
+    "torso": { "w": 14, "h": 15, "sideW": 9 },
+    "arm": { "w": 3, "h": 12 },
+    "handRows": 2,
+    "leg": { "w": 5, "h": 13, "gap": 2 },
+    "bootRows": 3,
+    "backpack": { "w": 10, "h": 11, "sideDepth": 3 },
+    "lamp": { "w": 3, "h": 4 }
+  }
+}
