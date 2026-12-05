@@ -1,6 +1,6 @@
 # G0 — Revisión de la spec R-03 enmendada
 
-> **Estado:** G0 **pendiente de revisión**. Este documento es el borrador de la sesión QA; el veredicto de abajo es una propuesta y no es firme hasta que Mario lo revise y William responda a los hallazgos.
+> **Estado:** G0 **resuelto por Mario el 2026-12-05: pasa con condiciones** (ver [Resolución](#resolución-de-mario-2026-12-05)). El cuerpo de abajo es el borrador de la sesión QA, que proponía rechazarla; se conserva como detalle de los hallazgos.
 > **Fecha:** 2026-12-05
 > **Revisor:** Mario — sesión QA, agente distinto del autor
 > **Spec revisada:** [R-03](../specs/R-03-lectura-visual-luz.md), enmienda de William del 2026-12-05 (lo marcado «(enm.)»), en `visual/R-03-estilo-kit` @ `db6f48a`. Cambios frente a `main`: `git diff 3606c2e db6f48a -- docs/specs/R-03-lectura-visual-luz.md`.
@@ -8,7 +8,37 @@
 
 Las citas `R-03:N` son líneas de la spec en `db6f48a`. Clases de hallazgo, como en [g0-R-01-R-02.md](g0-R-01-R-02.md): **bloqueante para G0** (William cambia el texto antes de pasar a «en curso»; Mario sólo revisa el diff), **a resolver antes del AC afectado** (se puede empezar, pero ese AC no se implementa ni se verifica hasta resolverlo) y **nota**.
 
-## Veredicto propuesto (pendiente de revisión): **G0 rechazada**
+## Resolución de Mario (2026-12-05)
+
+**Veredicto: G0 pasa con condiciones.** R-03 se mantiene como una sola receipt. Es una excepción a la regla de receipts pequeñas ([harness §1](../harness.md)) y se anota como tal: William la justifica en «Dependencias y riesgos» y cada punto de alcance lleva su AC. La spec pasa a «en curso» completa cuando William aplique las condiciones de abajo y Mario revise el diff.
+
+### Decisiones
+
+| Tema | Decisión | Sustituye a |
+|---|---|---|
+| Alcance | Una sola receipt, sin partir en cuatro | B-1 (corte propuesto) |
+| Vídeo de referencia y animación procedural | **Sale de R-03.** Va como spike después del vertical slice (H2), con spec propia y un criterio medible. Los clips ya generados (tanda V1 de [FAL.md](rondas/FAL.md)) se conservan como referencia y no se generan más hasta entonces | B-1, parte de B-3 (c) |
+| Sólo WebGL | Se enmienda ADR-001: PixiJS sólo con WebGL y aviso si no está disponible. Lo redacta Mario | B-3 (a) |
+| Herramientas y servicio de generación | ADR-002, que redacta Mario. Nada de eso entra en el repo hasta que esté aceptado | B-3 (b) y (d) |
+| Módulos puros del render en `src/Game/` y `tests/unit/` | Los escribe William en borrador: la excepción de R-03 de [PLAN §1](../PLAN.md) se amplía a esas dos carpetas, sólo para R-03. Mario los revisa y adopta | C-9 |
+| G3 | Si Mario modifica el borrador al adoptarlo, el G3 de esas partes lo cierra William o una sesión QA que no escribió ese código | B-8 |
+
+### Estado de los bloqueantes
+
+| ID | Estado | Qué queda |
+|---|---|---|
+| B-1 | Resuelto por decisión | William retira de la spec las líneas de vídeo y animación procedural y las lleva a «Fuera de alcance» con la referencia al spike; añade AC a los puntos de alcance que no tienen |
+| B-2 | Resuelto | El plan v2 está en `main` (PR #4) |
+| B-3 | Encaminado | Mario redacta la enmienda de ADR-001 y ADR-002. William añade a «Dependencias»: nada entra hasta que estén aceptados |
+| B-4 | Abierto | William reescribe AC-06 con el umbral único de 55 fps, la escena de rendimiento con partículas y niebla, el nivel de calidad por defecto y la retirada. P-01 y P-03 se cierran en el PR #6 |
+| B-5 | Casi resuelto | Tile 32 y 640 × 360 resueltos (VS-16). William sustituye `tileSize` e `internalWidth` por la referencia al contrato de R-01 (`display.json`: `logicalHeight`, `minLogicalWidth`, `maxLogicalWidth`) e indica el dueño de `atmosphere.json`. Sigue abierta VS-01 |
+| B-6 | Casi resuelto | R-01 existe (PR #7). William cambia la línea del scaffold puente: el render se apoya en `feat/R-01-base`, y el puente no implementa alcance de R-02 |
+| B-7 | Abierto | William añade la salida al objetivo, a AC-01 y al kit |
+| B-8 | Resuelto por decisión | William añade la regla de G3 de la tabla de arriba a la cabecera |
+
+Los hallazgos C-1 a C-11 y las notas siguen como están: se resuelven antes del AC afectado y no bloquean el G0.
+
+## Veredicto propuesto por la sesión QA (sustituido por la resolución de arriba): **G0 rechazada**
 
 La spec enmendada no es una receipt. Mezcla cuatro entregas con dueños, dependencias y formas de verificar distintas: lectura y luz en la sala de prueba, herramientas de assets y captura, dirección de arte con atmósfera de cinco pisos, y un *pipeline* de vídeo con animación procedural. Cinco de los diecisiete puntos de alcance no tienen ningún AC, y otros cinco sólo uno parcial (lista bajo la tabla). Además, la base de la enmienda (PLAN v2, PR #1) no está aprobada en `main`, y la enmienda trae dependencias que no cubre ningún ADR.
 
