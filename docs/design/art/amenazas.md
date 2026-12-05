@@ -94,3 +94,13 @@
 | ART-A3 | Estados de Sombra: la historia da «forma rápida»; el GDD, «investiga». ¿Velocidad del estiramiento en `content/balance/`? |
 | ART-A4 | Ana gira la cabeza: ¿se permite? Narrative dice «ambigua hasta el piso 4». |
 | ART-A5 | Fuego del piso 4 con Sombra: ¿la Sombra cruza el resplandor naranja? Falta regla. |
+
+## Medidas de movimiento (clips V1, 2026-12-05)
+
+| Figura | Medida | Valor |
+|---|---|---|
+| Vigía | Fotogramas por paso (24 fps) | 25,6 (1,07 s): un 40 % más lento que Daniel |
+| Vigía | Zancada / altura | 0,37 (pasos cortos); tronco rígido, brazos casi quietos, el bajo del abrigo oscila tras cada paso |
+| Sombra | Reposo | Ondulación del borde y del lóbulo frontal, sin desplazamiento. Sirve para el estado de reposo |
+| Sombra | Embestida | **Falta**: el clip V1 no la muestra. Hace falta otro clip con fotograma inicial (reposo) y final (estirada) |
+

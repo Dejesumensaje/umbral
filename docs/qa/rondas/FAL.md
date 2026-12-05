@@ -32,6 +32,7 @@ Vídeo de referencia de movimiento: `minimax/h3-max/image-to-video`, 0,05 USD po
 | 2 | Piso 5 — azotea con Ana | ídem | 1 | 0,05 | `01a24700-32f6…` | **Elegida** |
 | 2 | Interactuables y señales | ídem | 1 | 0,05 | `01a24700-6924…` | **Elegida** (punto seguro y lámpara a redibujar) |
 | V1 | Movimiento: Daniel de lado, Daniel de frente, Vigía de lado, Sombra (4 clips de 4 s, 480P) | `minimax/h3-max/image-to-video` | 4 clips | 0,00 (cupo gratuito del servicio; sin él serían ≈ 0,80) | `01a24705-f5a1…`, `…f55c…`, `…f623…`, `…f5fd…` | Pendiente de revisar |
-| K1 | Kit piso 1 — hoja de tiles de luz plana (2K) | `google/nano-banana-2.1/edit` | 1 | 0,07 | `01a24708-fd37…` | Pendiente de pipeline |
-| K1 | Kit piso 1 — hoja de props de luz plana (2K) | ídem | 1 | 0,07 | `01a24708-fcc1…` | Pendiente de pipeline |
+| K1 | Kit piso 1 — hoja de tiles de luz plana (2K) | `google/nano-banana-2.1/edit` | 1 | 0,07 | `01a24708-fd37…` | **Elegida**: 18 tiles en el kit v1 |
+| K1 | Kit piso 1 — hoja de props de luz plana (2K) | ídem | 1 | 0,07 | `01a24708-fcc1…` | **Elegida**: 15 props en el kit v1 |
+| V2 | Movimiento: Daniel de espaldas (4 s, 480P) | `minimax/h3-max/image-to-video` | 1 clip | 0,00 (cupo gratuito) | `01a24710-1265…` | Pendiente de revisar |
 

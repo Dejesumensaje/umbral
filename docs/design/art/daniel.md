@@ -104,3 +104,17 @@ Prohibido: `W4` (reservado), `R1`/`R2`, `A1`, `S1`/`S2`. Casco, chaleco, arma, h
 | ART-D3 | La cámara es ¾ elevada: la vista sur de la referencia está a la altura de los ojos y hay que redibujarla con la cabeza algo más hacia abajo. |
 | ART-D4 | Lámpara: linterna (referencia) frente a farol (hoja de interactuables). Ver LOCK.md, «Por decidir» 1. |
 | ART-D5 | La camiseta `N3` apenas se distingue de la sombra; ¿hace falta un tono propio? |
+
+## Medidas de movimiento (clips V1, 2026-12-05)
+
+Medidas con `scripts/video/medir-ciclo.ts` sobre clips de referencia generados desde el diseño fijado. Los clips no son assets; los fotogramas clave sí pasaron por el pipeline y están en `assets/sprites/daniel/`.
+
+| Medida | Perfil | Frente |
+|---|---|---|
+| Fotogramas por paso (24 fps) | 18,6 (0,77 s) | 12,1 (0,50 s) |
+| Zancada (apertura máxima / altura) | 0,51 | — |
+| Balanceo vertical de la cabeza | 12 px de 433 (≈ 1 px en la celda de 48) | ≈ 1 px |
+| Fotogramas clave extraídos | 8 por ciclo (`daniel_caminar_e_0…7`) | 8 por ciclo (`daniel_caminar_s_0…7`) |
+
+Regla para el motor: la fase del ciclo sale de la **distancia recorrida**, no del tiempo, para que los pies no patinen. Un ciclo (dos pasos) equivale a 2 × 0,51 × 46 px ≈ 47 px de avance. El valor va en `content/balance/animacion-daniel.json`. El perfil oeste es el espejo del este. La vista de espaldas (`n`) sale del clip V2, pendiente.
+
