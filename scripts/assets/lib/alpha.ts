@@ -60,3 +60,20 @@ export function finalizeAlpha(img: Img, umbral = 128): Img {
   }
   return out;
 }
+
+/**
+ * Clave de croma magenta: vuelve transparente todo píxel de la familia del magenta (también el
+ * magenta oscurecido de una sombra), esté o no conectado al borde. Para hojas generadas sobre #FF00FF,
+ * donde el relleno desde las esquinas deja huecos cerrados (entre patas, barrotes, asas).
+ */
+export function removeMagenta(img: Img, minDominio = 1.5): Img {
+  const out = cloneImg(img);
+  for (let i = 0; i < out.w * out.h; i++) {
+    const r = out.data[i * 4] ?? 0;
+    const g = out.data[i * 4 + 1] ?? 0;
+    const b = out.data[i * 4 + 2] ?? 0;
+    const esMagenta = r > 80 && b > 80 && r > g * minDominio && b > g * minDominio && Math.abs(r - b) < 70;
+    if (esMagenta) out.data[i * 4 + 3] = 0;
+  }
+  return finalizeAlpha(out);
+}

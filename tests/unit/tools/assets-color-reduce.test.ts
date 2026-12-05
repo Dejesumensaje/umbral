@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addOutline, removeIslands } from "../../../scripts/assets/lib/clean.ts";
-import { finalizeAlpha, removeBackground } from "../../../scripts/assets/lib/alpha.ts";
+import { finalizeAlpha, removeBackground, removeMagenta } from "../../../scripts/assets/lib/alpha.ts";
 import { hexToRgb, oklabToSrgb, Palette, relLuminance, rgbToHex, srgbToOklab } from "../../../scripts/assets/lib/color.ts";
 import { estimatePixelSize } from "../../../scripts/assets/lib/grid.ts";
 import { loadPaletteFile, paletteFromFile } from "../../../scripts/assets/lib/palette.ts";
@@ -97,6 +97,19 @@ describe("alfa y limpieza", () => {
     expect(getPx(out, 8, 8)[3]).toBe(0);
     expect(getPx(out, 3, 3)[3]).toBe(255);
     expect(getPx(out, 4, 4)[3]).toBe(255); // hueco interior conservado
+  });
+  it("la clave de croma magenta quita también huecos cerrados y sombras magenta, y respeta rojos y violetas", () => {
+    const img = solid(9, 9, [255, 0, 255]);
+    for (let y = 2; y <= 6; y++) for (let x = 2; x <= 6; x++) setPx(img, x, y, 90, 26, 34, 255); // rojo oscuro (R1)
+    setPx(img, 4, 4, 255, 0, 255, 255); // hueco cerrado
+    setPx(img, 3, 3, 190, 0, 190, 255); // sombra magenta
+    setPx(img, 5, 5, 107, 90, 134, 255); // violeta de la Sombra (S2)
+    const out = removeMagenta(img);
+    expect(getPx(out, 0, 0)[3]).toBe(0);
+    expect(getPx(out, 4, 4)[3]).toBe(0);
+    expect(getPx(out, 3, 3)[3]).toBe(0);
+    expect(getPx(out, 2, 2)[3]).toBe(255);
+    expect(getPx(out, 5, 5)[3]).toBe(255);
   });
   it("la tolerancia es configurable", () => {
     const img = solid(4, 4, [100, 100, 100]);

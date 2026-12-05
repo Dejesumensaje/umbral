@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "fuente": "docs/design/visual-style.md §5.1 y §5.1 bis (v0.3)",
-  "nota": "uso: asset = permitido en assets; motor = sólo color de luz del motor; descartado = no adoptado. Transcripción sin cambios; ver conflictos en el informe.",
+  "nota": "uso: asset = permitido en assets; motor = sólo color de luz del motor; descartado = no adoptado. Transcripción sin cambios; ver conflictos en el informe. v0.4: rampas de albedo (T, P, C, M4-M5, B, K, D5-D6) medidas por k-medias en OKLab sobre las hojas de luz plana del kit del piso 1.",
   "colores": [
     {
       "id": "N0",
@@ -275,6 +275,125 @@
       "rol": "Violeta de Ana en la lámina del piso 5 (VS-07: no se adopta; Ana usa A1)",
       "grupo": "rampa-rojo-violeta",
       "uso": "descartado"
+    },
+    {
+      "id": "T1",
+      "hex": "#41222A",
+      "rol": "Tapicería, sombra",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "T2",
+      "hex": "#5A3035",
+      "rol": "Tapicería, base (sofás del piso 1)",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "T3",
+      "hex": "#794447",
+      "rol": "Tapicería, luz",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "T4",
+      "hex": "#8E5753",
+      "rol": "Tapicería, canto gastado",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "P1",
+      "hex": "#555830",
+      "rol": "Hoja de planta, base",
+      "grupo": "rampa-vegetal",
+      "uso": "asset"
+    },
+    {
+      "id": "P2",
+      "hex": "#818542",
+      "rol": "Hoja de planta, luz",
+      "grupo": "rampa-vegetal",
+      "uso": "asset"
+    },
+    {
+      "id": "C1",
+      "hex": "#726F67",
+      "rol": "Hormigón y baldosa, medio",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "C2",
+      "hex": "#A19786",
+      "rol": "Baldosa clara",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "C3",
+      "hex": "#ADA498",
+      "rol": "Baldosa, brillo; remate de muro",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "C4",
+      "hex": "#D6CBB7",
+      "rol": "Papel, remate claro",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "M4",
+      "hex": "#916544",
+      "rol": "Madera clara",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "M5",
+      "hex": "#A07947",
+      "rol": "Madera clara, luz; cartón",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "B1",
+      "hex": "#4F3E32",
+      "rol": "Ladrillo, junta y sombra",
+      "grupo": "rampa-ladrillo",
+      "uso": "asset"
+    },
+    {
+      "id": "B2",
+      "hex": "#7F624F",
+      "rol": "Ladrillo, luz",
+      "grupo": "rampa-ladrillo",
+      "uso": "asset"
+    },
+    {
+      "id": "K1",
+      "hex": "#3C4650",
+      "rol": "Moqueta y cristal fríos",
+      "grupo": "rampa-frio",
+      "uso": "asset"
+    },
+    {
+      "id": "D5",
+      "hex": "#DF9362",
+      "rol": "Piel, luz",
+      "grupo": "rampa-daniel",
+      "uso": "asset"
+    },
+    {
+      "id": "D6",
+      "hex": "#68553F",
+      "rol": "Mochila y cuero",
+      "grupo": "rampa-daniel",
+      "uso": "asset"
     }
   ]
 }
