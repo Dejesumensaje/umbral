@@ -30,6 +30,7 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | `docs/design/visual-style.md`, `docs/design/floors/`, `docs/design/ui.md`, `docs/design/art/`, `docs/design/research/` | William | Revisa la viabilidad técnica |
 | `docs/design/references/` (infografías por piso; guía de lectura, no assets) | William | Las consulta; no las edita |
 | `assets/` y `assets/manifest.json` (incluye `assets/source/refs/`: referencias generadas y fijadas) | William | No edita |
+| `content/balance/display.json`, `simulation.json` | Rol Desarrollo (decisión de Mario, 2026-12-05) | El rol Visual aprueba los valores visuales (escala, tamaños); el resto, el rol Desarrollo |
 | `docs/specs/R-XX-*.md` | Responsable de la receipt (tabla §4) | Revisa G0 |
 | `docs/receipts/R-XX/` | El responsable crea el borrador | El revisor completa «Estado QA» y los gates |
 | `docs/qa/`, `tests/manual/` | Quien escribe el archivo (archivos nuevos, nunca editar el del otro) | — |

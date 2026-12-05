@@ -82,4 +82,4 @@
 | P-04 | **Cerrada (2026-12-05).** Modelos en [dispositivos.md](../qa/dispositivos.md): Primario Galaxy S23 (Chrome y Samsung Internet), Compatibilidad iOS iPhone 14. Faltan sólo las versiones, que salen de `?debug` | Mario | Cerrada. G2/G3 de AC-03, AC-05, AC-08, AC-09 y AC-11 esperan las capturas |
 | D-04 | **Cerrada (2026-12-05, Mario).** Cada dimensión por separado: ancho mínimo = menor de los anchos; alto mínimo = menor de los altos. AC-11 comprueba ambos | Mario | Cerrada |
 | VS-02 | Qué se muestra por debajo del mínimo (escala < 1): ¿aviso? | William + Mario | Caso límite de AC-04 (ventana muy pequeña) |
-| Dueño (C-7 del informe G0) | Dueño de `content/balance/display.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
+| Dueño (C-7 del informe G0) | **Cerrada (2026-12-05, Mario).** `content/balance/display.json` es del rol Desarrollo; el rol Visual aprueba los valores visuales. Añadido a [PLAN §2](../PLAN.md) | Mario | Cerrada |
