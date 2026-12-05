@@ -11,8 +11,8 @@
 ## Alcance
 - Comandos de dominio como unión discriminada TS: `Move { x, y }`, `Interact`, `ToggleLamp`, `Push`, `OpenLog`, `Pause` (sólo `Move` y `Pause` tienen efecto en esta receipt).
 - Teclado por `event.code`: WASD y flechas → `Move`; Esc → `Pause`. `preventDefault` en teclas de juego sólo con el canvas enfocado. El canvas toma el foco al cargar y al tocarlo o clicarlo.
-- Stick según [visual-style §8.2](../design/visual-style.md): zona de activación, base flotante donde se apoya el pulgar y dirección medida desde ese punto. Sigue al puntero que lo inició e ignora los demás. Fuera de la zona muerta, el vector se cuantiza a la más cercana de 8 direcciones (sectores iguales de 45°) y emite `Move` de magnitud constante; dentro, `Move {0,0}`. Radio y zona muerta en `content/balance/input.json`.
-- Base y mando del stick como placeholder en la capa de UI, sólo mientras hay un dedo apoyado. Se dibujan a partir del primer evento táctil (`pointerType: "touch"`); en escritorio sin tacto no aparecen.
+- Stick según [visual-style §8.2](../design/visual-style.md): zona de activación, base flotante donde se apoya el pulgar y dirección medida desde ese punto. Sigue al puntero que lo inició e ignora los demás. Fuera de la zona muerta, el vector se cuantiza a la más cercana de 8 direcciones (sectores iguales de 45°) y emite `Move` de magnitud constante; dentro, `Move {0,0}`. Radio (`stickRadiusCssPx`) y zona muerta (`stickDeadZoneRatio`) se leen de `content/balance/input.json`. El stick se mide en px CSS porque la UI se dibuja a resolución nativa, no a la lógica.
+- Base y mando del stick como placeholder en la capa de UI, con radio `stickRadiusCssPx`, sólo mientras hay un dedo apoyado. Se dibujan a partir del primer evento táctil (`pointerType: "touch"`); en escritorio sin tacto no aparecen.
 - Icono de pausa placeholder arriba a la derecha (visual-style §8.2) que emite `Pause`. `Pause` conmuta: pausa y reanuda.
 - Movimiento en 8 direcciones a velocidad constante; diagonal normalizada; paso de tiempo fijo.
 - Colisión AABB por ejes separados contra una rejilla de tiles sólidos. Sólo separación por ejes, sin corrección de esquina.
@@ -30,7 +30,7 @@
 - Unidades del núcleo: px lógicos. La posición de Daniel es su ancla en los pies (visual-style §3), que también ordena el dibujo.
 - `content/balance/player.json`: `speedTilesPerSecond` (tiles/s); `hitbox` `{ width, height, offsetX, offsetY }` en px lógicos, relativa al ancla.
 - `content/balance/simulation.json`: `fixedStepSeconds` (paso fijo de simulación) y `maxFrameDtSeconds` (`dt` máximo que se acumula en un frame, p. ej. al volver de otra pestaña). Invariante comprobado en test: el desplazamiento por paso es menor que 1 tile.
-- `content/balance/input.json`: `stickDeadZone`, `stickRadius`.
+- `content/balance/input.json`: `stickRadiusCssPx` (px CSS) y `stickDeadZoneRatio` (sin unidad, fracción del radio). Sustituyen a `stickRadius` y `stickDeadZone`. Valores iniciales (decisión D-01 de Mario): 60 y 0,15 (≈ 9 px CSS).
 - Formato de sala de prueba: ancho y alto en tiles, tamaño de tile en px lógicos, lista de tiles sólidos, punto de inicio.
 
 ## Criterios de aceptación
@@ -38,7 +38,7 @@
 2. **AC-02** — Given W+D a la vez, When se mantienen, Then la velocidad diagonal tiene la misma magnitud que la ortogonal; con A+D a la vez, la componente X es 0 (test unitario).
 3. **AC-03** — Given Daniel contra una pared a la derecha, When se mantiene D+S, Then sólo se bloquea el eje X y sigue bajando (test unitario, CU-02).
 4. **AC-04** — Given la sala de prueba y secuencias de entrada aleatorias con semillas fijas registradas en el test, When se simulan 60 s de pasos fijos con cada una, Then en ningún paso la hitbox se solapa con un tile sólido.
-5. **AC-05** — Given Primario y Compatibilidad iOS ([dispositivos.md](../qa/dispositivos.md)) en horizontal, When se apoya el pulgar en la zona de activación y se arrastra, Then Daniel se mueve en la más cercana de las 8 direcciones al arrastre; dentro de la zona muerta no se mueve; fuera de la zona de activación no aparece el stick.
+5. **AC-05** — Given Primario y Compatibilidad iOS ([dispositivos.md](../qa/dispositivos.md)) en horizontal, When se apoya el pulgar en la zona de activación y se arrastra, Then Daniel se mueve en la más cercana de las 8 direcciones al arrastre; con el arrastre a menos de `stickDeadZoneRatio` × `stickRadiusCssPx` del punto de apoyo no se mueve; la base dibujada mide `stickRadiusCssPx`; fuera de la zona de activación no aparece el stick.
 6. **AC-06** — Given Primario y Compatibilidad iOS, When se arrastra, pellizca, hace doble toque, desliza hacia abajo desde arriba o mantiene pulsado sobre el área de juego (incluidas las barras `N0`), Then la página no hace scroll, zoom ni recarga, y no aparece menú contextual ni selección de texto.
 7. **AC-07** — Given teclas pulsadas o el stick en uso, When la ventana pierde el foco o llega un `pointercancel`, Then Daniel se detiene; al volver, sólo se mueve con una pulsación o un toque nuevos.
 8. **AC-08** — Given juego en marcha, When se emite `Pause` (Esc o icono), Then con una tecla de movimiento pulsada Daniel no se mueve y el contador de ticks del overlay no avanza; un segundo `Pause` reanuda.
@@ -65,6 +65,7 @@
 | ID | Decisión | Quién | Bloquea |
 |---|---|---|---|
 | VS-12 | Hitbox de Daniel en `player.json`. visual-style la asigna a William; PLAN §2 da `player.json` a Mario | William (valor) + Mario (archivo) | AC-03, AC-04 |
+| D-01 / VS-13 | visual-style §8.2 dibuja la base con radio 56 px y pide que coincida con la entrada; D-01 fija 60. ¿William ajusta §8.2 a 60 o pide reabrir D-01? | William | No bloquea AC-05 (el placeholder usa `stickRadiusCssPx`); bloquea el cierre de VS-13 |
 | Sala | Quién escribe la sala de prueba: PLAN D1.1 dice Mario; PLAN §2 da los datos de `content/levels/` a William | Mario + William | AC-03, AC-04, vídeos |
 | C-7 | Dueño de `simulation.json` (PLAN §2 no lo lista) | Mario + William | Quién aprueba sus valores en la PR |
 | P-04 | Modelos de Primario y Compatibilidad iOS | Mario | G2/G3 de AC-05, AC-06, AC-07 (táctil) |
