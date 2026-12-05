@@ -19,7 +19,7 @@
 - **Escala (D-03, sustituye al letterbox 16:9):** capa de mundo a resolución lógica (alto fijo; ancho variable entre un mínimo y un máximo; base 640×360, tile 32), escalada con la regla de [visual-style §2](../design/visual-style.md): escala entera si pierde como mucho el umbral; si no, fraccionaria con *sharp-bilinear* ([render-notas §3](../design/research/render-notas-tecnicas.md)). Sobrante en `N0`. La regla vive en una función pura de viewport con test unitario.
 - Contenido provisional: el mundo muestra un patrón de prueba de 1 px lógico que deja ver la escala. El título «Umbral» se dibuja en la capa de UI nativa ([visual-style §4, §8.3](../design/visual-style.md)).
 - Aviso para girar el dispositivo cuando la orientación es vertical **y** el puntero principal es táctil (`(orientation: portrait) and (pointer: coarse)`). Una ventana de escritorio más alta que ancha no lo muestra.
-- Modo debug con el parámetro de URL `debug` (`?debug`): overlay en la capa de UI con sha corto, viewport CSS, DPR, escala (entera o fraccionaria) y ancho lógico. El sha corto se escribe además siempre en consola.
+- Modo debug con el parámetro de URL `debug` (`?debug`): overlay en la capa de UI con sha corto, viewport CSS, `devicePixelRatio`, escala calculada (entera o fraccionaria), ancho lógico y user agent. Con capturas de ese overlay se registran los modelos de P-04 en `dispositivos.md` y se mide D-04. El sha corto se escribe además siempre en consola.
 - Un test unitario trivial del núcleo puro.
 - **Cambio de alcance (D-02, cierra P-02):** iOS se verifica en dos modos, pestaña de Safari y abierto desde la pantalla de inicio. Motivo: quien llega por un enlace no instala el juego. Para el segundo modo entra sólo lo mínimo: manifest web (`display: standalone`) y los metadatos de Apple que necesite la versión de iOS del dispositivo.
 - **Medición del viewport mínimo (D-04, VS-02):** no se fija un número antes. Se registra el viewport CSS en horizontal de la pestaña de Safari del rol Compatibilidad iOS y de Chrome en el rol Primario. El mínimo soportado es el menor de los dos; se anota en el receipt y se pide a William que lo lleve a visual-style §2.
@@ -45,9 +45,9 @@
 6. **AC-06** — Given la preview, When se inspecciona la consola, Then aparece el sha corto del build y coincide con el commit de cabeza de la PR; con `?debug` también se ve en el overlay.
 7. **AC-07** — Given un archivo en `src/Game/` que importe `pixi.js` o un módulo de fuera de `src/Game/`, o que use `window` o `document`, When corre CI, Then falla con un mensaje que nombra el archivo.
 8. **AC-08** — Given la preview en una pestaña de Safari del rol Compatibilidad iOS, en horizontal y con las barras de Safari visibles, When carga y cuando las barras se ocultan o reaparecen, Then el canvas se ve entero, sin scroll ni nada tapado por las barras, y la escala corresponde al viewport visible según [visual-style §2](../design/visual-style.md).
-9. **AC-09** — Given la preview añadida a la pantalla de inicio del rol Compatibilidad iOS, When se abre desde su icono, Then se abre sin barras del navegador; en horizontal se ve el canvas con la escala de visual-style §2 y en vertical aparece el aviso de girar.
+9. **AC-09** — Given el iPhone (rol Compatibilidad iOS) con el juego en la pantalla de inicio, When se abre, Then se ejecuta sin barras de Safari; si está en vertical, aparece el aviso «Gira el móvil» (clave `rotateNotice`).
 10. **AC-10** — Given cada fila de la tabla de ejemplos de visual-style §2 y los valores de `display.json`, When se evalúa la función de viewport, Then devuelve la escala, el tipo (entera o fraccionaria) y el ancho lógico de esa fila (test unitario).
-11. **AC-11** — Given la preview con `?debug` en horizontal en la pestaña de Safari de Compatibilidad iOS (barras visibles) y en Chrome del Primario, When se lee el overlay, Then el receipt registra el viewport CSS de cada uno y el mínimo soportado, que es el menor de los dos.
+11. **AC-11** — Given la preview con `?debug` en horizontal en la pestaña de Safari de Compatibilidad iOS (barras visibles) y en Chrome del Primario, When se captura el overlay, Then el receipt registra el viewport CSS, el DPR y el user agent de cada uno, y el mínimo soportado, que es el menor de los dos.
 
 ## Casos límite
 - Barras del navegador que aparecen/desaparecen (`dvh`/`visualViewport`): se recalcula (AC-08).
@@ -68,7 +68,7 @@
 ## Dependencias y riesgos
 - ADR-001 aceptada.
 - [visual-style](../design/visual-style.md) v0.3, §1, §2, §4 y §8 (William). Tile 32 y base 640×360 están acordados por Mario y William (2026-12-05); falta que William anote VS-16 y VS-01 como cerradas en ese archivo.
-- Textos `title` y `rotateNotice` de William. Hasta entonces, placeholder marcado como tal.
+- Textos `title` y `rotateNotice`: los revisa William con `anti-slop-game`. Valor inicial de `rotateNotice`: «Gira el móvil» (decisión de Mario).
 - Conectar el repo a Netlify requiere acceso de un humano a la cuenta; el agente prepara `netlify.toml` y documenta el paso.
 - Riesgo (AC-09): no está confirmado que iOS permita fijar la orientación horizontal al abrir desde la pantalla de inicio. Se prueba en el dispositivo y se anota en el receipt; el AC no depende de ello.
 - Proceso: harness §4 pide fijar «mínimos de viewport» **antes** de R-01; con D-04 se fijan **dentro** de R-01 (AC-11). Se señala en la PR; el harness no se edita aquí.
