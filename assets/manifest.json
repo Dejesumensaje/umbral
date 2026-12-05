@@ -418,7 +418,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-props.recortes.json (hoja 01a24708-fcc1)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "escritorio",
@@ -442,7 +442,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-props.recortes.json (hoja 01a24708-fcc1)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "lampara_mesa",
@@ -574,7 +574,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "muro_n_desconchado",
@@ -658,7 +658,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "Derivado de muro_n_liso (filas medias del remate) con artifacts/tools/kit-remates.mjs"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "muro_n_puerta_abierta",
@@ -778,7 +778,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "suelo_moqueta",
@@ -790,7 +790,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "atlas_amenazas",
@@ -1048,7 +1048,7 @@
       "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/kit-2.procedencia.json (hoja 01a24725-0e82)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
     },
     {
       "id": "sombra_frente",
