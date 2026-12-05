@@ -1,0 +1,6 @@
+{
+  "noWebgl": {
+    "titulo": "Umbral no puede abrirse aquí",
+    "cuerpo": "Este navegador no ofrece los gráficos que el juego necesita. Prueba con otro navegador o con otro dispositivo."
+  }
+}
