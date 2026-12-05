@@ -1,0 +1,283 @@
+# Estilo visual — Umbral
+
+> **Estado:** v0.2 (M0.1 de R-03). Escala, resolución, paleta base, contraste y áreas seguras de UI fijados; paleta por piso en borrador; animación, parpadeo y hoja de tiles pendientes.
+> **Dueño:** William (reasignado desde Mario, 2026-12-05). **Revisa:** Mario (que la escala, la paleta y las áreas seguras sirvan a los layouts y a la UI). William comprueba además que el tile cuadre con 1280×720 y con el escalado entero (W0.3).
+> **Fuente de verdad:** este documento manda sobre medidas visuales. El GDD manda sobre reglas de juego; si chocan, va a [§10](#10-preguntas-abiertas). Las imágenes de `references/` son contexto de lectura, no reglas ni assets.
+> Los valores de luz (intensidades, radios, tiempos de parpadeo) no van aquí: van en `content/balance/light.json` (M1.4). Aquí sólo la intención y los mínimos de legibilidad que esos valores deben cumplir.
+
+## 1. Escala del mundo (fijada)
+
+| Parámetro | Valor | Nota |
+|---|---|---|
+| Tamaño de tile | **16 × 16 px** | Unidad de mapa, colisión y diseño de salas |
+| Resolución lógica base | **320 × 180 px** | 20 × 11,25 tiles visibles; 16:9 |
+| Resolución de diseño | 1280 × 720 | = resolución lógica × 4 (1 px lógico = 4 u de diseño; 1 tile = 64 u) |
+| Escalado | **Sólo enteros** (×2, ×3, ×4, ×5, ×6…) | Nunca escalado fraccional del mundo: deforma los píxeles |
+| Filtro de textura | Nearest neighbour | Sin suavizado en sprites ni tiles |
+| Posición en pantalla | Redondeada a píxel lógico al dibujar | La simulación puede usar decimales; el render no |
+
+**Por qué 16 px:** es la escala más barata de producir para dos personas con arte temporal, y la más legible en un móvil horizontal. Un tile de 32 px duplica el detalle (y el coste de arte) sin ganar campo de visión; uno de 8 px vuelve ilegibles los interactuables en móvil. Además, con 180 px de alto los saltos de escala entera son finos (múltiplos de 180 px físicos), así que se desperdicia poca pantalla; y a ×6 cada píxel lógico mide 2 px CSS en un móvil de DPR 3, lo que mantiene visible el contorno de 1 px en la oscuridad.
+
+> Las referencias de `references/` dicen «Tile base 32 × 32 px». Este documento fija 16 × 16; la etiqueta de las referencias no aplica.
+
+## 2. Pantallas anchas y área segura
+
+- La **altura lógica es fija (180 px)**.
+- **Escala** = el mayor entero que cabe en las dos dimensiones del área disponible, en píxeles físicos:
+  `escala = min(⌊alto / 180⌋, ⌊ancho / 320⌋)`, con `alto` y `ancho` = viewport visible × `devicePixelRatio` (no la pantalla entera: la barra del navegador resta alto).
+- El **ancho lógico es variable, entre 320 y 400 px**: `ancho lógico = min(400, ⌊ancho / escala⌋)`. En pantallas más anchas que 16:9 (20:9 es habitual en Android), el jugador ve más sala hacia los lados; no se recorta arriba ni abajo.
+- **Área segura de juego:** los 320 × 180 centrales. Todo lo crítico (puertas, interactuables obligatorios, salidas de un encuentro) debe caber en un encuadre de 320 px de ancho alrededor de Daniel.
+- El sobrante que no llega a un escalado entero se rellena con barras negras (`N0`), que forman parte de la atmósfera.
+- **Muesca (notch) y esquinas redondeadas:** el mundo puede quedar bajo la muesca porque esa franja es la parte variable (más allá de los 320 centrales). La UI, en cambio, respeta siempre `env(safe-area-inset-*)` ([§8](#8-áreas-seguras-de-ui)). Comprobación: en el iPhone de la tabla, los 320 centrales empiezan a 306 px físicos del borde y la muesca ocupa unos 141.
+
+Ejemplos (área disponible en horizontal, px físicos → escala → ancho lógico visible):
+
+| Área disponible | Escala | Ancho lógico | Sobrante |
+|---|---|---|---|
+| 1280 × 720 | ×4 | 320 | — |
+| 1920 × 1080 | ×6 | 320 | — |
+| 2400 × 1080 (Android 20:9, pantalla completa) | ×6 | 400 | — |
+| 2532 × 1170 (iPhone 6,1″, pantalla completa) | ×6 | 400 | 90 px de alto; 132 px de ancho (66 por lado) |
+| 2400 × 900 (Android 20:9 con barra de Chrome visible) | ×5 | 400 | 400 px de ancho (200 por lado) |
+| 1334 × 750 (iPhone SE, pantalla completa) | ×4 | 333 | 30 px de alto; 2 px de ancho |
+| 1366 × 768 (portátil, sin barra) | ×4 | 341 | 48 px de alto; 2 px de ancho |
+| 2732 × 2048 (iPad 12,9″, 4:3) | ×8 | 341 | 608 px de alto; 4 px de ancho |
+
+Las filas 1–4 son las de v0.1 y su aritmética es correcta (2532 / 6 = 422 → se limita a 400; 1170 − 6 × 180 = 90). Lo que se corrige en v0.2 está en [§11](#11-cambios-respecto-a-v01).
+
+## 3. Personajes y objetos
+
+| Elemento | Sprite | Hitbox de colisión | Nota |
+|---|---|---|---|
+| Daniel | 16 × 24 px | 10 × 6 px en los pies | La hitbox baja y estrecha permite deslizarse por esquinas (CU-02) y pasar por pasillos de 1 tile con 3 px de holgura por lado |
+| Vigía | 16 × 32 px | 12 × 8 px en los pies | Más alto que Daniel: silueta amenazante |
+| Sombra | 24 × 24 px | 12 × 10 px | Bordes difusos; nunca invisible del todo (pilar 4) |
+| Ana (propuesta v0.2) | 16 × 24 px | Ninguna hostil | Escala humana, igual que Daniel; sin forma de amenaza |
+| Objetos recogibles | 16 × 16 px máx. | Rango de interacción, no colisión | Contorno o brillo que destaque con luz mínima |
+| Mobiliario | Múltiplos de 16 px | Ajustada a la base visible | La parte alta (respaldo, estantería) no colisiona: profundidad 3⁄4 |
+
+- **Orden de dibujo:** por la Y de la base de cada entidad (los pies), para que Daniel pase por delante y por detrás del mobiliario.
+- **Contorno:** 1 px oscuro (`N0`) en personajes e interactuables.
+- **Velocidades, rangos y radios:** se definen en tiles en `content/balance/`, no aquí. La hitbox de Daniel (10 × 6) es la propuesta para `content/balance/player.json` (archivo de William).
+
+### Reglas de silueta
+
+Cada figura se reconoce por su forma en negro sobre gris, sin color.
+
+| Figura | Forma que la identifica | Prohibido |
+|---|---|---|
+| Daniel | Bloque medio, cabeza descubierta, bulto de mochila pequeña a la espalda (visible de lado y de espaldas), punto claro de la lámpara en la mano | Casco, chaleco táctico, armas, hombreras: es civil |
+| Vigía | Vertical y estrecho, 8 px más alto que Daniel, visor emisivo `R2` | Mochila, lámpara cálida |
+| Sombra | Baja y ancha, borde irregular, contorno `S2` visible dentro del halo de Daniel | Forma erguida; desaparecer del todo |
+| Ana | Humana, quieta o lenta, pelo largo, luz propia fría `A1` | Rojo `R2`, cono de visión, acercamiento rápido, postura de ataque, aparecer junto a una amenaza con la misma paleta |
+
+- **Oclusión:** si un objeto tapa más de un tercio de Daniel, se dibuja su contorno de 1 px en `N7` por encima del objeto. Daniel nunca desaparece detrás del decorado.
+
+## 4. Capas de render
+
+1. **Mundo** (tiles, entidades, luz): se dibuja a 320 × 180 lógicos y se escala entero.
+2. **Interfaz** (HUD, botones táctiles, bitácora, textos, terminales): se dibuja a **resolución nativa del dispositivo**, no a 320 × 180.
+   - Motivo: a 320 × 180 un texto legible ocupa demasiado y no cumple "Texto con tamaño aumentado" (GDD §7).
+   - Los botones táctiles miden al menos 48 × 48 px CSS.
+3. **Luz:** la máscara de oscuridad se calcula a resolución lógica, para que los bordes de luz también sean pixelados y coherentes con el arte.
+
+**Marcas emisivas.** Tres cosas se dibujan sin oscurecer, por encima de la máscara de luz: la marca del interactuable seleccionado, la señal de salida y el visor del Vigía. Así su contraste no depende de la luz ambiente ni del parpadeo.
+
+## 5. Paleta
+
+### 5.1 Paleta base (25 colores)
+
+Los colores de material del mundo (`N2`–`N7`, `W1`–`W3`) se pintan a su valor pleno; la capa de luz los oscurece. Los contrastes de [§7](#7-contraste-mínimo) se calculan sobre estos valores plenos.
+
+| ID | Hex | Rol |
+|---|---|---|
+| `N0` | `#0B0D12` | Oscuridad total, vacío fuera de la sala, barras, contorno de 1 px |
+| `N1` | `#161921` | Sombra profunda; fondo de paneles y botones de UI |
+| `N2` | `#22252D` | Sombra media, juntas |
+| `N3` | `#2E2F36` | Cara frontal de muro |
+| `N4` | `#45444A` | Suelo oscuro, variación |
+| `N5` | `#62605A` | Suelo base (valor medio) |
+| `N6` | `#8C877C` | Tapa de muro, suelo claro; texto terciario |
+| `N7` | `#B9B2A4` | Brillos de material; texto secundario; contorno de oclusión |
+| `N8` | `#E6E2D8` | Texto principal e iconos de UI (nunca `#FFFFFF`) |
+| `W1` | `#6B4A2E` | Madera, mochila |
+| `W2` | `#A8652F` | Ámbar profundo, latón |
+| `W3` | `#E0A24A` | Luz cálida: apliques, lente de la lámpara; franjas de riesgo (con `N0`) |
+| `W4` | `#F2D58A` | **Reservado:** interactuable (anillo de selección, brillo de aproximación) y verbo resaltado del prompt |
+| `R1` | `#5A1A22` | Rojo oscuro: manchas, fondo de icono de peligro |
+| `R2` | `#C8323C` | **Reservado:** peligro (visor y cono del Vigía, icono de peligro) |
+| `G1` | `#1F5E3F` | Carcasa de la señal de salida |
+| `G2` | `#3FBF7F` | **Reservado:** salida y escalera habilitada (pictograma) |
+| `D1` | `#4A4A30` | Chaqueta de Daniel, sombra |
+| `D2` | `#6E6B42` | Chaqueta de Daniel, oliva gastado |
+| `D3` | `#C08A64` | Piel |
+| `D4` | `#2B2018` | Pelo y barba |
+| `S1` | `#2A1E33` | **Reservado:** cuerpo de la Sombra |
+| `S2` | `#6B5A86` | **Reservado:** contorno visible de la Sombra |
+| `A1` | `#A9C7D9` | **Reservado:** luz propia de Ana |
+| — | — | La lámpara de Daniel usa `N6` (cuerpo) y `W3` (lente) |
+
+**Colores reservados.** `W4`, `R2`, `G2`, `S1`, `S2` y `A1` sólo se usan para su rol. El decorado no los usa nunca. Así «amarillo pálido» significa siempre «se puede usar», «rojo vivo» siempre «peligro» y «verde» siempre «salida». Aun así, cada uno va acompañado de una forma ([§7.3](#73-nunca-sólo-color)).
+
+### 5.2 Acento por piso (borrador)
+
+Cada piso añade 3–4 colores propios a la base y puede teñir la rampa de neutros, sin pasar de **24 colores de entorno por piso** más los colores comunes (Daniel, reservados y UI). La paleta completa de cada piso se cierra con su receipt (R-06, R-07, R-08); los pares de [§7.2](#72-pares-medidos) deben seguir cumpliendo tras el tinte.
+
+| Piso | Lectura | Luz dominante | Acentos propios | Apoyo en referencias |
+|---|---|---|---|---|
+| 1. Lobby | Oficina cálida y gastada; emergencia | Apliques ámbar (`W3`) y luz de emergencia | `#2F8A8C` monitores de seguridad · `#7A2E2A` burdeos de tapicería · `#A37B52` mostrador de recepción | «Piso 1»: ámbar, madera, monitores turquesa |
+| 2. Apartamentos | Doméstico y frío; pasillo largo | Luz de televisor; la lámpara revela marcas | `#6F8FB0` luz de TV · `#8A7A62` papel pintado desvaído · `#D9D2BE` tiza de las marcas | Sin referencia: borrador sin apoyo visual |
+| 3. Servicio | Industrial y húmedo | Apliques ámbar sobre agua fría | `#B0663A` cobre de tuberías · `#2E7F86` agua · `#8FD0CF` reflejo del agua · `#C9D3D6` vapor | «Industrial Service Floor»: cobre, agua turquesa, franjas de riesgo |
+| 4. Planta quemada | Casi monocromo: hollín y naranja | El fuego es la luz principal | `#E8692C` fuego · `#F2A53A` brasa · `#1A1414` hollín · `#4F4747` humo y ceniza | «Planta quemada»: negro y naranja |
+| 5. Azotea | Exterior abierto, noche, lluvia; único piso sin techo | Cielo frío; luz de baliza lejana | `#1C2740` cielo · `#3E5A7A` lluvia y charcos · `#6C8CA8` reflejo frío | «Rooftop»: azul nocturno y lluvia. Se descarta su rojo para Ana ([§10](#10-preguntas-abiertas)) |
+
+Reglas para los acentos:
+- El fuego del piso 4 se distingue de la luz cálida por **forma y animación** (llama sobre baldosa quemada, colisión visible), no sólo por el naranja.
+- El vapor del piso 3 nunca tapa a Daniel: se dibuja semitransparente o por debajo de él, y su contorno sigue visible.
+- La tiza del piso 2 no es un interactuable: no lleva anillo `W4`.
+
+## 6. Luz y legibilidad (intención)
+
+Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores de `light.json`**, no los valores.
+
+| Siempre distinguible | Cómo se garantiza |
+|---|---|
+| Daniel | El halo deja a plena luz el suelo bajo sus pies, así su contorno `N0` destaca sobre `N5` (3,1:1). Además lleva tres puntos claros: cara `D3`, manos y lente de la lámpara `W3`. Contorno `N7` cuando algo lo tapa ([§3](#reglas-de-silueta)) |
+| Colisiones a ≤ 3 tiles (48 px lógicos, R-03 AC-01) | El halo cubre al menos 3 tiles con luz suficiente para que se lean la tapa de muro (`N6`), su cara (`N3`) y la línea de contacto `N0` con el suelo. Ver muro en [§7.2](#72-pares-medidos) |
+| Interactuable seleccionado | Marca emisiva por encima de la luz: anillo `W4` de 1 px pegado al contorno `N0` y una marca de selección (corchetes en las esquinas) |
+| Salida (escalera, puerta de piso) | Señal emisiva `G2` con pictograma: flecha si está abierta, barras o candado si no. Se distingue por la forma, no por verde frente a rojo |
+| Peligro inmediato | Vigía: visor emisivo `R2` y cono con borde discontinuo. Sombra: contorno `S2` dentro del halo. Fuego: llama animada y su propio resplandor |
+
+- **Luz ambiente mínima** (GDD §4.4): fuera del halo, las tapas de muro siguen visibles como forma tenue; la sala nunca es negro plano donde el jugador camina.
+- **El parpadeo no toca lo crítico:** los episodios de parpadeo afectan sólo a la luz de emergencia y al ambiente. El halo de Daniel y las marcas emisivas no parpadean nunca.
+- **Contraste reforzado** (ajuste `highContrastInteractables`, R-03 AC-05): el anillo de selección pasa a triple, `N0`–`W4`–`N0`; los corchetes se ven siempre en el seleccionado; los interactuables no seleccionados dentro de rango reciben su anillo `W4` de 1 px; y el seleccionado pulsa despacio (periodo ≥ 1,5 s; el valor exacto va a `content/balance/ui.json`). Con `Reducir parpadeo`, el pulso se sustituye por anillo fijo: la información ya la llevan forma y contorno.
+- **Cono de la lámpara:** tinte `W3`. Revela marcas, no cambia los colores reservados.
+
+## 7. Contraste mínimo
+
+### 7.1 Umbrales
+
+| Qué | Mínimo | Objetivo |
+|---|---|---|
+| Texto y prompts (UI) | **4,5:1** contra su fondo inmediato | ≥ 7:1 en prompts y notas |
+| Elementos gráficos críticos (contorno de Daniel, muro próximo, anillo del interactuable, señal de salida, figura de amenaza) | **3:1** contra lo que tienen al lado, medido **después** de aplicar la luz | — |
+| Texto sobre el mundo | No existe: todo texto va sobre un fondo `N1` opaco o casi opaco (α ≥ 0,9; α = 1 con «fondo opaco») | — |
+
+### 7.2 Pares medidos
+
+Ratios WCAG calculados sobre los hex de [§5.1](#51-paleta-base-25-colores), redondeados a la décima.
+
+| Par | Ratio | Uso | Mínimo |
+|---|---|---|---|
+| `N8` sobre `N1` | 13,6:1 | Texto principal en panel | 4,5 |
+| `N7` sobre `N1` | 8,3:1 | Texto secundario | 4,5 |
+| `N6` sobre `N1` | 4,9:1 | Texto terciario (nunca información crítica) | 4,5 |
+| `W4` sobre `N1` | 12,3:1 | Verbo resaltado en prompt | 4,5 |
+| `N8` sobre `N0` | 15,0:1 | Texto sobre barras | 4,5 |
+| `N0` sobre `N5` | 3,1:1 | Contorno de Daniel y línea de contacto del muro sobre suelo a plena luz | 3 |
+| `N6` sobre `N3` | 3,7:1 | Tapa frente a cara de muro | 3 |
+| `W4` sobre `N5` | 4,4:1 | Anillo del interactuable sobre suelo a plena luz | 3 |
+| `W4` sobre `N0` | 13,6:1 | Anillo del interactuable en oscuridad | 3 |
+| `G2` sobre `N0` | 8,3:1 | Señal de salida | 3 |
+| `R2` sobre `N0` | 3,7:1 | Visor del Vigía | 3 |
+| `S2` sobre `N0` | 3,2:1 | Contorno de la Sombra | 3 |
+| `A1` sobre `N0` | 11,0:1 | Ana | 3 |
+| `D3` sobre `N0` | 6,5:1 | Cara de Daniel | 3 |
+
+**Margen ajustado:** `N0`/`N5` (3,1:1) y `S2`/`N0` (3,2:1) apenas pasan. Si un piso oscurece su suelo base o la Sombra, hay que volver a medirlos. El suelo bajo el halo debe tener luminancia relativa ≥ 0,112 para que el contorno `N0` llegue a 3:1.
+
+**Doble anillo.** El interactuable siempre combina una línea oscura (`N0`) y una clara (`W4`). Contra cualquier fondo, una de las dos cumple 3:1.
+
+### 7.3 Nunca sólo color
+
+| Información | Color | Además |
+|---|---|---|
+| Se puede usar / seleccionado | `W4` | Anillo, corchetes, pulso lento; prompt con icono + verbo |
+| Peligro | `R2` | Visor, cono con borde discontinuo, audio de alerta |
+| Salida abierta / cerrada | `G2` | Pictograma: flecha frente a barras o candado |
+| Sombra cerca | `S2` | Contorno irregular bajo, audio |
+| Ana | `A1` | Silueta humana quieta, sin cono |
+| Muro / suelo | Valor (claro/oscuro) | Tapa + cara + línea de contacto: tres franjas |
+
+Rojo `R2` y verde `G2` también se separan por luminancia (0,15 frente a 0,40; 2,3:1 entre sí) y por forma, lo que cubre a jugadores con daltonismo rojo-verde.
+
+### 7.4 Cómo se mide (QA)
+
+1. Captura de pantalla en el dispositivo Primario ([docs/qa/dispositivos.md](../qa/dispositivos.md)) en la sala más oscura, con y sin contraste reforzado, con y sin `Reducir parpadeo`.
+2. Se toman los píxeles de cada par crítico (contorno de Daniel y suelo contiguo, muro a 3 tiles, anillo y su fondo, señal de salida) y se calcula el ratio WCAG.
+3. La prueba perceptiva de R-03 AC-01 (brillo al 50 %) se hace además en el propio móvil: una captura no reproduce el brillo de la pantalla.
+
+## 8. Áreas seguras de UI
+
+La UI va a resolución nativa, así que sus medidas están en **px CSS**, ancladas a las esquinas del **área segura del viewport** (viewport menos `env(safe-area-inset-*)`), no al rectángulo del mundo. En pantallas anchas los controles caen sobre las barras laterales y tapan menos escena.
+
+### 8.1 Zona central protegida
+
+Rectángulo de **144 × 92 px lógicos (9 × 5,75 tiles)** centrado en los 320 × 180 centrales; px lógicos x 88–232, y 44–136; en coordenadas de diseño 1280×720, x 352–928, y 176–544. Con la cámara centrada en Daniel cubre 4,5 tiles a cada lado y unos 2,9 arriba y abajo. **Ningún elemento persistente de UI entra en ella.** Sólo pueden cruzarla elementos transitorios de ≤ 2 s (p. ej., la palabra recogida, 1,5 s según GDD §4.6), y nunca sobre el rectángulo de Daniel.
+
+### 8.2 Medidas (táctil, horizontal)
+
+| Elemento | Posición (desde el borde del área segura) | Tamaño |
+|---|---|---|
+| Stick: zona de activación | Mitad izquierda del área segura, menos la franja superior de 72 px | — |
+| Stick: base | Flotante: aparece donde se apoya el pulgar. Se desplaza lo justo para quedar entera dentro del área segura | Radio 56 px (Ø 112); mando radio 24 px |
+| Stick: indicador en reposo | Centro a 88 px del borde izquierdo y 88 del inferior | Igual que la base, a baja opacidad |
+| Botón `Interactuar` (principal) | Centro a 84 px del borde derecho y 100 del inferior | Ø 72 px |
+| Botón de defensa / empuje (secundario) | Centro a 168 px del borde derecho y 44 del inferior | Ø 52 px |
+| Botón de lámpara (contextual) | Centro a 72 px del borde derecho y 196 del inferior | Ø 60 px |
+| Iconos superiores derechos: pausa, bitácora, configuración | Margen 16 px arriba y a la derecha; separación 8 px | Área táctil 48 × 48 cada uno; icono visible 28 px |
+| Objetivo y palabra reciente (superior izquierda) | Margen 16 px arriba y a la izquierda | Ancho máx. 240 px; objetivo en 1 línea; palabra debajo, sólo 1,5 s |
+
+- **Área táctil mínima:** 48 × 48 px CSS; separación mínima entre áreas: 8 px. Los tres botones de la tabla están separados entre 30 y 39 px.
+- **Radio del stick:** el de 56 px es la propuesta visual; el valor que usa la entrada (`stickRadius`, `stickDeadZone`) va en `content/balance/input.json` (archivo de William) y debe coincidir con el dibujo.
+- **Comprobación:** con estas medidas, en un viewport 16:9 de 533 × 300 px CSS sin barras (escala ×5, DPR 3: el caso más justo), ningún control persistente entra en la zona central; la holgura más corta es de 2–3 px (botón de empuje y stick en reposo). En viewports más anchos o más altos la holgura crece. Por debajo de ese tamaño, ver [§10](#10-preguntas-abiertas).
+- **El stick flotante sí puede entrar en la zona central** si el jugador apoya el pulgar ahí. En ese caso la base se dibuja sólo como anillo, sin relleno y a ≤ 50 % de opacidad.
+- **Daniel bajo un control:** cuando la cámara se detiene en el borde de la sala, Daniel puede llegar a una esquina. Si el rectángulo de Daniel o del interactuable seleccionado cruza un control, ese control baja a opacidad reducida y sigue respondiendo al toque.
+- **Escritorio:** sin pantalla táctil, el stick y los botones no se dibujan; los iconos superiores siguen, clicables con ratón.
+
+### 8.3 Texto y botones
+
+- **Fuente:** sans legible, nítida, renderizada a resolución nativa. Nada de fuentes «de horror» ni texto pixelado escalado desde 320 × 180. Las letras pintadas en el mundo (rótulos, palabras en paredes) son arte, no texto de UI.
+- **Tamaños mínimos (px CSS):** texto de cuerpo (notas, bitácora) 16, interlineado 1,4; objetivo 16; verbo del prompt 18; glifo o icono del prompt 24; alto de la placa del prompt 32; etiqueta de botón táctil 14 en negrita. Con «Texto con tamaño aumentado» (GDD §7), todo +25 %.
+- **Botones táctiles:** icono + verbo, nunca sólo icono (GDD §7). El verbo va sobre una placa `N1` opaca, `N8` (13,6:1). En reposo: anillo `N6` y fondo `N1` translúcido. Pulsado: anillo más grueso y el botón encoge un poco; el estado no se marca sólo con color.
+- **Prompt contextual:** formato `[glifo] Verbo`, enlazado a un ID de acción (`action.interact`), nunca con la tecla escrita. En táctil, el verbo lo lleva el propio botón. Ubicación y comportamiento exactos en `docs/design/ui.md` (M2.1).
+- **Foco de teclado** en menús: borde `W4` de 2 px **y** cambio de forma (marcador lateral), no sólo color.
+
+## 9. Pendiente (rol Visual)
+
+- [x] Paleta base y acentos de interacción comunes ([§5.1](#51-paleta-base-25-colores)).
+- [ ] Paleta completa por piso (máx. 24 colores de entorno por piso + comunes). Borrador en [§5.2](#52-acento-por-piso-borrador); se cierra con R-06, R-07 y R-08.
+- [x] Contraste mínimo de interactuables con la luz ambiental mínima ([§6](#6-luz-y-legibilidad-intención), [§7](#7-contraste-mínimo)).
+- [x] Áreas seguras de UI ([§8](#8-áreas-seguras-de-ui)).
+- [ ] Velocidad de animación (fps de sprite) y número de frames por ciclo.
+- [ ] Estilo de parpadeo y su versión con `Reducir parpadeo` (los límites de legibilidad de §6 ya aplican).
+- [ ] Hoja de tiles temporal de 16 px para el lobby (insumo de R-02 y R-03).
+
+## 10. Preguntas abiertas
+
+| ID | Pregunta | Quién decide | Antes de |
+|---|---|---|---|
+| VS-01 | **Canvas de R-01.** La spec de R-01 (AC-03, AC-04) pide un canvas 16:9 escalado por letterbox; este documento fija alto lógico 180 y ancho variable 320–400 con escala entera. Hay que alinear la spec de R-01 y `content/balance/display.json` (¿añadir `logicalHeight: 180`, `minLogicalWidth: 320`, `maxLogicalWidth: 400`?). | William + Mario | R-01 |
+| VS-02 | **Viewport mínimo soportado.** Con la barra del navegador visible, un viewport 16:9 de menos de 533 × 300 px CSS hace que los controles toquen la zona central. ¿Se fija ese mínimo con un aviso por debajo? ¿Se pide pantalla completa al pulsar `Jugar` en Android (Safari en iPhone no la permite)? | William + Mario | R-01 / R-02 |
+| VS-03 | **Salas más pequeñas que la vista.** Si una sala mide menos de 20 × 12 tiles (o del ancho lógico activo), la cámara no puede llenar la pantalla. Propuesta: centrar la sala y rellenar con `N0`, sin mostrar tiles de otras salas. ¿Cumple eso R-03 AC-02? | William + QA | R-03 |
+| VS-04 | **Número de botones a la derecha.** GDD §7 dice «uno o dos botones contextuales», pero GDD §3 da botón propio a `Interactuar`, a la lámpara y a la defensa. Con lámpara obtenida y amenaza cerca pueden ser tres. El layout reserva tres huecos; confirmar el máximo simultáneo. | Mario + William | R-04 |
+| VS-05 | **Iconos superiores.** GDD §3 sólo da icono a bitácora y pausa; GDD §7 añade configuración. ¿Tres iconos o configuración dentro de pausa? (La skill `anti-slop-game` prefiere menos chrome.) El layout reserva tres. | Mario | R-04 |
+| VS-06 | **Objetivo siempre visible.** GDD §7 pone el objetivo arriba a la izquierda; `anti-slop-game` pide HUD vacío por defecto. Propuesta: mostrarlo al cambiar y desvanecerlo; siempre disponible en la bitácora. Se decide en `ui.md`. | Mario | M2.1 |
+| VS-07 | **Color de Ana.** La referencia del piso 5 pinta a Ana en rojo y magenta, como el peligro. Este documento la saca del rojo (`A1`, frío y pálido) para que nunca se lea como enemiga. Confirmar. | Mario | R-08 |
+| VS-08 | **Referencia del piso 4.** Muestra al Vigía patrullando con fuego; el GDD §5 dice Fuego + Sombra. Gana el GDD; la referencia no se sigue en ese punto. | — (GDD) | R-07 |
+| VS-09 | **Ascensor en las referencias.** Las referencias conectan pisos con ascensor; GDD y narrativa usan escaleras. ¿El ascensor es decorado fuera de servicio? Se fija en cada layout de piso. | Mario | M1.2 |
+| VS-10 | **Palabras pintadas en rojo.** Las referencias pintan `NO` y `CERRAR` en rojo en la pared, cerca del rojo de peligro. ¿Qué color usa la pintura de las palabras? Mientras tanto, nunca `R2`. | Mario | M2.4 |
+| VS-11 | **Animaciones continuas y parpadeo.** Fuego, estática de TV y baliza de la azotea cambian de brillo de forma continua. ¿Les aplica el límite de episodios ≤ 2 s? Propuesta: sí al límite de ≤ 3 destellos por segundo (WCAG 2.3.1) siempre; sin destellos bruscos; con `Reducir parpadeo`, variación lenta. | Mario | Estilo de parpadeo (§9) |
+| VS-12 | **Hitbox de Daniel en `player.json`.** 10 × 6 px es la propuesta de este documento; el archivo es de William. | William | R-02 |
+| VS-13 | **Stick: ¿mitad izquierda o mitad inferior izquierda?** La spec de R-02 dice «mitad inferior izquierda»; este documento usa la mitad izquierda menos la franja superior de 72 px. Alinear la spec. | William + Mario | R-02 |
+| VS-14 | **Fuente de UI.** Falta elegirla y registrar su licencia en `assets/manifest.json` (candidata: una sans de licencia OFL, o la del sistema). | Mario | R-04 |
+
+## 11. Cambios respecto a v0.1
+
+- Título: *Umbral* (el título anterior está retirado; AGENTS.md).
+- §2: la escala también se limita por el ancho, `min(⌊alto/180⌋, ⌊ancho/320⌋)`. La regla de v0.1 sólo miraba el alto y desbordaba en pantallas más estrechas que 16:9: en un iPad 2732 × 2048 daba ×11 y 320 × 11 = 3520 px, más que el ancho. Se precisa que se mide el viewport visible × DPR, no la pantalla física. Se añaden filas a la tabla de ejemplos y la columna «Sobrante»; las cuatro filas originales eran correctas.
+- §2: regla de muesca (el mundo puede quedar debajo; la UI no).
+- §3: fila de Ana (propuesta), holgura en pasillos de 1 tile y reglas de silueta y oclusión. Las medidas de v0.1 no cambian.
+- §4: marcas emisivas por encima de la luz.
+- Nuevas: §5 paleta, §6 luz y legibilidad, §7 contraste, §8 áreas seguras de UI, §10 preguntas abiertas.
+- §9 (antes §5): se marcan como hechos paleta base, contraste y áreas seguras; el resto sigue pendiente.
