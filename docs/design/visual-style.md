@@ -1,11 +1,11 @@
 # Estilo visual — Umbral
 
-> **Estado:** v0.3 (2026-12-05). Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-propuesta-v03-pendiente-de-confirmar) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
+> **Estado:** v0.3 (2026-12-05). Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
 > **Dueño:** William (Visual). **Revisa:** Mario (viabilidad técnica: escalado, coste de render, que las medidas sirvan a R-01 y R-02).
 > **Fuente de verdad:** este documento manda sobre medidas visuales. El GDD manda sobre reglas de juego; si chocan, va a [§10](#10-preguntas-abiertas). Las imágenes de `references/` son contexto de lectura, no reglas ni assets.
 > Los valores de luz (intensidades, radios, tiempos de parpadeo) no van aquí: van en `content/balance/light.json` (M1.4). Aquí sólo la intención y los mínimos de legibilidad que esos valores deben cumplir.
 
-## 1. Escala del mundo (propuesta v0.3, pendiente de confirmar)
+## 1. Escala del mundo (v0.3; tile de 32 px confirmado por Visual)
 
 | Parámetro | Valor | Nota |
 |---|---|---|
@@ -329,7 +329,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | VS-13 | **Stick: ¿mitad izquierda o mitad inferior izquierda?** La spec de R-02 dice «mitad inferior izquierda»; este documento usa la mitad izquierda menos la franja superior de 72 px. Alinear la spec. | William + Mario | R-02 |
 | VS-14 | **Fuente de UI.** Falta elegirla y registrar su licencia en `assets/manifest.json` (candidata: una sans de licencia OFL, o la del sistema). | Mario | R-04 |
 | VS-15 | **Interfaz en WebGL o en HTML.** [§4](#4-capas-de-render) pide interfaz a resolución nativa. El encargo pide todo en WebGL; la skill `anti-slop-game` recomienda HTML sobre el canvas por nitidez y accesibilidad. ¿Interfaz nativa en WebGL (fuente de mapa de bits propia con á é í ó ú ñ ü ¿ ¡) o capa HTML? | William + Mario | R-04 |
-| VS-16 | **Tile de 32 o de 16 px.** La v0.3 propone 32 px y 640 × 360 por fidelidad a las láminas; la v0.2 fijaba 16 px y 320 × 180 por coste y por escalado entero ([§1](#1-escala-del-mundo-propuesta-v03-pendiente-de-confirmar)). Hay que confirmarlo antes de producir el kit y antes de que R-02 fije colisiones. En diseño (1280 × 720) el tile mide 64 u en las dos opciones. | William + Mario | Ronda 1 / R-02 |
+| VS-16 | **Resuelta (2026-12-05): tile de 32 px, 640 × 360 lógicos.** Lo decide William como responsable de Visual. Queda la validación técnica de Mario (escalado y coste de render) en la [PR #2](https://github.com/Dejesumensaje/umbral/pull/2); si su medición en el dispositivo Primario no llega a 55 fps, se reabre. | William (decidido) · Mario (valida) | R-03 |
 | VS-17 | **Escala fraccionaria.** La v0.2 prohibía escalar el mundo por un factor no entero. La v0.3 lo permite con *sharp-bilinear* cuando el entero pierde más de un 8 %. Validar en el móvil real que no se percibe temblor ni píxeles desiguales. | Mario | R-01 / R-03 |
 | VS-18 | **Umbral de «pierde ≤ 8 %».** Es una propuesta; va a `content/balance/display.json`. | Mario | R-01 |
 
@@ -339,7 +339,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 
 ### v0.3 respecto a v0.2
 
-- **Escala:** tile 32 px y 640 × 360 lógicos (antes 16 px y 320 × 180). Mismo campo de visión y mismas medidas en diseño. Escala fraccionaria permitida con *sharp-bilinear*. Pendiente de confirmar (VS-16, VS-17).
+- **Escala:** tile 32 px y 640 × 360 lógicos (antes 16 px y 320 × 180). Mismo campo de visión y mismas medidas en diseño. Escala fraccionaria permitida con *sharp-bilinear*. Tile de 32 px confirmado por Visual (VS-16); la escala fraccionaria sigue pendiente (VS-17).
 - **Sprites:** medidas duplicadas; la Sombra pasa de cuadrada a 48 × 32 para leerse baja y ancha; Ana conserva la escala de Daniel.
 - **Nuevo:** muros en vista 3⁄4, reglas de píxel (assets con luz plana), rampas de material medidas (§5.1 bis), lo que distingue a cada piso sin color, objetivos de luz medidos (§6).
 - **Sin cambios:** paleta base de 25 colores y colores reservados, pares de contraste, reglas de silueta, áreas seguras de UI en px CSS, preguntas VS-01…VS-14 (VS-01 y VS-12 actualizadas a la escala nueva).
