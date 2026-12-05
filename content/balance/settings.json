@@ -1,0 +1,5 @@
+{
+  "_nota": "R-03: clave y versión del esquema de ajustes persistidos. Subir schemaVersion al cambiar la forma de Settings y añadir su migración en src/Game/Settings.ts.",
+  "storageKey": "umbral.settings",
+  "schemaVersion": 1
+}
