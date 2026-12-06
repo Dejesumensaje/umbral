@@ -5,6 +5,7 @@ import display from "../../../content/balance/display.json";
 import lightJson from "../../../content/balance/light.json";
 import uiJson from "../../../content/balance/ui.json";
 import type { LightConfig, UiConfig } from "../../../src/Render/config.ts";
+import { colorRgb01 } from "../../../src/Render/palette.ts";
 import { ambientFloor, exitSign, frameBeacons, MAX_BEACONS, selectionMark, selectionPulse } from "../../../src/Render/legibility.ts";
 
 const leg = (lightJson as unknown as LightConfig).legibility;
@@ -60,6 +61,17 @@ describe("balizas de luz mínima", () => {
   it("DL-5: la baliza de Daniel sube hacia la cabeza (≥ 8 px) o tiene radio ≥ 40", () => {
     const pb = leg.playerBeacon;
     expect((pb.offsetYPx ?? 0) <= -8 || pb.radiusPx >= 40).toBe(true);
+  });
+
+  it("DL-1 / ES-17: la luz de lectura es neutra o fría en todos los pisos (no cuenta como foco cálido)", () => {
+    // Criterio de píxel cálido de la rúbrica (diagnóstico de la ronda 1): R − B > 40 sobre 255.
+    const CALIDO = 40;
+    const pisos = Object.values(import.meta.glob<{ floor: number; legibilityColor?: string }>("../../../content/atmosphere/piso-*.json", { eager: true, import: "default" }));
+    expect(pisos.length).toBeGreaterThan(0);
+    for (const a of [{ floor: 0, legibilityColor: leg.beaconColor }, ...pisos]) {
+      const [r, , b] = colorRgb01(a.legibilityColor ?? leg.beaconColor);
+      expect(Math.round(255 * (r - b)), `piso ${a.floor}: ${a.legibilityColor}`).toBeLessThan(CALIDO);
+    }
   });
 
   it("caben en el shader: el frame más cargado no pasa de MAX_BEACONS", () => {

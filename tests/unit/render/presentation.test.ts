@@ -100,6 +100,22 @@ describe("Daniel desde el atlas", () => {
     expect(danielFrame("N", true, 0, true, anim).name).toBe("daniel_caminar_lampara_n_0");
     expect(danielFrame("E", true, 0, false, anim).name).toBe("daniel_caminar_e_0");
   });
+  it("con el atlas real de la ronda 2 usa las celdas nuevas en todas las direcciones (ninguna reserva)", () => {
+    // MV-4 y MV-5: el kit fusionado trae caminar con lámpara y reposo lateral; si una sola
+    // celda faltara, danielFrame caería en silencio a la reserva y este test lo detecta.
+    expect(names.opcionales.filter((n) => !has(n))).toEqual([]);
+    for (const facing of ["N", "E", "S", "W"] as const) {
+      const lampTpl = anim.frames.walkLamp?.[facing] ?? "";
+      for (let i = 0; i < anim.framesPerCycle; i++) {
+        const d = (i * cyclePxFor(facing, true, anim)) / anim.framesPerCycle + 0.01;
+        expect(danielFrame(facing, true, d, true, anim, has).name).toBe(lampTpl.replace("{i}", String(i)));
+      }
+      expect(danielFrame(facing, false, 0, false, anim, has).name).toBe(anim.frames.idle[facing]);
+    }
+    expect(danielFrame("E", false, 0, false, anim, has).name).toBe("daniel_reposo_e");
+    expect(danielFrame("W", false, 0, false, anim, has)).toMatchObject({ name: "daniel_reposo_e", flipX: true });
+  });
+
   it("con el atlas anterior (sin celdas nuevas) cae a caminar sin lámpara y al reposo de reserva", () => {
     const viejo = (n: string): boolean => !n.includes("caminar_lampara") && n !== "daniel_reposo_e";
     expect(danielFrame("E", true, 0, true, anim, viejo).name).toBe("daniel_caminar_e_0");

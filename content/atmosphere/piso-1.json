@@ -1,7 +1,7 @@
 { "floor": 1, "nombre": "Lobby",
   "ambient": {"color": "#141C24", "intensity": 0.15},
-  "legibilityColor": "A1",
-  "grade": {"lift": [0.02, 0.026, 0.04], "gain": [1.0, 1.0, 1.0], "shadowTint": [1.0, 1.0, 1.0], "highlightTint": [1.0, 1.0, 1.0], "saturation": 1.0, "highlightSaturation": 1.0},
-  "fog": {"color": "#2A2420", "density": 0.0},
+  "legibilityColor": "#9DB4D6",
+  "grade": {"lift": [0.02, 0.026, 0.04], "gain": [1, 1, 1], "shadowTint": [0.9, 0.96, 1.14], "highlightTint": [1, 1, 1], "saturation": 1, "highlightSaturation": 1},
+  "fog": {"color": "#2A2420", "density": 0},
   "particles": "polvo-lento"
 }
