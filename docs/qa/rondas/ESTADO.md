@@ -10,7 +10,7 @@
 | Rama | Contenido | PR | Estado |
 |---|---|---|---|
 | `visual/R-03-kit-piso-1` | Dirección de arte, estilo v0.5, kit v1, v2 y ronda 2 (Daniel desde clips v4, props redibujados), registro de rondas, cinco informes de la ronda 1, diagnóstico | #5 borrador | En curso |
-| `feat/R-03-camara-luz` | Render WebGL; fusiona partículas (`a5b4033`), kit de la ronda 2 (`8856be2`) y medición (`a1e60b1`). Punto de control del render de la ronda 2 en `970119b`, sin revisar | #9 borrador | En curso: constructor nuevo auditando y terminando la ronda 2. **Commits locales sin subir** desde `a5b4033` |
+| `feat/R-03-camara-luz` | Render WebGL; fusiona partículas (`a5b4033`), kit de la ronda 2 (`8856be2`) y medición (`a1e60b1`). Punto de control del render de la ronda 2 en `970119b`, sin revisar | #9 borrador | Ronda 2 terminada; panel de críticos en curso. Al día con `origin` (`0f5dc4c`) |
 | `wip/R-03-particulas` | Fusionada en `feat/R-03-camara-luz` | — | Cerrada (se puede borrar) |
 | `wip/R-03-medicion` | Sonda por pasada, cinco pisos y dos calidades, `medicion.html` (`4b80cb9`); fusionada | — | Cerrada (se puede borrar) |
 | `fuentes/R-03-generacion` | Rama huérfana con hojas, clips, medidas y herramientas locales | — | No se fusiona nunca. Ver su `LEEME.md` |
@@ -54,8 +54,8 @@
 | (c) Kit: props, tiles y Sombra | Hecho (`70fa518`): ES-1, ES-2, ES-5, ES-7, ES-8, ES-9. **ES-4 (abrigo del Vigía) sin hacer**: la paleta no tiene gris verdoso; hacen falta `#2E3A3A`, `#4F6262`, `#667A7A`, `#7D9191` (decisión de William) |
 | (c) Kit: Daniel | Hecho (`a613de5`): 55 celdas desde los clips v4 (sin `ffmpeg`: AVFoundation), caminar con lámpara, reposo lateral, subpaleta cerrada (ES-6). Al este desliza 0,58 px con `cyclePx` 21. **No cumple**: separación de pies N/S de 5–8 px (objetivo 12–16) y ~2 px de deslizamiento al sur con un ciclo común |
 | (b) Medición | Hecho (`4b80cb9`, fusionado). M5: 0,7 ms de GPU por fotograma; `baja` ahorra un 5 %. La captura con GPU salió a 30 Hz (batería al 7 %): repetir enchufado. `medicion.html` sin probar en un móvil |
-| (a) Render | En curso. El primer constructor se cortó por falta de crédito; dejó luz, balizas de lectura, señal de 24 × 16, veto al parpadeo, ajustes y datos de Daniel (`970119b`, 237 tests). Un constructor nuevo lo audita y lo termina |
-| Cierre de la ronda 2: capturas, críticos de Estilo, Diseño y lectura, Movimiento y Accesibilidad; diagnóstico | Pendiente del render |
+| (a) Render | Hecho (`0f5dc4c`, 239 tests). Constructor de reemplazo tras el corte del primero. DL-1 y DL-2 pasan a brillo pleno, no al 50 % simulado; ES-17 falla en el piso 2 (11,3 %); el parpadeo de emergencia no se ve junto a Daniel. Seguimiento en la spec |
+| Cierre de la ronda 2: panel de cinco críticos sobre `0f5dc4c`; diagnóstico | Críticos en curso. Informes en `ronda-2/` |
 
 ## Hallazgos de la ronda 1 (resumen; detalle en cada informe)
 
