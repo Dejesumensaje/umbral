@@ -77,3 +77,11 @@
 - (G0, B-4) Orden de construcción: la G0 pide medir primero el nivel bajo (gradiente) en el Primario y dejar el *lightmap* con oclusión como nivel alto. El borrador empezó por el *lightmap*; el nivel bajo y su medición en el móvil quedan pendientes y condicionan AC-06. Si el nivel bajo no llega a 55 fps se abre un ADR; el umbral no se baja.
 - (enm.) Las láminas de `docs/design/references/` contradicen al GDD en varios puntos (ver PR). Manda el GDD; no se resuelve en código.
 - (enm.) Riesgo de alcance: esta receipt deja de ser pequeña. Si G0 lo rechaza, lo marcado «(enm.)» se separa en una receipt nueva sin tocar el resto.
+
+## Seguimiento anotado por el render (ronda 2, sin resolver en código)
+- **Parpadeo de emergencia casi invisible junto a Daniel.** La luz de lectura (DL-1) rellena hasta su mínimo lo que la emergencia quita al apagarse: en `emergency-flicker` la captura no registra transiciones aunque la envolvente sí parpadea (M8 0,60 s, M9 2/s). Decidir si el parpadeo debe verse también dentro de los 3 tiles de Daniel (Diseño).
+- **Señal de salida con brillo al 50 %.** A brillo pleno el marco `N0` da ≥ 4,1:1 en todas las escenas; con el 50 % simulado baja a 2,6–3,8. Subirlo pide cambiar el diseño de la señal (p. ej. un filete claro exterior, como el doble anillo del interactuable), que es de Visual.
+- **Anillo `W4` en contraste reforzado frente a fondo local: 4,2–4,3** (objetivo propuesto de M6 reforzado: 4,5). El fondo lo pone la luz de lectura de Daniel; bajarla rompe DL-1.
+- **Piso 2: 11,3 % de píxeles cálidos** (ES-17 pide ≤ 10 %). ES-18 lo quiere tibio; las dos cosas no caben del todo sin oscurecer la luz de la lámpara de recepción.
+- `content/atmosphere/piso-N.json › fog` no se lee: la niebla vive en `efectos.json › niebla`. Se decide con el nombre y el dueño de los archivos de atmósfera.
+- El motor no carga el atlas `interactuables` (ronda 1): la `llave` sale del sustituto procedural y la señal de salida es el sustituto de `ui.json` (24 × 16), no `senal_salida` del atlas (32 × 16, diseño anterior a DL-2). Decidir si se adopta el asset (y con qué medidas) o se redibuja según DL-2 (Visual). La mancha radial del suelo (DL-7) sigue en el kit.

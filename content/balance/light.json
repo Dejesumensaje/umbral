@@ -1,5 +1,5 @@
 {
-  "_nota": "R-03 render, ronda 1 (v2). Colores: ID de assets/palette.json o #RRGGBB. Valores de partida; ver informe para los «propuestos, a validar».",
+  "_nota": "R-03 render, ronda 2. Colores: ID de assets/palette.json o #RRGGBB. Valores de partida; ver informe para los «propuestos, a validar».",
   "wallBleedPx": 16,
   "_wallBleedPx": "Sólo en impactos contra muros (tapa); los props no reciben sangrado, así no hay fuga tras oclusores de 1 tile.",
   "baseSampleOffsetPx": 4,
@@ -67,8 +67,9 @@
     },
     "playerBeacon": {
       "offsetYPx": -16,
-      "radiusPx": 200,
+      "radiusPx": 176,
       "minLight": 0.9,
+      "innerFraction": 0.66,
       "silhouetteMinLight": 0.45
     },
     "playerCoreBeacon": {
@@ -83,11 +84,11 @@
       "minLightHighContrast": 0.6
     },
     "exitBeacon": {
-      "radiusPx": 26,
-      "minLight": 0.35
+      "radiusPx": 34,
+      "minLight": 1.2
     }
   },
-  "_legibility": "Las balizas fijan una LUMINANCIA mínima de luz y sólo añaden lo que falta, en beaconColor (frío, normalizado): no lavan el ámbar ni cuentan como foco cálido. playerBeacon es la luz de lectura alrededor de Daniel (DL-1): plena hasta beaconInnerFraction × radiusPx (144 px: 3 tiles más un obstáculo de 1 tile) y a cero en radiusPx; con minLight 0,9 la baldosa queda con luminancia ≥ 0,112 a 96 px. playerCoreBeacon: suelo más claro pegado a Daniel, centrado a media altura para cubrir también la cabeza (DL-5), para que su silueta oscura no pierda contraste. silhouetteMinLight = mínimo de la silueta de Daniel. contactLine: línea de 1 px bajo la base de muros norte y props (separación por valor).",
+  "_legibility": "Las balizas fijan una LUMINANCIA mínima de luz y sólo añaden lo que falta, en beaconColor (frío, normalizado): no lavan el ámbar ni cuentan como foco cálido. playerBeacon es la luz de lectura alrededor de Daniel (DL-1): plena hasta innerFraction × radiusPx (116 px: 3 tiles desde los pies más los 16 px que sube el centro hacia el torso) y a cero en radiusPx (176 px); con minLight 0,9 la baldosa queda con luminancia ≈ 0,16–0,22 a 96 px de los pies (mínimo 0,112). Ronda 2, tras la fusión del kit: el radio baja de 200/144 a 176/116 para que la sombra lejana vuelva a ser casi negra (ES-16); las cifras de lectura no cambian porque sólo se mide el lado del obstáculo que mira a Daniel. playerCoreBeacon: suelo más claro pegado a Daniel, centrado a media altura para cubrir también la cabeza (DL-5), para que su silueta oscura no pierda contraste. silhouetteMinLight = mínimo de la silueta de Daniel. exitBeacon (DL-2, ronda 2): la pared que rodea la señal queda siempre clara (luminancia ≈ 0,17–0,29 en las escenas medidas), así el marco N0 de 2 px da ≥ 3:1 en todas; con 0,35 la pared caía en la franja media (≈ 0,1) donde ni el marco ni el panel G2 llegan a 3:1 (2,9 en oclusion-columna). Radio 34: cubre la banda de 3–7 px alrededor de la señal de 24 × 16 con el mínimo pleno. contactLine: línea de 1 px bajo la base de muros norte y props (separación por valor).",
   "bands": {
     "count": 5,
     "gamma": 0.5,
