@@ -3,7 +3,7 @@
 > Léelo al empezar cada sesión y tras cada compactación. Se reescribe al cerrar cada ronda.
 > Protocolo: [PLAN §9](../../PLAN.md). Historial: [BITACORA.md](BITACORA.md). Hallazgos: [HALLAZGOS.md](HALLAZGOS.md). Generación: [FAL.md](FAL.md).
 
-**Actualizado:** 2026-12-06 (sesión de Mario) · **Ronda actual:** 2 cerrada — **no pasa** (AC-103, ES-103, DL-101, DL-107; [diagnóstico](ronda-2/diagnostico.md)). Ronda 3 sin lanzar: espera decisiones de las personas (velocidad de Daniel, sala por piso) · Ronda 1 cerrada: no pasó (DL-1 y DL-2, ya corregidos).
+**Actualizado:** 2026-12-06 (sesión de Mario) · **Ronda actual:** 3 — correcciones en curso (kit, render y medición en paralelo) · Ronda 2 cerrada: **no pasa** (AC-103, ES-103, DL-101, DL-107; [diagnóstico](ronda-2/diagnostico.md)) · Velocidad de Daniel (MV-3) y sala por piso (DL-107) esperan a William y Mario.
 
 ## Ramas y PR
 
@@ -13,6 +13,7 @@
 | `feat/R-03-camara-luz` | Render WebGL; fusiona partículas (`a5b4033`), kit de la ronda 2 (`8856be2`) y medición (`a1e60b1`). Punto de control del render de la ronda 2 en `970119b`, sin revisar | #9 borrador | Ronda 2 cerrada (no pasa). Al día con `origin` (`0f5dc4c`) |
 | `wip/R-03-particulas` | Fusionada en `feat/R-03-camara-luz` | — | Cerrada (se puede borrar) |
 | `wip/R-03-medicion` | Sonda por pasada, cinco pisos y dos calidades, `medicion.html` (`4b80cb9`); fusionada | — | Cerrada (se puede borrar) |
+| `wip/R-03-medicion-r3` | Medición de la ronda 3 (RD-101, RD-102, RD-103, RD-105, RD-109, RD-110), árbol `../umbral-wt/medicion-r3` | — | En curso; se fusiona en `feat/R-03-camara-luz` al terminar |
 | `fuentes/R-03-generacion` | Rama huérfana con hojas, clips, medidas y herramientas locales | — | No se fusiona nunca. Ver su `LEEME.md` |
 
 Árboles de la sesión de Mario: `../umbral-wt/{render,kit,particulas,medicion}`. Las fuentes de generación están copiadas en `../umbral-wt/render/artifacts/` con las rutas de `tools/*.mjs` cambiadas a este equipo.
