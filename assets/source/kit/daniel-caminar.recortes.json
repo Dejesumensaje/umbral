@@ -5,7 +5,7 @@
       "v2": 0.10284463894967177,
       "lamp": 0.1271262734456551
     },
-    "nota": "Cada rect apunta a un fotograma de los clips v4 dentro del mosaico (fuera de git; se regenera con artifacts/tools/extraer-frames.swift + generar.mjs en el árbol render). Las 8 claves de cada dirección se eligen por la posición del pie de apoyo (lineal), no por tiempo: artifacts/tools/elegir.mjs. Clave k y k+4 son el mismo instante de la zancada con las piernas cambiadas.",
+    "nota": "Cada rect apunta a un fotograma de los clips v4 dentro del mosaico (fuera de git; se regenera con assets/source/tools/extraer-frames.swift + generar.mjs). Las 8 claves de cada dirección se eligen por la posición del pie de apoyo (lineal), no por tiempo: assets/source/tools/elegir.mjs. Clave k y k+4 son el mismo instante de la zancada con las piernas cambiadas.",
     "paleta": "daniel-paleta.json"
   },
   "salidas": [

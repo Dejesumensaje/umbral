@@ -1,0 +1,218 @@
+{
+  "nota": "Procedencia de los cambios de la ronda 3 de R-03 en el kit (hallazgos AC-103, AC-104, MV-101, MV-102, MV-105 y ES-7 de docs/qa/rondas/ronda-2/). Todo se recompone o recolorea por código con ids de assets/palette.json, sin servicio de generación. Entrada de Daniel: las celdas de la ronda 2 (commit anterior a esta ronda). Los fotogramas de los clips v4 y las hojas generadas no se versionan: están en la rama fuentes/R-03-generacion. Scripts en assets/source/tools/ (se ejecutan desde un árbol con node_modules y scripts/assets/; rutas por parámetro o variable de entorno, ver la cabecera de cada uno).",
+  "autor": "Agente constructor (Claude), dirigido por la sesión de Mario. Las celdas de Daniel siguen derivando de fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1, dirigidos por William); lo nuevo es la recomposición por código.",
+  "scripts": {
+    "assets/source/tools/r3-daniel-lampara.mjs": "MV-101, MV-102, MV-105: `--src` carpeta con las celdas de la ronda 2, `--out` carpeta de salida; sólo escribe las celdas tocadas. Determinista.",
+    "assets/source/tools/r3-columna.mjs": "ES-7: `--src` columna de la ronda 2, `--out` columna nueva. Determinista.",
+    "assets/source/tools/r3-instalar.mjs": "Copia las celdas y la columna a assets/, y reempaqueta los atlas `daniel` y `kit-piso-1` con las anclas del atlas vigente (el empaquetado es determinista: con las mismas celdas sale el mismo atlas, byte a byte).",
+    "assets/source/tools/medir-celdas.mjs": "Mide el retroceso del pie de apoyo por celda (con PIERNAS_DE_CAMINAR=1 usa para lámpara N y S el pie de apoyo de los clips de caminar, de los que vienen las piernas). El deslizamiento de esta tabla es |retroceso − cyclePx/8| con los cyclePx del motor (N 15, S 21, E 21)."
+  },
+  "autoria_manifiesto": {
+    "AC-103": "Las 7 piezas dibujadas por código en la ronda 2 (cajas, fregona, columna, muro_tapa, suelo_madera, suelo_moqueta, sombra_retroceso) declaran ahora «Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)» (columna añade el recoloreado de la ronda 3).",
+    "revision_del_resto": [
+      {
+        "ids": "daniel_caminar_* (24), daniel_caminar_lampara_* (24), daniel_reposo_e, daniel_lampara_e, daniel_lampara_o",
+        "antes": "«Generación asistida (google/nano-banana-2.1)…»",
+        "ahora": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script. Las celdas recompuestas en la ronda 3 lo dicen",
+        "motivo": "el origen real es un clip de vídeo, no una hoja de imagen; además pasaron por recuantizado (daniel-post.mjs) y, en la ronda 3, por recomposición"
+      },
+      {
+        "ids": "vigia_caminar_e_0…7",
+        "antes": "«Fotogramas del clip de referencia del Vigía v2 (generación asistida)»",
+        "ahora": "nombra el modelo de vídeo (minimax/h3-max/image-to-video) y la hoja de origen; source apunta a assets/source/tools/kit-vigia-caminar.mjs",
+        "motivo": "AC-104 y precisión"
+      },
+      {
+        "ids": "muro_n_puerta_cerrada, muro_n_puerta_abierta, muro_n_ventana, muro_n_escalera",
+        "antes": "reducción de la hoja generada",
+        "ahora": "añade que las filas 0-7 (remate) se copiaron de muro_n_liso por código (assets/source/tools/kit-remates.mjs)",
+        "motivo": "parte del píxel no sale de la hoja"
+      },
+      {
+        "ids": "daniel_lampara_s",
+        "antes": "reducción de la hoja generada",
+        "ahora": "añade el recoloreado de la cara (W3 → D3) por código en la ronda 3",
+        "motivo": "cambio de píxel hecho por script"
+      },
+      {
+        "ids": "atlas_daniel, atlas_kit_piso_1, atlas_amenazas, atlas_interactuables",
+        "antes": "«Generación asistida (google/nano-banana-2.1)…»",
+        "ahora": "«Atlas empaquetado con scripts/assets/pack-atlas.ts; la autoría de cada pieza está en su entrada del manifiesto»",
+        "motivo": "un atlas no se genera: contiene piezas de autoría distinta (el de kit-piso-1 lleva 6 dibujadas por código; el de amenazas, sombra_retroceso)"
+      }
+    ],
+    "sin_cambio": "Las 62 entradas restantes (hojas de google/nano-banana-2.1 recortadas con assets:pixelize: props y tiles del piso 1 salvo las citadas, kit v2, daniel_reposo_s/n, daniel_lampara_n/s) conservan su autor; su origen real coincide.",
+    "AC-104": "Los 15 assets con source en artifacts/tools/ (8 vigia_caminar_e_*, 7 piezas de la ronda 2) apuntan ahora a assets/source/tools/. También se versionan los scripts del resto de la cadena (Daniel: extraer-frames.swift, pies, apoyo, elegir, generar, daniel-rehacer.sh, daniel-post, daniel-instalar, medir-celdas, hoja-daniel; kit v1/v2: kit-piso1, kit-2, kit-remates; r2-instalar). Sin rutas absolutas de máquina."
+  },
+  "salidas": [
+    {
+      "id": "daniel_caminar_lampara_n_0…7",
+      "hallazgo": "MV-101",
+      "metodo": "recomposición por código",
+      "fuente": "daniel_caminar_lampara_n_{i} de la ronda 2 (cabeza, torso, brazos, lámpara; filas < 35) + daniel_caminar_n_{i} (piernas; filas ≥ 35, la línea de cintura de la celda de caminar), sin desplazamiento horizontal",
+      "deslizamiento_px": {
+        "antes": {
+          "medio": 1.21,
+          "max": 1.88
+        },
+        "despues": {
+          "medio": 0.54,
+          "max": 1.12
+        },
+        "cyclePx": 15
+      },
+      "colores_por_celda": {
+        "antes": {
+          "daniel_caminar_lampara_n_0": 12,
+          "daniel_caminar_lampara_n_1": 12,
+          "daniel_caminar_lampara_n_2": 13,
+          "daniel_caminar_lampara_n_3": 12,
+          "daniel_caminar_lampara_n_4": 11,
+          "daniel_caminar_lampara_n_5": 13,
+          "daniel_caminar_lampara_n_6": 10,
+          "daniel_caminar_lampara_n_7": 12
+        },
+        "despues": {
+          "daniel_caminar_lampara_n_0": 12,
+          "daniel_caminar_lampara_n_1": 12,
+          "daniel_caminar_lampara_n_2": 13,
+          "daniel_caminar_lampara_n_3": 12,
+          "daniel_caminar_lampara_n_4": 11,
+          "daniel_caminar_lampara_n_5": 12,
+          "daniel_caminar_lampara_n_6": 10,
+          "daniel_caminar_lampara_n_7": 13
+        }
+      },
+      "nota": "Las piernas son las de daniel_caminar_n_*, así que el deslizamiento es el de caminar sin lámpara. La lente W3 de N no cambia de sitio."
+    },
+    {
+      "id": "daniel_caminar_lampara_s_0…7",
+      "hallazgo": "MV-101, MV-105",
+      "metodo": "recomposición por código",
+      "fuente": "cuerpo de daniel_caminar_lampara_s_{i} (en 4, 5 y 6, el de la celda i−4: misma fase de la zancada, con la lente siempre en la mano derecha de la pantalla) + piernas de daniel_caminar_s_{i} (filas ≥ 33); W3 de la cara (filas ≤ 16) → D3",
+      "deslizamiento_px": {
+        "antes": {
+          "medio": 1.79,
+          "max": 2.62
+        },
+        "despues": {
+          "medio": 1.96,
+          "max": 2.62
+        },
+        "cyclePx": 21
+      },
+      "lente": "x 23-25, y 27-31 en las ocho celdas (antes, en 4-6, x 6-8)",
+      "W3_en_cabeza": {
+        "antes": "1-3 px por celda",
+        "despues": 0
+      },
+      "D5_por_celda": "2 (tope de la subpaleta)",
+      "colores_por_celda": {
+        "antes": {
+          "daniel_caminar_lampara_s_0": 13,
+          "daniel_caminar_lampara_s_1": 12,
+          "daniel_caminar_lampara_s_2": 12,
+          "daniel_caminar_lampara_s_3": 12,
+          "daniel_caminar_lampara_s_4": 11,
+          "daniel_caminar_lampara_s_5": 11,
+          "daniel_caminar_lampara_s_6": 13,
+          "daniel_caminar_lampara_s_7": 13
+        },
+        "despues": {
+          "daniel_caminar_lampara_s_0": 13,
+          "daniel_caminar_lampara_s_1": 13,
+          "daniel_caminar_lampara_s_2": 13,
+          "daniel_caminar_lampara_s_3": 13,
+          "daniel_caminar_lampara_s_4": 13,
+          "daniel_caminar_lampara_s_5": 13,
+          "daniel_caminar_lampara_s_6": 13,
+          "daniel_caminar_lampara_s_7": 13
+        }
+      },
+      "nota": "El deslizamiento no baja: las piernas de daniel_caminar_s_* retroceden 0,67 px por celda y el motor pide 2,625 (MV-2 sigue abierto para caminar sin lámpara). La mejora de MV-101 al S es que las piernas ya alternan como las de caminar."
+    },
+    {
+      "id": "daniel_lampara_s",
+      "hallazgo": "MV-105",
+      "metodo": "recoloreado por código",
+      "fuente": "daniel_lampara_s de la ronda 2; W3 de la cara (13,11), (19,11), (16,12) → D3",
+      "colores": {
+        "antes": 13,
+        "despues": 13
+      }
+    },
+    {
+      "id": "daniel_caminar_lampara_e_2",
+      "hallazgo": "MV-105 (menor, extendido)",
+      "metodo": "recoloreado por código",
+      "fuente": "daniel_caminar_lampara_e_2 de la ronda 2; el W3 suelto de la cabeza (16,10) → D3",
+      "nota": "Era el único píxel ámbar fuera de la lente en las celdas E."
+    },
+    {
+      "id": "daniel_lampara_e",
+      "hallazgo": "MV-102",
+      "metodo": "recomposición por código",
+      "fuente": "daniel_reposo_e (cabeza, torso, mochila, piernas juntas) + brazo y lámpara de daniel_caminar_lampara_e_2 (x ≥ 15, filas 15-28, +1 px en x); la mano que cuelga de la cadera (D3, filas 29-33) pasa a D1",
+      "verificacion": "0 píxeles distintos de daniel_reposo_e en las filas 0-14 (cabeza: antes −2 px); filas 29-47 difieren en 6 px; cuerpo de arriba a la misma altura (top 2, suelo 46). Lente W3 en (30, 24-26); en las celdas de caminar E está en (29, 24-27)",
+      "colores": {
+        "antes": 13,
+        "despues": 12
+      }
+    },
+    {
+      "id": "daniel_lampara_o",
+      "hallazgo": "MV-102",
+      "metodo": "espejo por código",
+      "fuente": "daniel_lampara_e con x → 31−x (columnas; el espejo que hace el motor con el ancla en 16)",
+      "verificacion": "0 píxeles distintos del espejo exacto; la lente W3 pasa a (1, 24-26)",
+      "colores": {
+        "antes": 12,
+        "despues": 12
+      }
+    },
+    {
+      "id": "columna",
+      "hallazgo": "ES-7",
+      "metodo": "recoloreado por código",
+      "fuente": "columna de la ronda 2; en las filas 26-62: C1 → N5, N5 → N4, N4 → N3. Tapa, contornos N0 y arista N6 intactos",
+      "razon_cara_suelo": {
+        "medida": "razón de contraste WCAG entre la luminancia media de la cara (x 1-30, y 28-61) y la del suelo_baldosa en albedo plano, sin luz",
+        "antes": 1.4,
+        "despues": 1.76,
+        "suelo_baldosa_grieta": [
+          1.39,
+          1.74
+        ],
+        "suelo_baldosa_mancha": [
+          1.26,
+          1.58
+        ],
+        "suelo_baldosa_papeles": [
+          1.41,
+          1.77
+        ]
+      },
+      "colores": {
+        "antes": {
+          "N0": 218,
+          "C4": 101,
+          "C3": 515,
+          "N6": 195,
+          "N4": 66,
+          "N5": 257,
+          "C1": 696
+        },
+        "despues": {
+          "N0": 218,
+          "C4": 101,
+          "C3": 515,
+          "N6": 195,
+          "N3": 66,
+          "N4": 257,
+          "N5": 696
+        }
+      },
+      "nota": "N5 es el color dominante de la cara (696 de 1184 px). La razón bajo la luz de lectura del motor la medirá el crítico; la del albedo plano es la que dependía del kit."
+    }
+  ]
+}

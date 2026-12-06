@@ -9,7 +9,7 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Atlas empaquetado con scripts/assets/pack-atlas.ts; la autoría de cada pieza está en su entrada del manifiesto",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "scripts/assets/pack-atlas.ts",
@@ -18,7 +18,7 @@
     {
       "id": "atlas_kit_piso_1",
       "path": "atlas/kit-piso-1.png",
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Atlas empaquetado con scripts/assets/pack-atlas.ts; la autoría de cada pieza está en su entrada del manifiesto",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "scripts/assets/pack-atlas.ts",
@@ -31,10 +31,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_1",
@@ -43,10 +43,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_2",
@@ -55,10 +55,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_3",
@@ -67,10 +67,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_4",
@@ -79,10 +79,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_5",
@@ -91,10 +91,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_6",
@@ -103,10 +103,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_e_7",
@@ -115,10 +115,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_0",
@@ -127,10 +127,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_1",
@@ -139,10 +139,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_2",
@@ -151,10 +151,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_3",
@@ -163,10 +163,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_4",
@@ -175,10 +175,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_5",
@@ -187,10 +187,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_6",
@@ -199,10 +199,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_n_7",
@@ -211,10 +211,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_0",
@@ -223,10 +223,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_1",
@@ -235,10 +235,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_2",
@@ -247,10 +247,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_3",
@@ -259,10 +259,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_4",
@@ -271,10 +271,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_5",
@@ -283,10 +283,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_6",
@@ -295,10 +295,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_s_7",
@@ -307,10 +307,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_lampara_e",
@@ -319,10 +319,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas-lampara-r2.recortes.json (hoja 01a246fd-8739, reescalada)"
+      "source": "assets/source/kit/ronda-3.procedencia.json (daniel_reposo_e + brazo y lámpara de daniel_caminar_lampara_e_2, assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_lampara_n",
@@ -343,10 +343,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas-lampara-r2.recortes.json (hoja 01a246fd-8739, reescalada)"
+      "source": "assets/source/kit/ronda-3.procedencia.json (daniel_reposo_e + brazo y lámpara de daniel_caminar_lampara_e_2, assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_lampara_s",
@@ -355,10 +355,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets; ronda 3: W3 de la cara pasado a D3 por código (assets/source/tools/r3-daniel-lampara.mjs)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-vistas-lampara-r2.recortes.json (hoja 01a246fd-8739, reescalada)"
+      "source": "assets/source/kit/daniel-vistas-lampara-r2.recortes.json (hoja 01a246fd-8739, reescalada); ronda 3: assets/source/kit/ronda-3.procedencia.json"
     },
     {
       "id": "daniel_reposo_n",
@@ -391,10 +391,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_e_1",
@@ -403,10 +403,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_e_2",
@@ -415,10 +415,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_e_3",
@@ -427,10 +427,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_e_4",
@@ -439,10 +439,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_e_5",
@@ -451,10 +451,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_e_6",
@@ -463,10 +463,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_e_7",
@@ -475,10 +475,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
     },
     {
       "id": "daniel_caminar_lampara_n_0",
@@ -487,10 +487,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_1",
@@ -499,10 +499,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_2",
@@ -511,10 +511,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_3",
@@ -523,10 +523,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_4",
@@ -535,10 +535,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_5",
@@ -547,10 +547,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_6",
@@ -559,10 +559,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_n_7",
@@ -571,10 +571,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_0",
@@ -583,10 +583,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_1",
@@ -595,10 +595,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_2",
@@ -607,10 +607,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_3",
@@ -619,10 +619,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_4",
@@ -631,10 +631,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_5",
@@ -643,10 +643,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_6",
@@ -655,10 +655,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_caminar_lampara_s_7",
@@ -667,10 +667,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/); en la ronda 3 recompuestos por código por el agente constructor (Claude), dirigido por la sesión de Mario",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 daniel-lampara-{e,s,n}; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar-lampara.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-lampara-{e,s,n}; instante de cada clave en el JSON); ronda 3: assets/source/kit/ronda-3.procedencia.json (assets/source/tools/r3-daniel-lampara.mjs)"
     },
     {
       "id": "daniel_reposo_e",
@@ -679,10 +679,10 @@
         32,
         48
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Fotogramas de clips de vídeo generados (minimax/h3-max/image-to-video, a partir de hojas de google/nano-banana-2.1) dirigidos por William; recortados, reescalados y recuantizados por script (scripts/assets y assets/source/tools/)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
+      "source": "assets/source/kit/daniel-caminar.recortes.json (fotogramas de los clips v4 (rama fuentes/R-03-generacion; scripts en assets/source/tools/) daniel-{lado,frente,espalda}-v2; instante de cada clave en el JSON)"
     },
     {
       "id": "archivador",
@@ -715,10 +715,10 @@
         34,
         44
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, assets/source/tools/r2-kit-props.mjs con r2-lib.mjs)"
     },
     {
       "id": "escritorio",
@@ -739,10 +739,10 @@
         36,
         46
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, assets/source/tools/r2-kit-props.mjs con r2-lib.mjs)"
     },
     {
       "id": "lampara_mesa",
@@ -871,10 +871,10 @@
         32,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2); ronda 3: cara recoloreada con assets/source/tools/r3-columna.mjs",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-3.procedencia.json (columna de la ronda 2, r2-kit-props.mjs, recoloreada con assets/source/tools/r3-columna.mjs)"
     },
     {
       "id": "muro_n_desconchado",
@@ -907,7 +907,7 @@
         64,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets; remate (filas 0-7) copiado de muro_n_liso por código (assets/source/tools/kit-remates.mjs)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
@@ -955,10 +955,10 @@
         32,
         32
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, assets/source/tools/r2-kit-props.mjs con r2-lib.mjs)"
     },
     {
       "id": "muro_n_puerta_abierta",
@@ -967,7 +967,7 @@
         64,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets; remate (filas 0-7) copiado de muro_n_liso por código (assets/source/tools/kit-remates.mjs)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
@@ -979,7 +979,7 @@
         64,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets; remate (filas 0-7) copiado de muro_n_liso por código (assets/source/tools/kit-remates.mjs)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
@@ -1003,7 +1003,7 @@
         64,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets; remate (filas 0-7) copiado de muro_n_liso por código (assets/source/tools/kit-remates.mjs)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "assets/source/kit/piso-1-tiles.recortes.json (hoja 01a24708-fd37)"
@@ -1075,10 +1075,10 @@
         64,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, assets/source/tools/r2-kit-props.mjs con r2-lib.mjs)"
     },
     {
       "id": "suelo_moqueta",
@@ -1087,15 +1087,15 @@
         64,
         64
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, assets/source/tools/r2-kit-props.mjs con r2-lib.mjs)"
     },
     {
       "id": "atlas_amenazas",
       "path": "atlas/amenazas.png",
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Atlas empaquetado con scripts/assets/pack-atlas.ts; la autoría de cada pieza está en su entrada del manifiesto",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "scripts/assets/pack-atlas.ts",
@@ -1104,7 +1104,7 @@
     {
       "id": "atlas_interactuables",
       "path": "atlas/interactuables.png",
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Atlas empaquetado con scripts/assets/pack-atlas.ts; la autoría de cada pieza está en su entrada del manifiesto",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
       "source": "scripts/assets/pack-atlas.ts",
@@ -1177,10 +1177,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_1",
@@ -1189,10 +1189,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_2",
@@ -1201,10 +1201,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_3",
@@ -1213,10 +1213,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_4",
@@ -1225,10 +1225,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_5",
@@ -1237,10 +1237,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_6",
@@ -1249,10 +1249,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_caminar_e_7",
@@ -1261,10 +1261,10 @@
         32,
         64
       ],
-      "author": "Fotogramas del clip de referencia del Vigía v2 (generación asistida), reducidos con scripts/assets",
+      "author": "Fotogramas del clip de vídeo del Vigía v2 (minimax/h3-max/image-to-video, a partir de la hoja de google/nano-banana-2.1) dirigido por William; reducidos con scripts/assets",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "fotogramas del clip 01a2474b-6f22 (artifacts/tools/kit-vigia-caminar.mjs)"
+      "source": "fotogramas del clip 01a2474b-6f22 (assets/source/tools/kit-vigia-caminar.mjs); los fotogramas están en la rama fuentes/R-03-generacion, no en esta"
     },
     {
       "id": "vigia_alerta_s",
@@ -1345,10 +1345,10 @@
         48,
         32
       ],
-      "author": "Generación asistida (google/nano-banana-2.1) dirigida por William; reducida con scripts/assets",
+      "author": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario; script en assets/source/tools/r2-kit-props.mjs (ronda 2)",
       "license": "Pendiente (harness §4)",
       "placeholder": true,
-      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, artifacts/tools/r2-kit-props.mjs)"
+      "source": "assets/source/kit/ronda-2.procedencia.json (dibujo por código, assets/source/tools/r2-kit-props.mjs con r2-lib.mjs)"
     },
     {
       "id": "sombra_frente",
