@@ -4,7 +4,9 @@
   "spriteSize": [32, 48],
   "anchor": [16, 46],
   "cyclePx": 21,
-  "cyclePxBy": { "walk": { "N": 15 }, "walkLamp": {} },
+  "cyclePxBy": { "walk": { "N": 15 }, "walkLamp": { "N": 15 } },
+  "startCell": { "E": 2, "W": 2 },
+  "_ronda3": "MV-101 (ronda 3): cyclePxBy.walkLamp.N 15, coherente con caminar sin lámpara al N (el kit 207281d copia las piernas de daniel_caminar_n_* en daniel_caminar_lampara_n_*). MV-103: startCell = celda con la que arranca cada dirección al echar a andar (E/O 2, la de paso, cuyas piernas se parecen al reposo: sin pop); N y S siguen en 0. walkSpeedPxPerS y cyclePx no se tocan (MV-3, decisión de las personas).",
   "framesPerCycle": 8,
   "walkSpeedPxPerS": 80,
   "frames": {

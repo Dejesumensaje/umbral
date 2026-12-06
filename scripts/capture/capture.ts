@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import type { Page } from "playwright";
 import { flagNum, flagStr, parseArgs, type Args } from "../lib/args.ts";
 import { loadPaletteFile, paletteFromFile } from "../assets/lib/palette.ts";
-import { computeMetrics, gridIntegrity } from "../assets/lib/metrics.ts";
+import { computeMetrics } from "../assets/lib/metrics.ts";
 import { decodePng, readImage, writePng } from "../assets/lib/png.ts";
 import { composeSheet } from "../assets/lib/sheet.ts";
 import { crop, getPx, newImg, setPx, type Img } from "../assets/lib/types.ts";
@@ -21,6 +21,8 @@ import { call, NoDisponible, readPixels, waitReady } from "./hook.ts";
 import { launch, readRendererInfo, assertHardware, type Perfil } from "./launch.ts";
 import { contrastOfRect, contrastOfSilhouette, toRect, type Rect } from "./legibility.ts";
 import { summarizeFrameTimes } from "./lib/stats.ts";
+import { gridIntegrityBest } from "./lib/rejilla.ts";
+import { fitPixel } from "../../src/Client/viewport.ts";
 import { aggregateLevel, buildReport, parseMedicionConfig, rubricSummary, type Medida, type PerfRaw } from "../../src/Client/debug/perfReport.ts";
 
 /** Por defecto, todos los escenarios de content/capture/escenarios.json salvo los marcados `"foto": false`. */
@@ -127,7 +129,7 @@ async function modoFotos(c: Ctx, escenarios: string[], url: string, browser: imp
       const k = Math.round(1280 / fin.w);
       if (k >= 1) {
         const sImg = await decodePng(shot);
-        if (sImg.w === 1280) r["rejilla"] = { k, ...gridIntegrity(sImg, k) };
+        if (sImg.w === 1280) r["rejilla"] = { k, ...gridIntegrityBest(sImg, k) };
       }
       if (palette) {
         const alb = await safe(c, `fotos/${esc}/albedo`, () => readPixels(c.page, "albedo"));
@@ -144,10 +146,24 @@ async function modoFotos(c: Ctx, escenarios: string[], url: string, browser: imp
       await page.goto(withParams(url));
       await waitReady(page);
       const c2: Ctx = { ...c, page };
+      // M2 (ES-103, ES-104): rejilla en la captura de la página con la escala entera que elige el cliente.
+      const disp = JSON.parse(readFileSync(resolve("content/balance/display.json"), "utf8")) as { internalWidth: number; internalHeight: number; integerScaleMaxLoss: number };
+      const fit = fitPixel({ width: Math.round(vp.w * vp.dpr), height: Math.round(vp.h * vp.dpr) }, { width: disp.internalWidth, height: disp.internalHeight }, disp.integerScaleMaxLoss);
       for (const esc of escenarios) {
         await safe(c2, `fotos/${esc}@${vp.w}x${vp.h}`, async () => {
           await loadScenario(c2, esc);
-          await page.screenshot({ path: join(dir, `${esc}.${vp.w}x${vp.h}@${vp.dpr}.png`) });
+          const shot = await page.screenshot({ path: join(dir, `${esc}.${vp.w}x${vp.h}@${vp.dpr}.png`) });
+          if (fit.integer) {
+            // Sólo el rectángulo presentado, sin su texel de borde: con la cámara en fracción el
+            // contacto con el letterbox no cae en la rejilla y no es arte (ES-103).
+            const img = await decodePng(shot);
+            const m = fit.scale;
+            const g = gridIntegrityBest(crop(img, fit.x + m, fit.y + m, Math.min(fit.w, img.w - fit.x) - 2 * m, Math.min(fit.h, img.h - fit.y) - 2 * m), fit.scale);
+            const r = (porEsc[esc] ?? (porEsc[esc] = {})) as Json;
+            const d = await call<Record<string, unknown>>(page, "describe").catch((): Record<string, unknown> => ({}));
+            const cam = d["camera"] as { fracX?: number; fracY?: number } | undefined;
+            r[`rejilla@${vp.w}x${vp.h}@${vp.dpr}`] = { k: fit.scale, ...g, fraccionCamara: [cam?.fracX ?? null, cam?.fracY ?? null] };
+          }
         });
       }
     } finally {
@@ -156,7 +172,7 @@ async function modoFotos(c: Ctx, escenarios: string[], url: string, browser: imp
   }
   res["fotos"] = porEsc;
   const first = Object.values(porEsc).map((v) => v as Json);
-  const rej = first.map((v) => v["rejilla"] as { porcentaje: number } | undefined).filter(Boolean) as { porcentaje: number }[];
+  const rej = first.flatMap((v) => Object.keys(v).filter((k) => k.startsWith("rejilla")).map((k) => v[k] as { porcentaje: number }));
   const hist = first.map((v) => (v["interno"] as Json | undefined)?.["distanciaHistograma"]).filter((x): x is number => typeof x === "number");
   const pal = first.map((v) => (v["paletaAlbedo"] as { conformidad: number } | undefined)?.conformidad).filter((x): x is number => typeof x === "number");
   res["estilo"] = {
@@ -193,27 +209,69 @@ async function modoHojas(c: Ctx, res: Json): Promise<void> {
 }
 
 // ---------- parpadeo ----------
-async function runFlicker(c: Ctx, esc: string, reduce: boolean, segundos: number): Promise<FlickerSample[]> {
+type Region = { x: number; y: number; w: number; h: number; excluir?: { x: number; y: number; w: number; h: number } };
+
+/**
+ * Regiones donde se mide el parpadeo (AC-102 / MV-10): 64 × 64 centrada en la luz que
+ * parpadea (`seekFlicker.light` del escenario) y el suelo cerca de Daniel (≤ 96 px de los
+ * pies, sin su sprite). La media del cuadro diluye el episodio bajo el umbral.
+ */
+async function flickerRegions(c: Ctx, esc: string): Promise<{ luz: Region | null; cercaDaniel: Region | null }> {
+  const all = (JSON.parse(readFileSync(resolve("content/capture/escenarios.json"), "utf8")) as { escenarios: Record<string, { seekFlicker?: { light?: string } | null }> }).escenarios;
+  const id = all[esc]?.seekFlicker?.light;
+  const d = await call<Record<string, unknown>>(c.page, "describe");
+  const luces = (d["luces"] as { id: string; x: number; y: number }[] | undefined) ?? [];
+  const l = luces.find((x) => x.id === id) ?? luces.find((x) => (x as { kind?: string }).kind === "emergency");
+  const luz = l ? { x: l.x - 32, y: l.y - 32, w: 64, h: 64 } : null;
+  const dan = d["daniel"] as { feet?: { x: number; y: number } } | null;
+  const pr = toRect(d["player"]);
+  const cercaDaniel = dan?.feet ? { x: dan.feet.x - 96, y: dan.feet.y - 96, w: 192, h: 128, ...(pr ? { excluir: { x: pr[0], y: pr[1], w: pr[2], h: pr[3] } } : {}) } : null;
+  return { luz, cercaDaniel };
+}
+
+async function runFlicker(c: Ctx, esc: string, reduce: boolean, segundos: number): Promise<{ muestras: FlickerSample[]; luz: FlickerSample[]; cerca: FlickerSample[] }> {
   await call(c.page, "set", { reduceFlicker: reduce });
   await call(c.page, "load", esc);
   await call(c.page, "set", { reduceFlicker: reduce });
+  const reg = await flickerRegions(c, esc);
+  const regiones = [reg.luz, reg.cercaDaniel].filter((r): r is Region => r !== null);
   const n = Math.round(segundos / c.dt);
-  const raw = await c.page.evaluate(async (steps) => {
-    const cap = (window as unknown as { __capture: { step: (n: number) => unknown; luma: () => unknown } }).__capture;
-    const out: unknown[] = [];
-    for (let i = 0; i < steps; i++) {
-      await cap.step(1);
-      out.push(await cap.luma());
-    }
-    return out;
-  }, n);
-  return raw.map((v, i) => {
-    if (typeof v === "number") return { t: (i + 1) * c.dt, global: v };
+  const raw = await c.page.evaluate(
+    async ({ steps, regiones }) => {
+      const cap = (window as unknown as { __capture: { step: (n: number) => unknown; luma: (r: unknown) => unknown } }).__capture;
+      const out: unknown[] = [];
+      for (let i = 0; i < steps; i++) {
+        await cap.step(1);
+        out.push(await cap.luma(regiones));
+      }
+      return out;
+    },
+    { steps: n, regiones },
+  );
+  const muestras: FlickerSample[] = [];
+  const luz: FlickerSample[] = [];
+  const cerca: FlickerSample[] = [];
+  raw.forEach((v, i) => {
+    const t = (i + 1) * c.dt;
+    if (typeof v === "number") return void muestras.push({ t, global: v });
     const o = v as Record<string, unknown>;
     const g = (o["global"] ?? o["frame"] ?? o["mean"] ?? o["media"]) as number;
     const b = (o["bloques"] ?? o["blocks"]) as number[] | undefined;
-    return { t: (i + 1) * c.dt, global: g, bloques: b };
+    muestras.push({ t, global: g, bloques: b });
+    const r = (o["regiones"] as number[] | undefined) ?? [];
+    let k = 0;
+    if (reg.luz) luz.push({ t, global: r[k++] ?? 0 });
+    if (reg.cercaDaniel) cerca.push({ t, global: r[k++] ?? 0 });
   });
+  return { muestras, luz, cerca };
+}
+
+function variacion(s: FlickerSample[]): { min: number; max: number; variacionPct: number } | null {
+  if (!s.length) return null;
+  const v = s.map((x) => x.global);
+  const min = Math.min(...v);
+  const max = Math.max(...v);
+  return { min: +min.toFixed(4), max: +max.toFixed(4), variacionPct: +((100 * (max - min)) / Math.max(max, 1e-6)).toFixed(1) };
 }
 
 async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
@@ -231,15 +289,32 @@ async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
   let peorDestellos = 0;
   for (const cs of casos) {
     await safe(c, `parpadeo/${cs.clave}`, async () => {
-      const s = await runFlicker(c, cs.esc, cs.reduce, secs);
+      const { muestras: s, luz, cerca } = await runFlicker(c, cs.esc, cs.reduce, secs);
       const estricto = analyzeFlicker(s, { delta });
       const wcag = analyzeFlicker(s, { delta: 0.1 });
       const brusco = analyzeFlicker(s, { delta, duracionMaxTransicion: 0.2 });
-      const veredicto = judgeFlicker(cs.reduce ? brusco : estricto, { reducido: cs.reduce });
-      out[cs.clave] = { deltaEstricto: delta, estricto: { ...estricto, transiciones: estricto.transiciones.length }, wcag: { destellosPorSegundoMax: wcag.destellosPorSegundoMax, paresWcagPorSegundoMax: wcag.paresWcagPorSegundoMax, episodioMaxS: wcag.episodioMaxS }, transicionesBruscas: brusco.transiciones.length, veredicto };
+      // AC-102: la medida que cuenta es la de la región de la luz (y el suelo junto a Daniel).
+      const zona = luz.length ? analyzeFlicker(luz, { delta }) : null;
+      const zonaBrusco = luz.length ? analyzeFlicker(luz, { delta, duracionMaxTransicion: 0.2 }) : null;
+      const cercaR = cerca.length ? analyzeFlicker(cerca, { delta }) : null;
+      const veredicto = judgeFlicker(cs.reduce ? (zonaBrusco ?? brusco) : (zona ?? estricto), { reducido: cs.reduce });
+      // Fallo cerrado: sin Reducir parpadeo la escena tiene episodios; si la medida no ve ninguno, no mide.
+      if (!cs.reduce && (!zona || zona.episodios.length === 0)) {
+        veredicto.ok = false;
+        veredicto.motivos.push(zona ? "la región de la luz no registra ningún episodio: la medida no ve el parpadeo" : "sin región de la luz (describe().luces)");
+      }
+      out[cs.clave] = {
+        deltaEstricto: delta,
+        estricto: { ...estricto, transiciones: estricto.transiciones.length },
+        wcag: { destellosPorSegundoMax: wcag.destellosPorSegundoMax, paresWcagPorSegundoMax: wcag.paresWcagPorSegundoMax, episodioMaxS: wcag.episodioMaxS },
+        transicionesBruscas: brusco.transiciones.length,
+        zonaLuz: zona ? { episodios: zona.episodios.length, episodioMaxS: zona.episodioMaxS, destellosPorSegundoMax: zona.destellosPorSegundoMax, transicionesBruscas: zonaBrusco?.transiciones.length ?? 0, ...variacion(luz) } : null,
+        cercaDaniel: cercaR ? { episodios: cercaR.episodios.length, episodioMaxS: cercaR.episodioMaxS, destellosPorSegundoMax: cercaR.destellosPorSegundoMax, ...variacion(cerca) } : null,
+        veredicto,
+      };
       if (!cs.reduce) {
-        peorEpisodio = Math.max(peorEpisodio, estricto.episodioMaxS, estricto.peorBloque?.episodioMaxS ?? 0);
-        peorDestellos = Math.max(peorDestellos, estricto.destellosPorSegundoMax, estricto.peorBloque?.destellosPorSegundoMax ?? 0);
+        peorEpisodio = Math.max(peorEpisodio, estricto.episodioMaxS, estricto.peorBloque?.episodioMaxS ?? 0, zona?.episodioMaxS ?? 0, cercaR?.episodioMaxS ?? 0);
+        peorDestellos = Math.max(peorDestellos, estricto.destellosPorSegundoMax, estricto.peorBloque?.destellosPorSegundoMax ?? 0, zona?.destellosPorSegundoMax ?? 0, cercaR?.destellosPorSegundoMax ?? 0);
       }
     });
   }

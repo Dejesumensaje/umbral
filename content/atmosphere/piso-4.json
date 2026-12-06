@@ -1,7 +1,39 @@
-{ "floor": 4, "nombre": "Planta quemada",
-  "ambient": {"color": "#140C0A", "intensity": 0.14},
-  "legibilityColor": "#A8B0B4",
-  "grade": {"lift": [0.05, 0.014, 0.01], "gain": [1, 0.97, 0.92], "shadowTint": [1.1, 0.92, 0.85], "highlightTint": [1, 1, 1], "saturation": 0.7, "highlightSaturation": 1},
-  "fog": {"color": "#4F4747", "density": 0},
-  "particles": "brasas"
+{
+ "floor": 4,
+ "nombre": "Planta quemada",
+ "ambient": {
+  "color": "#140C0A",
+  "intensity": 0.14
+ },
+ "legibilityColor": "#A8B0B4",
+ "grade": {
+  "lift": [
+   0.05,
+   0.014,
+   0.01
+  ],
+  "gain": [
+   1,
+   0.97,
+   0.92
+  ],
+  "shadowTint": [
+   1.1,
+   0.92,
+   0.85
+  ],
+  "highlightTint": [
+   1,
+   1,
+   1
+  ],
+  "saturation": 0.9,
+  "highlightSaturation": 1
+ },
+ "fog": {
+  "color": "#4F4747",
+  "density": 0
+ },
+ "particles": "brasas",
+ "_nota": "Ronda 3: saturación 0,7 → 0,9 para mantener ΔE76 ≥ 11 frente al piso 3 neutro-cálido (ES-106)."
 }

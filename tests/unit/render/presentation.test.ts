@@ -6,7 +6,9 @@ import { pose, rigBounds, walkPhase, type RigParams } from "../../../src/Game/Pr
 import { samplePath } from "../../../src/Game/Presentation/scriptedPath.ts";
 
 const rig = rigJson.rigSustituto as unknown as RigParams;
-const anim = rigJson as unknown as DanielAnimParams;
+const animJson = rigJson as unknown as DanielAnimParams;
+/** Sin `startCell`: la celda del ciclo es la de la fase (tests de selección de celda). */
+const anim: DanielAnimParams = { ...animJson, startCell: {} };
 const [sw, sh] = rigJson.spriteSize as [number, number];
 const [ax, ay] = rigJson.anchor as [number, number];
 
@@ -69,19 +71,31 @@ describe("Daniel desde el atlas", () => {
     expect(cyclePhase(rigJson.cyclePx, rigJson.cyclePx)).toBe(0);
     expect(danielFrame("E", true, 3 * step + 0.1, false, anim)).toEqual({ name: "daniel_caminar_e_3", flipX: false, index: 3 });
   });
-  it("cyclePx por dirección con caída al general (21; N 15; S y lámpara sin valor propio)", () => {
+  it("cyclePx por dirección con caída al general (21; N 15 con y sin lámpara, MV-101; S sin valor propio)", () => {
     expect(rigJson.cyclePx).toBe(21);
     expect(cyclePxFor("E", false, anim)).toBe(21);
     expect(cyclePxFor("W", false, anim)).toBe(21);
     expect(cyclePxFor("N", false, anim)).toBe(15);
     expect(cyclePxFor("S", false, anim)).toBe(21);
-    for (const f of ["N", "E", "S", "W"] as const) expect(cyclePxFor(f, true, anim)).toBe(21);
+    expect(cyclePxFor("N", true, anim)).toBe(15);
+    for (const f of ["E", "S", "W"] as const) expect(cyclePxFor(f, true, anim)).toBe(21);
     // Al norte el ciclo es más corto: a 15 px ya ha dado la vuelta.
     expect(danielFrame("N", true, 15.01, false, anim).index).toBe(0);
     expect(danielFrame("E", true, 15.01, false, anim).index).toBe(5);
     const propio = { ...anim, cyclePxBy: { walkLamp: { E: 42 } } };
     expect(cyclePxFor("E", true, propio)).toBe(42);
     expect(cyclePxFor("E", false, propio)).toBe(21);
+  });
+  it("MV-103: al arrancar al E y al O el ciclo empieza en la celda de paso (startCell 2); N y S en 0", () => {
+    expect(animJson.startCell).toEqual({ E: 2, W: 2 });
+    expect(danielFrame("E", true, 0, false, animJson).name).toBe("daniel_caminar_e_2");
+    expect(danielFrame("W", true, 0, false, animJson)).toMatchObject({ name: "daniel_caminar_e_2", flipX: true });
+    expect(danielFrame("E", true, 0, true, animJson).name).toBe("daniel_caminar_lampara_e_2");
+    expect(danielFrame("N", true, 0, false, animJson).index).toBe(0);
+    expect(danielFrame("S", true, 0, false, animJson).index).toBe(0);
+    // El ciclo sigue completo y en orden desde la celda de arranque.
+    const step = animJson.cyclePx / animJson.framesPerCycle;
+    for (let i = 0; i < 16; i++) expect(danielFrame("E", true, i * step + 0.01, false, animJson).index).toBe((i + 2) % 8);
   });
   it("la velocidad de Daniel no cambia con la animación (MV-3 pendiente de las personas)", () => {
     expect(rigJson.walkSpeedPxPerS).toBe(80);

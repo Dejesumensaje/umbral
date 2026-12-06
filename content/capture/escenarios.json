@@ -123,7 +123,7 @@
    }
   },
   "perf-peor-caso": {
-   "_nota": "Peor caso de coste (AC-06, RD-2): todas las luces de la sala (lights vacío = todas encendidas), lámpara y halo de Daniel, Daniel recorriendo demoPath, parpadeo sin reducir. La medida (content/capture/medicion.json) lo repite en los 5 pisos y en cada calidad: floorGrade y quality de aquí son sólo el valor de partida. tests/unit/perfReport.test.ts comprueba que sigue siendo el peor caso.",
+   "_nota": "Peor caso de coste (AC-06, RD-2): todas las luces de la sala (lights vacío = todas encendidas), lámpara y halo de Daniel, Daniel recorriendo demoPath, parpadeo sin reducir. La medida (content/capture/medicion.json) lo repite en los 5 pisos y en cada calidad: floorGrade y quality de aquí son sólo el valor de partida. tests/unit/perfReport.test.ts comprueba que sigue siendo el peor caso. RD-104 (ronda 3): particulas «completo» = también los emisores de zona mundo (vapor y goteo del piso 3, fuego y pavesas del 4, nieve del 2), que la sala de muestra no declara aún; sin ellos los pisos 3 y 4 no dibujaban ninguna partícula.",
    "floorGrade": 5,
    "lampOn": true,
    "halo": true,
@@ -132,7 +132,8 @@
    "settings": {
     "reduceFlicker": false,
     "quality": "alta"
-   }
+   },
+   "particulas": "completo"
   },
   "worst-case-dark": {
    "floorGrade": 4,
@@ -322,6 +323,18 @@
     "state": "low"
    },
    "flickerVeto": true
+  },
+  "camara-fraccion": {
+   "_nota": "ES-103 / MV-6 (ronda 3): cámara parada en posición fraccionaria en los dos ejes (fracX ≈ −0,4, fracY ≈ 0,48). La captura mide M2 a ×2, DPR 3 y DPR 2,625.",
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 11.3,
+    "y": 7.39,
+    "facing": "E"
+   }
   }
  },
  "demoPath": {

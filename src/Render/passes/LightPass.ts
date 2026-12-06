@@ -8,9 +8,9 @@
 // `lowQualityLightScale`; el cono se hornea mirando al este y se gira en pasos de 90°.
 import { Container, RenderTexture, Sprite, type Renderer } from "pixi.js";
 import { OCC_WALL, type Room } from "../../Game/Content/room.ts";
-import { flickerIntensity } from "../../Game/Systems/flicker.ts";
 import { bleedPolygon, segmentsFromGrid, visibilityPolygon, type Segment } from "../../Game/Systems/visibility.ts";
 import type { Atmosphere, RenderConfig, RenderFrame } from "../config.ts";
+import { roomLightIntensity } from "../lightIntensity.ts";
 import { colorRgb01 } from "../palette.ts";
 import { LightMesh, type LightParams } from "../world/LightMeshes.ts";
 
@@ -187,12 +187,11 @@ export class LightPass {
     return bleedPolygon(visibilityPolygon(cx, cy, this.segments, r), cx, cy, this.cfg.light.wallBleedPx, (k) => k === OCC_WALL);
   }
 
-  /** Intensidad actual de una luz de sala (0 si está apagada). */
+  /** Intensidad actual de una luz de sala (0 si está apagada): `roomLightIntensity` (AC-101). */
   intensityOf(id: string, frame: RenderFrame): number {
     const l = this.roomLights.find((r) => r.id === id);
-    if (!l || frame.lightsOff[id]) return 0;
-    if (l.kind !== "emergency") return l.intensity;
-    return l.intensity * flickerIntensity(frame.timeS, l.seed, this.cfg.light.flicker, frame.settings.reduceFlicker, frame.flickerSuppressed);
+    if (!l) return 0;
+    return roomLightIntensity({ id: l.id, kind: l.kind, intensity: l.intensity, flickerSeed: l.seed }, frame, this.cfg.light.flicker);
   }
 
   private ambientClear(atmos: Atmosphere): [number, number, number, number] {

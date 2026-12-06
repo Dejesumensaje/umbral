@@ -92,31 +92,49 @@ export class KitSource {
     });
   }
 
-  /** Contorno exterior de 1 px de la silueta (para Daniel tapado). La celda crece 1 px por lado. */
-  outline(f: KitFrame): Texture {
+  /**
+   * Contorno exterior doble de la silueta (Daniel tapado, DL-103): el anillo pegado a ella en
+   * `inner` y el siguiente en `outer` (colores 0xRRGGBB). La celda crece 2 px por lado.
+   */
+  outline(f: KitFrame, inner: number, outer: number): Texture {
     return this.derived(
       this.outlines,
       f,
       (rgba, w, h) => {
-        const W = w + 2;
-        const H = h + 2;
+        const G = 2;
+        const W = w + 2 * G;
+        const H = h + 2 * G;
         const on = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && (rgba[(y * w + x) * 4 + 3] ?? 0) >= 128;
-        const out = new Uint8Array(W * H * 4);
+        const ring1 = new Uint8Array(W * H);
+        const at = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H && ring1[y * W + x] === 1;
         for (let y = 0; y < H; y++)
           for (let x = 0; x < W; x++) {
-            const sx = x - 1;
-            const sy = y - 1;
-            if (on(sx, sy)) continue;
-            if (on(sx - 1, sy) || on(sx + 1, sy) || on(sx, sy - 1) || on(sx, sy + 1)) out.fill(255, (y * W + x) * 4, (y * W + x) * 4 + 4);
+            const sx = x - G;
+            const sy = y - G;
+            if (!on(sx, sy) && (on(sx - 1, sy) || on(sx + 1, sy) || on(sx, sy - 1) || on(sx, sy + 1))) ring1[y * W + x] = 1;
+          }
+        const out = new Uint8Array(W * H * 4);
+        const put = (i: number, c: number): void => {
+          out[i * 4] = (c >> 16) & 255;
+          out[i * 4 + 1] = (c >> 8) & 255;
+          out[i * 4 + 2] = c & 255;
+          out[i * 4 + 3] = 255;
+        };
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const i = y * W + x;
+            if (ring1[i]) put(i, inner);
+            else if (!on(x - G, y - G) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) put(i, outer);
           }
         return out;
       },
-      1,
+      2,
+      `${inner}-${outer}`,
     );
   }
 
-  private derived(cache: Map<string, Texture>, f: KitFrame, make: (rgba: Uint8Array, w: number, h: number) => Uint8Array, grow = 0): Texture {
-    const key = f.name;
+  private derived(cache: Map<string, Texture>, f: KitFrame, make: (rgba: Uint8Array, w: number, h: number) => Uint8Array, grow = 0, variant = ""): Texture {
+    const key = variant ? `${f.name}|${variant}` : f.name;
     let t = cache.get(key);
     if (t) return t;
     const rgba = this.rgbaOf(f);

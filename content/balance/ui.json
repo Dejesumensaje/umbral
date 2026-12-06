@@ -10,6 +10,7 @@
     "exitPictogram": "N0",
     "exitFrame": "N0",
     "occlusionOutline": "N7",
+    "occlusionOutlineInner": "N0",
     "lampLens": "W3"
   },
   "selection": { "padPx": 2, "bracketPx": 3, "bracketGapPx": 4, "highContrastGapExtraPx": 1 },
@@ -24,5 +25,5 @@
       "closed": [[6, 4, 2, 8], [11, 4, 2, 8], [16, 4, 2, 8], [5, 7, 14, 2]]
     }
   },
-  "occlusionOutline": { "minCoveredFraction": 0.33, "_nota": "visual-style §3: más de un tercio tapado" }
+  "occlusionOutline": { "minCoveredFraction": 0.33, "_nota": "visual-style §3: más de un tercio tapado. DL-103 (ronda 3): contorno doble, occlusionOutlineInner (N0) pegado a la silueta y occlusionOutline (N7) por fuera, 1 px cada uno: uno de los dos separa sobre un oclusor claro u oscuro." }
 }

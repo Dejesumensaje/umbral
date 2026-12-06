@@ -57,10 +57,33 @@ export interface PropDef {
   /** Posición del ancla del sprite (tiles). */
   x: number;
   y: number;
-  /** Huella sólida [x, y, w, h] en tiles, o null si no bloquea. */
-  footprint: [number, number, number, number] | null;
+  /**
+   * Huella sólida en tiles: un rectángulo [x, y, w, h], una lista de rectángulos (formas no
+   * rectangulares, p. ej. un mostrador en U cuyo hueco es transitable: DL-102), o null si no
+   * bloquea.
+   */
+  footprint: FootprintRect | FootprintRect[] | null;
   occludesLight: boolean;
   sortOffsetPx?: number;
+}
+
+export type FootprintRect = [number, number, number, number];
+
+/** Rectángulos de la huella de un prop (vacío si no bloquea). */
+export function footprintRects(fp: PropDef["footprint"]): FootprintRect[] {
+  if (!fp) return [];
+  return Array.isArray(fp[0]) ? (fp as FootprintRect[]) : [fp as FootprintRect];
+}
+
+/** Caja que envuelve la huella (tiles), o null si no bloquea. */
+export function footprintBounds(fp: PropDef["footprint"]): FootprintRect | null {
+  const rs = footprintRects(fp);
+  if (!rs.length) return null;
+  const x0 = Math.min(...rs.map((r) => r[0]));
+  const y0 = Math.min(...rs.map((r) => r[1]));
+  const x1 = Math.max(...rs.map((r) => r[0] + r[2]));
+  const y1 = Math.max(...rs.map((r) => r[1] + r[3]));
+  return [x0, y0, x1 - x0, y1 - y0];
 }
 
 export interface FloorGrid {
@@ -191,17 +214,20 @@ export function validateRoom(json: unknown, blockTiles = 2): string[] {
       if (typeof p["occludesLight"] !== "boolean") e.push(`prop ${id}: occludesLight no es booleano`);
       const fp = p["footprint"];
       if (fp !== null) {
-        if (!Array.isArray(fp) || fp.length !== 4 || !fp.every(isInt) || (fp[2] as number) < 1 || (fp[3] as number) < 1) e.push(`prop ${id}: footprint debe ser [x, y, w, h] enteros o null`);
-        else {
-          const [fx, fy, fw, fh] = fp as number[] as [number, number, number, number];
-          for (let y = fy; y < fy + fh; y++)
-            for (let x = fx; x < fx + fw; x++) {
-              if (x < 0 || y < 0 || x >= W || y >= H) e.push(`prop ${id}: huella fuera de la sala`);
-              else if (wallSolid(x, y)) e.push(`prop ${id}: huella sobre un muro en (${x}, ${y})`);
-              else if (occupied.has(`${x},${y}`)) e.push(`prop ${id}: huella solapada en (${x}, ${y})`);
-              occupied.add(`${x},${y}`);
-            }
-        }
+        const isRect = (r: unknown): boolean => Array.isArray(r) && r.length === 4 && r.every(isInt) && (r[2] as number) >= 1 && (r[3] as number) >= 1;
+        const rects = Array.isArray(fp) && fp.length > 0 && Array.isArray(fp[0]) ? (fp as unknown[]) : [fp];
+        if (!rects.every(isRect)) e.push(`prop ${id}: footprint debe ser [x, y, w, h] enteros, una lista de ellos o null`);
+        else
+          for (const r of rects) {
+            const [fx, fy, fw, fh] = r as number[] as FootprintRect;
+            for (let y = fy; y < fy + fh; y++)
+              for (let x = fx; x < fx + fw; x++) {
+                if (x < 0 || y < 0 || x >= W || y >= H) e.push(`prop ${id}: huella fuera de la sala`);
+                else if (wallSolid(x, y)) e.push(`prop ${id}: huella sobre un muro en (${x}, ${y})`);
+                else if (occupied.has(`${x},${y}`)) e.push(`prop ${id}: huella solapada en (${x}, ${y})`);
+                occupied.add(`${x},${y}`);
+              }
+          }
       } else if (p["occludesLight"] === true) e.push(`prop ${id}: occludesLight sin huella`);
       return undefined;
     });
@@ -277,15 +303,13 @@ export function parseRoom(json: unknown, blockTiles = 2): Room {
       occluder[i] = solid[i] && def.occludesLight ? OCC_WALL : OCC_NONE;
     }
   }
-  for (const p of data.props) {
-    if (!p.footprint) continue;
-    const [fx, fy, fw, fh] = p.footprint;
-    for (let y = fy; y < fy + fh; y++)
-      for (let x = fx; x < fx + fw; x++) {
-        solid[y * W + x] = 1;
-        if (p.occludesLight) occluder[y * W + x] = OCC_PROP;
-      }
-  }
+  for (const p of data.props)
+    for (const [fx, fy, fw, fh] of footprintRects(p.footprint))
+      for (let y = fy; y < fy + fh; y++)
+        for (let x = fx; x < fx + fw; x++) {
+          solid[y * W + x] = 1;
+          if (p.occludesLight) occluder[y * W + x] = OCC_PROP;
+        }
   for (const b of data.northWalls)
     for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < blockTiles; dx++) northWall[(b.y + dy) * W + b.x + dx] = 1;
   return { data, width: W, height: H, tileIds, solid, occluder, northWall };

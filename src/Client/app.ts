@@ -20,7 +20,7 @@ import type { PathSpec } from "../Game/Presentation/scriptedPath.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../Game/Settings.ts";
 import { NO_FLICKER_VETO, stepFlickerVeto, type FlickerVeto } from "../Game/Systems/flicker.ts";
 import { advanceParticles, createParticles, particleTime, setParticleQuality, stepParticles, type ParticleSystem } from "../Game/Systems/particles.ts";
-import { PARTICULAS_CFG, preajusteDeSala } from "../Render/efectos.ts";
+import { PARTICULAS_CFG, preajusteParaEscena, type ModoParticulas } from "../Render/efectos.ts";
 import type { Atmosphere, DanielConfig, LightConfig, RenderConfig, RenderFrame, UiConfig } from "../Render/config.ts";
 import { Pipeline } from "../Render/Pipeline.ts";
 import { loadKit, proceduralKit, type KitSource } from "../Render/world/KitSource.ts";
@@ -90,13 +90,16 @@ export class App {
   /** Partículas y niebla del piso en curso (se rehacen al cambiar de piso). */
   particles: ParticleSystem | null = null;
   private particlesFloor = -1;
+  /** Emisores de la escena: los de la sala o también las fuentes `mundo` (peor caso, RD-104). */
+  particleMode: ModoParticulas = "sala";
   private particlesT = 0;
   /**
    * Gancho del veto al parpadeo (GDD §4.4): quien gestione transiciones de sala (R-06) o
    * inputs críticos lo pone a true mientras duren. Hoy nadie lo activa salvo las pruebas.
    */
   flickerVetoRequested = false;
-  private flickerVeto: FlickerVeto = NO_FLICKER_VETO;
+  /** Estado del veto (lo avanza `step`; `frame()` lo entrega al render). */
+  flickerVeto: FlickerVeto = NO_FLICKER_VETO;
   private pending: DemoCommand[] = [];
   selectedInteractable: string | null = null;
   device = { width: display.internalWidth, height: display.internalHeight };
@@ -149,7 +152,7 @@ export class App {
   /** Semilla fija por piso: misma escena, mismas partículas. */
   resetParticles(prewarm = true): void {
     const floor = this.curr.floorGrade;
-    const preset = preajusteDeSala(floor);
+    const preset = preajusteParaEscena(floor, this.particleMode);
     const sys = createParticles(PARTICULAS_CFG, preset, floor, this.settings.quality);
     if (prewarm) {
       const ctx = this.particleCtx();
@@ -202,7 +205,7 @@ export class App {
       halo: b.halo,
       lightsOff: b.lightsOff,
       timeS: lerp(a.t, b.t),
-      flickerSuppressed: this.flickerVeto.active,
+      flickerVeto: this.flickerVeto,
       floorGrade: b.floorGrade,
       settings: this.settings,
       selectedInteractable: this.selectedInteractable,

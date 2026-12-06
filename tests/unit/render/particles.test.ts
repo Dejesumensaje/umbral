@@ -208,3 +208,31 @@ describe("partículas: reduceFlicker", () => {
     expect(Math.abs(temblorLuz(s) - before)).toBeLessThan(0.05);
   });
 });
+
+describe("RD-104: la escena de peor caso dibuja partículas en los cinco pisos", () => {
+  it("perf-peor-caso declara los emisores completos y cada piso tiene partículas en la sala tras precalentar", async () => {
+    const escenarios = (await import("../../../content/capture/escenarios.json")).default as unknown as { escenarios: Record<string, { particulas?: string }> };
+    const { preajusteParaEscena, preajusteDeSala } = await import("../../../src/Render/efectos.ts");
+    const lobby = (await import("../../../content/rooms/muestra-lobby.json")).default as unknown as { width: number; height: number };
+    const display = (await import("../../../content/balance/display.json")).default;
+    const modo = escenarios.escenarios["perf-peor-caso"]?.particulas;
+    expect(modo).toBe("completo");
+    const W = lobby.width * display.tileSize;
+    const H = lobby.height * display.tileSize;
+    for (const piso of [1, 2, 3, 4, 5]) {
+      for (const q of ["alta", "baja"] as const) {
+        const preset = preajusteParaEscena(piso, "completo");
+        const s = createParticles(cfg, preset, piso, q);
+        // Cámara centrada en la sala (el recorrido de demostración la cruza entera).
+        const ctx: ParticleCtx = { camX: (W - display.internalWidth) / 2, camY: (H - display.internalHeight) / 2, reduceFlicker: false };
+        run(s, Math.round(preset.precalentarS * cfg.pasoHz), ctx);
+        let dentro = 0;
+        for (let i = 0; i < s.count; i++) if ((s.x[i] as number) >= 0 && (s.y[i] as number) >= 0 && (s.x[i] as number) < W && (s.y[i] as number) < H) dentro++;
+        expect(dentro, `piso ${piso} ${q}`).toBeGreaterThan(0);
+      }
+    }
+    // Lo que fallaba: con sólo los emisores de la sala, los pisos 3 y 4 no tienen ninguno.
+    expect(preajusteDeSala(3).emisores.length).toBe(0);
+    expect(preajusteDeSala(4).emisores.length).toBe(0);
+  });
+});

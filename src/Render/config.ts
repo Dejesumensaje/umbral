@@ -1,5 +1,5 @@
 // Tipos de los datos de balance que consume el render (content/balance, content/atmosphere).
-import type { FlickerParams } from "../Game/Systems/flicker.ts";
+import type { FlickerParams, FlickerVeto } from "../Game/Systems/flicker.ts";
 import type { RigParams } from "../Game/Presentation/rig.ts";
 import type { DanielAnimParams } from "../Game/Presentation/danielAnim.ts";
 import type { CameraSplit } from "../Game/Presentation/camera.ts";
@@ -32,6 +32,31 @@ export interface Beacon {
   minLightHighContrast?: number;
   /** Fracción del radio con el mínimo pleno; si falta, `legibility.beaconInnerFraction`. */
   innerFraction?: number;
+  /** Caída desde la meseta: (1 − t)^falloffExp; si falta, smoothstep (la de la ronda 2). */
+  falloffExp?: number;
+}
+
+/** Línea de contacto clara (DL-101): 1 px del lado del suelo junto a muros y props con huella. */
+export interface ContactLineLight {
+  /** Tono (ID de paleta); su luminancia la fija `targetRatio`. */
+  color: string;
+  /** Razón WCAG que debe dar la línea frente al suelo contiguo… */
+  targetRatio: number;
+  /** …con este brillo de pantalla simulado (luminancia × brillo; 1 = pleno). */
+  brightness: number;
+  /** Tope de luminancia de la línea. */
+  maxLuminance: number;
+  /** Luminancia de la línea oscura (N0 sin iluminar, o contorno N0 del arte). */
+  darkLuminance: number;
+  /**
+   * Brillo con el que se elige entre línea clara y oscura (donde las dos separan igual). Con
+   * 1 el cambio cae donde ambas dan la mayor razón a brillo pleno: el tramado de la luz no
+   * puede alternarlas en un mismo borde por debajo del mínimo.
+   */
+  switchBrightness: number;
+  /** Radio (desde los pies de Daniel) con la línea plena y ancho del borde tramado. */
+  radiusPx: number;
+  fadePx: number;
 }
 
 export interface LightConfig {
@@ -74,7 +99,7 @@ export interface LightConfig {
     /** Color de la luz que añaden las balizas (se normaliza a luminancia 1). */
     beaconColor: string;
     /** Línea de contacto bajo los objetos altos: color y opacidad (0 = sin línea). */
-    contactLine: { color: string; alpha: number };
+    contactLine: { color: string; alpha: number; light?: ContactLineLight };
     playerBeacon: Beacon;
     /** Suelo más claro pegado a Daniel (su silueta se lee contra él). */
     playerCoreBeacon: Beacon;
@@ -97,7 +122,10 @@ export interface UiConfig {
     exitPanel: string;
     exitPictogram: string;
     exitFrame: string;
+    /** Contorno de oclusión doble (DL-103): anillo exterior… */
     occlusionOutline: string;
+    /** …e interior, pegado a la silueta. */
+    occlusionOutlineInner: string;
     lampLens: string;
   };
   selection: { padPx: number; bracketPx: number; bracketGapPx: number; highContrastGapExtraPx: number };
@@ -147,8 +175,11 @@ export interface RenderFrame {
   halo: boolean;
   lightsOff: Readonly<Record<string, boolean>>;
   timeS: number;
-  /** Veto al parpadeo (transición de sala o input crítico, GDD §4.4): las luces quedan en su base. */
-  flickerSuppressed: boolean;
+  /**
+   * Veto al parpadeo (transición de sala o input crítico, GDD §4.4): las luces quedan en su
+   * base (en modo reducido, vuelven a ella por una rampa). Ver `roomLightIntensity`.
+   */
+  flickerVeto: Readonly<FlickerVeto>;
   floorGrade: number;
   settings: Settings;
   selectedInteractable: string | null;

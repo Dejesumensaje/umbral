@@ -1,4 +1,4 @@
-// AC-01 / AC-05 / AC-06 (lógica pura): balizas de luz mínima, marca de selección y señal de
+// AC-01 / AC-05 (lógica pura): balizas de luz mínima, marca de selección y señal de
 // salida. Los píxeles los mide la captura; aquí se fijan las reglas que no dependen del GPU.
 import { describe, expect, it } from "vitest";
 import display from "../../../content/balance/display.json";
@@ -6,7 +6,7 @@ import lightJson from "../../../content/balance/light.json";
 import uiJson from "../../../content/balance/ui.json";
 import type { LightConfig, UiConfig } from "../../../src/Render/config.ts";
 import { colorRgb01 } from "../../../src/Render/palette.ts";
-import { ambientFloor, exitSign, frameBeacons, MAX_BEACONS, selectionMark, selectionPulse } from "../../../src/Render/legibility.ts";
+import { ambientFloor, contactLineFloorMin, contactLineLuminance, contrastRatio, exitSign, frameBeacons, MAX_BEACONS, selectionMark, selectionPulse } from "../../../src/Render/legibility.ts";
 
 const leg = (lightJson as unknown as LightConfig).legibility;
 const ui = uiJson as unknown as UiConfig;
@@ -50,12 +50,40 @@ describe("balizas de luz mínima", () => {
     for (const b of bs) expect(b.x).toBe(player.x);
   });
 
-  it("DL-1: la luz de lectura es plena hasta ≥ 3 tiles de Daniel en las cuatro direcciones", () => {
+  it("ES-101 / DL-105: la luz de lectura es un charco (meseta ≤ 48 px, radio ≤ 100 px), no un disco", () => {
     const b = frameBeacons({ player, interactable: null, exit: null, highContrast: false }, leg)[0];
     if (!b) throw new Error("sin baliza");
-    const plena = b.radiusPx * b.innerFraction;
-    // El centro va desplazado (offsetYPx) hacia el torso: se descuenta en vertical.
-    expect(plena - Math.abs(leg.playerBeacon.offsetYPx ?? 0)).toBeGreaterThanOrEqual(3 * TILE);
+    expect(b.radiusPx * b.innerFraction).toBeLessThanOrEqual(48);
+    expect(b.radiusPx).toBeLessThanOrEqual(100);
+    const core = leg.playerCoreBeacon;
+    expect(core.radiusPx).toBeLessThanOrEqual(b.radiusPx);
+    // DL-106: la baliza de salida se limita al marco de la señal.
+    expect(leg.exitBeacon.radiusPx).toBeLessThanOrEqual(16);
+  });
+
+  it("DL-101: la línea de contacto doble separa ≥ 3:1 a brillo pleno sobre cualquier suelo", () => {
+    const l = leg.contactLine.light!;
+    const fMin = contactLineFloorMin(l);
+    expect(fMin).toBeGreaterThan(0);
+    for (let f = 0.005; f <= 0.9; f += 0.005) {
+      const t = contactLineLuminance(f, l);
+      // Suelo oscuro: línea clara; suelo claro: la línea oscura (N0) separa más.
+      const best = t === null ? contrastRatio(f, l.darkLuminance) : contrastRatio(t, f);
+      expect(best, `suelo ${f.toFixed(3)}`).toBeGreaterThanOrEqual(3);
+      expect(t === null).toBe(f >= fMin);
+    }
+    // Con el brillo simulado (50 %), la clara da la razón objetivo mientras no toca su tope.
+    const f = 0.05;
+    expect(contrastRatio(contactLineLuminance(f, l)!, f, l.brightness)).toBeCloseTo(Math.min(l.targetRatio, contrastRatio(l.maxLuminance, f, l.brightness)), 6);
+  });
+
+  it("DL-101: la lectura a ≤ 3 tiles sale de la línea de contacto clara, que cubre los 3 tiles", () => {
+    const l = leg.contactLine.light;
+    if (!l) throw new Error("sin línea de contacto clara");
+    expect(l.radiusPx).toBeGreaterThanOrEqual(3 * TILE);
+    expect(l.targetRatio).toBeGreaterThanOrEqual(3);
+    expect(l.brightness).toBeGreaterThan(0);
+    expect(l.brightness).toBeLessThanOrEqual(1);
   });
 
   it("DL-5: la baliza de Daniel sube hacia la cabeza (≥ 8 px) o tiene radio ≥ 40", () => {
@@ -123,7 +151,7 @@ describe("marca de selección (AC-05)", () => {
   });
 });
 
-describe("señal de salida (AC-06, DL-2)", () => {
+describe("señal de salida (AC-01, DL-2; AC-109: antes mal etiquetado AC-06)", () => {
   it("≥ 24 × 16 px con marco de 2 px y panel pleno", () => {
     const s = exitSign({ x: 200, y: 40, open: true }, ui);
     expect(s.frame.w).toBeGreaterThanOrEqual(24);

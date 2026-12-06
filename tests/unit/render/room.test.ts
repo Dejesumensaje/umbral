@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import kitAtlas from "../../../assets/atlas/kit-piso-1.json";
 import display from "../../../content/balance/display.json";
 import lobby from "../../../content/rooms/muestra-lobby.json";
-import { floorCellAt, isSolidAt, isWallAt, OCC_PROP, OCC_WALL, parseRoom, validateRoom } from "../../../src/Game/Content/room.ts";
+import { floorCellAt, footprintBounds, footprintRects, isSolidAt, isWallAt, OCC_PROP, OCC_WALL, parseRoom, validateRoom } from "../../../src/Game/Content/room.ts";
 
 const B = display.northWallBlockTiles;
 const clone = (): Record<string, unknown> => structuredClone(lobby) as Record<string, unknown>;
@@ -25,14 +25,33 @@ describe("sala de muestra (esquema v2)", () => {
     const col = r.data.props.find((p) => p.id === "columna-1");
     const sofa = r.data.props.find((p) => p.id === "sofa");
     expect(col?.footprint && sofa?.footprint).toBeTruthy();
-    const [cx, cy] = col!.footprint!;
-    const [sx, sy] = sofa!.footprint!;
+    const [cx, cy] = footprintBounds(col!.footprint)!;
+    const [sx, sy] = footprintBounds(sofa!.footprint)!;
     expect(isSolidAt(r, cx, cy)).toBe(true);
     expect(isWallAt(r, cx, cy)).toBe(false);
     expect(r.occluder[cy * r.width + cx]).toBe(OCC_PROP);
     expect(isSolidAt(r, sx, sy)).toBe(true);
     expect(r.occluder[sy * r.width + sx]).toBe(0);
     expect(r.occluder[0]).toBe(OCC_WALL);
+  });
+
+  it("DL-102: el hueco de la U del mostrador es transitable; las alas y el frente bloquean", () => {
+    const r = parseRoom(lobby, B);
+    const m = r.data.props.find((p) => p.id === "mostrador")!;
+    expect(footprintRects(m.footprint).length).toBeGreaterThan(1);
+    expect(footprintBounds(m.footprint)).toEqual([2, 5, 4, 2]);
+    expect(isSolidAt(r, 3, 5)).toBe(false);
+    expect(isSolidAt(r, 4, 5)).toBe(false);
+    for (const [x, y] of [[2, 5], [5, 5], [2, 6], [3, 6], [4, 6], [5, 6]] as const) expect(isSolidAt(r, x, y), `${x},${y}`).toBe(true);
+  });
+
+  it("huella como lista de rectángulos: valida enteros y solapes", () => {
+    const j = clone();
+    const props = j["props"] as { id: string; footprint: unknown }[];
+    props.find((p) => p.id === "mostrador")!.footprint = [[2, 5, 1, 1], [2, 5, 1, 1]];
+    expect(validateRoom(j, B).some((e) => e.includes("solapada"))).toBe(true);
+    props.find((p) => p.id === "mostrador")!.footprint = [[2, 5, 1.5, 1]];
+    expect(validateRoom(j, B).some((e) => e.includes("footprint debe ser"))).toBe(true);
   });
 
   it("los pasos entre props miden al menos 2 tiles (del spawn a la puerta de la mampara)", () => {

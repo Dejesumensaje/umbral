@@ -6,7 +6,7 @@
 // En paralelo mantiene la capa de BASES: las mismas siluetas teñidas con la Y de su base,
 // para que la composición ilumine cada objeto alto con la luz del suelo delante de él.
 import { Container, RenderTexture, Sprite, Texture, type Renderer } from "pixi.js";
-import { isWallAt, type Room } from "../../Game/Content/room.ts";
+import { footprintBounds, isWallAt, type Room } from "../../Game/Content/room.ts";
 import { danielFrame } from "../../Game/Presentation/danielAnim.ts";
 import { pose, walkPhase, type RigPart } from "../../Game/Presentation/rig.ts";
 import type { RenderConfig, RenderFrame } from "../config.ts";
@@ -56,14 +56,18 @@ export class RectPool {
  * `sampleX` null → cada columna del sprite lee su propia X (caras de muro); un número → todo
  * el sprite lee la luz en ese punto y en sondas alrededor de la huella (props: no se
  * sombrean a sí mismos). `southOnly` (Daniel) → sólo el suelo delante de los pies: su
- * propio cono no lo ilumina.
+ * propio cono no lo ilumina. `blocks` (bit 5 de R) → el objeto es un obstáculo (muro norte
+ * o prop con huella sólida): la composición le dibuja la línea de contacto clara (DL-101).
  */
-export function encodeBase(baseY: number, sampleX: number | null, southOnly = false): number {
+export function encodeBase(baseY: number, sampleX: number | null, southOnly = false, blocks = false): number {
   const y = Math.max(0, Math.min(4095, Math.round(baseY)));
-  const flags = (sampleX === null ? 128 : 0) | (southOnly ? 64 : 0);
+  const flags = (sampleX === null ? 128 : 0) | (southOnly ? 64 : 0) | (blocks ? BASE_BLOCKS : 0);
   const bx = sampleX === null ? 0 : ((Math.round(sampleX) % 256) + 256) % 256;
   return (((y >> 8) | flags) << 16) | ((y & 255) << 8) | bx;
 }
+
+/** Bit 5 de R en la capa de bases: obstáculo (huella sólida). */
+export const BASE_BLOCKS = 32;
 
 export interface Placed {
   id: string;
@@ -77,6 +81,8 @@ export interface Placed {
   baseY: number;
   /** X donde se lee la luz (null = la de cada columna). */
   sampleX: number | null;
+  /** Obstáculo: tiene huella sólida (muros norte, props con `footprint`). */
+  blocks: boolean;
 }
 
 export interface DanielDraw {
@@ -201,7 +207,7 @@ export class RoomView {
     const b = new Sprite(this.kit.silhouette(p.frame));
     b.position.set(p.x, p.y);
     b.zIndex = p.z;
-    b.tint = encodeBase(p.baseY, p.sampleX);
+    b.tint = encodeBase(p.baseY, p.sampleX, false, p.blocks);
     this.baseSorted.addChild(b);
   }
 
@@ -211,24 +217,24 @@ export class RoomView {
     for (const b of r.data.northWalls) {
       const f = this.kit.frame(b.frame);
       const bottom = (b.y + 2) * T;
-      this.add({ id: `muro:${b.x},${b.y}`, kind: "muro-norte", frame: f, x: b.x * T, y: bottom - f.h, z: bottom, baseY: bottom, sampleX: null });
+      this.add({ id: `muro:${b.x},${b.y}`, kind: "muro-norte", frame: f, x: b.x * T, y: bottom - f.h, z: bottom, baseY: bottom, sampleX: null, blocks: true });
       this.wallFaces.push({ x: b.x * T, y: bottom - f.h, w: f.w, h: f.h });
     }
     for (const p of r.data.props) {
-      const fp = p.footprint;
+      const fp = footprintBounds(p.footprint);
       // Pista para el sustituto: huella + medio tile de alto, ancla en la base.
       const hint = fp ? { w: fp[2] * T, h: fp[3] * T + T / 2, anchorX: Math.round((p.x - fp[0]) * T), anchorY: fp[3] * T + T / 2 - 1 } : undefined;
       const f = this.kit.frame(p.sprite, hint);
       const ax = Math.round(p.x * T);
       const ay = Math.round(p.y * T);
-      this.add({ id: p.id, kind: "prop", frame: f, x: ax - f.anchorX, y: ay - f.anchorY, z: ay + (p.sortOffsetPx ?? 0), baseY: ay, sampleX: ax });
+      this.add({ id: p.id, kind: "prop", frame: f, x: ax - f.anchorX, y: ay - f.anchorY, z: ay + (p.sortOffsetPx ?? 0), baseY: ay, sampleX: ax, blocks: fp !== null });
     }
     for (const e of r.data.entities) {
       if (e.kind !== "interactable" || !e.sprite) continue;
       const f = this.kit.frame(e.sprite);
       const ax = Math.round(e.x * T);
       const ay = Math.round(e.y * T);
-      this.add({ id: e.id, kind: "interactuable", frame: f, x: ax - f.anchorX, y: ay - f.anchorY, z: ay + (e.sortOffsetPx ?? 0), baseY: ay, sampleX: ax });
+      this.add({ id: e.id, kind: "interactuable", frame: f, x: ax - f.anchorX, y: ay - f.anchorY, z: ay + (e.sortOffsetPx ?? 0), baseY: ay, sampleX: ax, blocks: false });
     }
   }
 

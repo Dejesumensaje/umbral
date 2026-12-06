@@ -129,12 +129,8 @@
    "sprite": "mostrador",
    "x": 4,
    "y": 7,
-   "footprint": [
-    2,
-    5,
-    4,
-    2
-   ],
+   "_footprint": "DL-102 (ronda 3): la U del mostrador se abre al norte; su hueco (celdas 3,5 y 4,5) se dibuja como baldosa y es transitable. Sólo bloquean las alas y el frente.",
+   "footprint": [[2, 5, 1, 1], [5, 5, 1, 1], [2, 6, 4, 1]],
    "occludesLight": false
   },
   {

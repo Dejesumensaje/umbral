@@ -30,3 +30,15 @@ export function preajusteDePiso(piso: number): PreajusteDef {
   if (!p) throw new Error(`efectos.json: no hay preajuste para el piso ${piso}`);
   return p;
 }
+
+/**
+ * Qué emisores lleva una escena: `sala` (los del juego: zona `vista` y niebla) o `completo`
+ * (también las fuentes de zona `mundo`: vapor, goteo, fuego, pavesas, nieve). La escena de
+ * peor caso de coste usa `completo` (RD-104): sin ellas los pisos 3 y 4 no dibujaban ninguna
+ * partícula y su coste no entraba en la medida.
+ */
+export type ModoParticulas = "sala" | "completo";
+
+export function preajusteParaEscena(piso: number, modo: ModoParticulas): PreajusteDef {
+  return modo === "completo" ? preajusteDePiso(piso) : preajusteDeSala(piso);
+}

@@ -3,9 +3,10 @@
 // la viñeta y, encima, la capa emisiva sin iluminar:
 // marca del interactuable seleccionado, señal de salida (sustituto del motor) y contorno de
 // Daniel cuando un objeto de delante lo tapa.
-import { Container, RenderTexture, Sprite, UniformGroup, type Renderer, type Shader, type Texture } from "pixi.js";
+import { BufferImageSource, Container, RenderTexture, Sprite, Texture, UniformGroup, type Renderer, type Shader } from "pixi.js";
+import { isWallAt } from "../../Game/Content/room.ts";
 import type { Atmosphere, RenderConfig, RenderFrame } from "../config.ts";
-import { exitSign, frameBeacons, ambientFloor, selectionMark, selectionPulse } from "../legibility.ts";
+import { exitSign, frameBeacons, ambientFloor, selectionMark, selectionPulse, contactLineFloorMin, srgbToLinear } from "../legibility.ts";
 import { colorRgb01, pal } from "../palette.ts";
 import compositeFrag from "../shaders/composite.frag?raw";
 import vignetteFrag from "../shaders/vignette.frag?raw";
@@ -24,6 +25,7 @@ export class CompositePass {
   private readonly uniforms: UniformGroup;
   private readonly mesh;
   private view: RoomView | null = null;
+  private walls: Texture = Texture.WHITE;
   /** Último estado de la capa emisiva (para describe()). */
   outlineVisible = false;
 
@@ -73,11 +75,18 @@ export class CompositePass {
       uBeaconInner: { value: new Float32Array(4), type: "vec4<f32>" },
       uBeaconColor: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
       uContact: { value: new Float32Array(4), type: "vec4<f32>" },
+      uBeaconExp: { value: new Float32Array(4), type: "vec4<f32>" },
+      uLineLight: { value: new Float32Array(4), type: "vec4<f32>" },
+      uLineGate: { value: new Float32Array(4), type: "vec4<f32>" },
+      uLineTint: { value: new Float32Array(3), type: "vec3<f32>" },
+      uWallsInfo: { value: new Float32Array([1, 1, cfg.display.tileSize]), type: "vec3<f32>" },
+      uVignette: { value: new Float32Array(3), type: "vec3<f32>" },
+      uVignetteGain: { value: 1, type: "f32" },
     });
     this.mesh = quadMesh(
       "umbral-composite",
       compositeFrag,
-      { uAlbedo: albedo.source, uLight: light.source, uBase: base.source, compositeUniforms: this.uniforms },
+      { uAlbedo: albedo.source, uLight: light.source, uBase: base.source, uWalls: this.walls.source, compositeUniforms: this.uniforms },
       quadGeometry(0, 0, rtW, rtH),
     );
     this.root.addChild(this.mesh);
@@ -94,6 +103,15 @@ export class CompositePass {
 
   setRoom(view: RoomView): void {
     this.view = view;
+    // Máscara de celdas de muro (1 texel por celda) para la línea de contacto clara.
+    const r = view.room;
+    const data = new Uint8Array(r.width * r.height * 4);
+    for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (isWallAt(r, x, y)) data.fill(255, (y * r.width + x) * 4, (y * r.width + x) * 4 + 4);
+    const old = this.walls;
+    this.walls = new Texture({ source: new BufferImageSource({ resource: data, width: r.width, height: r.height, scaleMode: "nearest", label: "muros-sala" }) });
+    (this.mesh.shader as Shader).resources["uWalls"] = this.walls.source;
+    if (old !== Texture.WHITE) old.destroy(true);
+    (this.uniforms.uniforms["uWallsInfo"] as Float32Array).set([r.width, r.height, this.cfg.display.tileSize]);
   }
 
   setLightSource(light: RenderTexture): void {
@@ -128,6 +146,14 @@ export class CompositePass {
     (u["uBeaconColor"] as Float32Array).set(bcol.map((c) => c / bl));
     const cl = colorRgb01(leg.contactLine.color);
     (u["uContact"] as Float32Array).set([cl[0], cl[1], cl[2], leg.contactLine.alpha]);
+    const ll = leg.contactLine.light;
+    if (ll) {
+      (u["uLineLight"] as Float32Array).set([ll.targetRatio, ll.brightness, ll.maxLuminance, contactLineFloorMin(ll)]);
+      (u["uLineGate"] as Float32Array).set([Math.round(frame.player.x), Math.round(frame.player.y), ll.radiusPx, ll.fadePx]);
+      const tint = colorRgb01(ll.color).map(srgbToLinear) as [number, number, number];
+      const tl = Math.max(1e-6, 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2]);
+      (u["uLineTint"] as Float32Array).set(tint.map((c) => c / tl));
+    } else (u["uLineLight"] as Float32Array).fill(0);
 
     const view = this.view;
     const room = view?.room ?? null;
@@ -149,6 +175,7 @@ export class CompositePass {
       if (b) arr.set([b.x, b.y, b.radiusPx, b.minLight]);
       else arr.fill(0);
       (u["uBeaconInner"] as Float32Array)[i] = b?.innerFraction ?? 0;
+      (u["uBeaconExp"] as Float32Array)[i] = b?.falloffExp ?? 0;
     }
     if (daniel) {
       (u["uPlayerBox"] as Float32Array).set([daniel.box.x, daniel.box.y, daniel.box.x + daniel.box.w, daniel.box.y + daniel.box.h]);
@@ -173,6 +200,8 @@ export class CompositePass {
     const vu = this.vignetteUniforms.uniforms as Record<string, unknown>;
     (vu["uVignette"] as Float32Array).set([L.vignette.innerRadius, L.vignette.outerRadius, frame.flat ? 0 : L.vignette.maxDarken]);
     vu["uAspectGain"] = L.vignette.radiusGain;
+    (u["uVignette"] as Float32Array).set(vu["uVignette"] as Float32Array);
+    u["uVignetteGain"] = L.vignette.radiusGain;
     this.vignetteUniforms.update();
     u["uGrainAmount"] = low ? 0 : L.grain.amount;
     u["uGrainSeed"] = frame.settings.reduceFlicker ? 0 : Math.floor(frame.timeS * L.grain.fps) % 997;
@@ -202,15 +231,17 @@ export class CompositePass {
       }
       // Contorno de Daniel si más de una fracción de su silueta queda detrás de algo.
       if (daniel?.frame && view && daniel.covered >= UI.occlusionOutline.minCoveredFraction) {
-        const tex: Texture = view.kit.outline(daniel.frame);
+        // Contorno doble (DL-103): N0 pegado a la silueta y N7 por fuera; uno de los dos da
+        // contraste sobre un oclusor claro u oscuro. Los colores van en la textura.
+        const tex: Texture = view.kit.outline(daniel.frame, pal(C.occlusionOutlineInner), pal(C.occlusionOutline));
         const o = this.outline;
         o.texture = tex;
         const [ax, ay] = this.cfg.daniel.anchor;
-        // La textura de contorno crece 1 px por lado: el ancla se desplaza 1 px.
-        o.anchor.set((ax + 1) / tex.width, (ay + 1) / tex.height);
+        // La textura de contorno crece 2 px por lado: el ancla se desplaza 2 px.
+        o.anchor.set((ax + 2) / tex.width, (ay + 2) / tex.height);
         o.position.set(daniel.x, daniel.y);
         o.scale.x = daniel.flipX ? -1 : 1;
-        o.tint = pal(C.occlusionOutline);
+        o.tint = 0xffffff;
         o.visible = true;
         this.outlineVisible = true;
       }

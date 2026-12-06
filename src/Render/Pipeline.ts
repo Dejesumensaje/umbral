@@ -5,7 +5,8 @@
 //   3 sceneRT   ← composición con luz, bandas, gradación y grano
 //   3b sceneRT  ← niebla y partículas del preajuste del piso (sin limpiar)
 //   3c sceneRT  ← viñeta + capa emisiva sin iluminar (marcas, señal de salida, contorno)
-//   5 canvas    ← sharp-bilinear con la fracción de cámara
+//   5 canvas    ← escala entera: vecino más cercano con la fracción redondeada a px físicos;
+//                 escala fraccionaria: sharp-bilinear con la fracción de cámara
 // La pasada 4 (uiRT) no existe aún: no hay HUD en R-03 v1.
 //
 // Calidad `baja` (RD-7): luz como gradientes horneados sin oclusión ni polígonos, a media
@@ -19,6 +20,7 @@ import type { Atmosphere, RenderConfig, RenderFrame } from "./config.ts";
 import { pal, intToRgb01 } from "./palette.ts";
 import { PARTICULAS_CFG } from "./efectos.ts";
 import { exitSign } from "./legibility.ts";
+import { presentFraction } from "./presentFraction.ts";
 import { CompositePass } from "./passes/CompositePass.ts";
 import { FogPass } from "./passes/FogPass.ts";
 import { ParticlePass, type Claro } from "./passes/ParticlePass.ts";
@@ -180,7 +182,10 @@ export class Pipeline {
     this.renderScene(frame);
     const low = frame.settings.quality === "baja";
     const rect = low ? this.presentRectInt : this.presentRect;
-    this.present.render(rect, low ? 0 : frame.cam.fracX, low ? 0 : frame.cam.fracY, [...intToRgb01(pal("N0")), 1], low);
+    // ES-103: con escala entera la fracción de cámara se redondea a píxeles físicos y se
+    // presenta por vecino más cercano (nunca se mezclan filas ni columnas de arte).
+    const f = low ? { fracX: 0, fracY: 0, nearest: true } : presentFraction(frame.cam.fracX, frame.cam.fracY, rect.scale);
+    this.present.render(rect, f.fracX, f.fracY, [...intToRgb01(pal("N0")), 1], f.nearest);
     this.lastFrame.passes++;
     this.lastFrame.presentPixels = rect.w * rect.h;
   }

@@ -10,6 +10,11 @@ export interface DanielAnimParams {
   /** Avance por ciclo propio de una dirección, por variante; lo ausente usa `cyclePx`. */
   cyclePxBy?: { walk?: Partial<ByFacing<number>>; walkLamp?: Partial<ByFacing<number>> };
   framesPerCycle: number;
+  /**
+   * Celda con la que arranca cada dirección al echar a andar (MV-103): el ciclo se desplaza
+   * esas celdas. Lo ausente empieza en 0 (contacto del pie adelantado).
+   */
+  startCell?: Partial<ByFacing<number>>;
   frames: {
     /** Plantilla con `{i}` para el índice de celda. */
     walk: ByFacing<string>;
@@ -64,14 +69,17 @@ function hasWalkLamp(facing: Facing, p: DanielAnimParams, has: HasFrame): boolea
 
 /**
  * Celda de Daniel. `distancePx` es lo andado desde la última parada (la fase vuelve a la
- * celda 0, el contacto del pie adelantado, cada vez que arranca). `has` permite caer a las
+ * celda `startCell` de la dirección —0, el contacto del pie adelantado, si no hay— cada vez
+ * que arranca). `has` permite caer a las
  * celdas anteriores mientras el atlas no traiga las nuevas.
  */
 export function danielFrame(facing: Facing, moving: boolean, distancePx: number, lampOn: boolean, p: DanielAnimParams, has: HasFrame = () => true): DanielFrame {
   const f = p.frames;
   if (moving) {
     const lamp = lampOn && hasWalkLamp(facing, p, has);
-    const index = walkFrameIndex(distancePx, { cyclePx: cyclePxFor(facing, lamp, p), framesPerCycle: p.framesPerCycle });
+    const n = p.framesPerCycle;
+    const start = ((Math.round(p.startCell?.[facing] ?? 0) % n) + n) % n;
+    const index = (walkFrameIndex(distancePx, { cyclePx: cyclePxFor(facing, lamp, p), framesPerCycle: n }) + start) % n;
     if (lamp) return { name: walkName((f.walkLamp as ByFacing<string>)[facing], index), flipX: f.walkLampFlipX?.[facing] ?? f.walkFlipX[facing], index };
     return { name: walkName(f.walk[facing], index), flipX: f.walkFlipX[facing], index };
   }

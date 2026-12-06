@@ -28,6 +28,11 @@ export interface FlickerParams {
     depth: number;
     /** Duración de la caída suave, centrada en el episodio. */
     durationS: number;
+    /**
+     * Pendiente (intensidad/s) con la que la luz vuelve a su base cuando se pide el veto en
+     * mitad de una caída suave (MV-106): sin escalón y en ≤ depth / vetoRampPerS segundos.
+     */
+    vetoRampPerS: number;
   };
   limits: {
     /** Cambio de intensidad que cuenta como transición (WCAG: 10 %). */
@@ -123,13 +128,15 @@ export function flickerVetoUntil(t: number, seed: number, p: FlickerParams, redu
 }
 
 export interface FlickerVeto {
-  /** true mientras las luces deben quedar en su base. */
+  /** true mientras las luces deben quedar en su base (o volviendo a ella, en modo reducido). */
   active: boolean;
   /** Instante en que acaba la última variación en curso vista (informativo). */
   holdUntil: number;
+  /** Instante en que se activó el veto (inicio de la rampa en modo reducido). */
+  since: number;
 }
 
-export const NO_FLICKER_VETO: Readonly<FlickerVeto> = { active: false, holdUntil: -Infinity };
+export const NO_FLICKER_VETO: Readonly<FlickerVeto> = { active: false, holdUntil: -Infinity, since: -Infinity };
 
 /**
  * Avanza el veto un paso. `requested` = hay transición de sala o input crítico en `t`.
@@ -137,17 +144,32 @@ export const NO_FLICKER_VETO: Readonly<FlickerVeto> = { active: false, holdUntil
  * de las luces (`seeds`) esté en mitad de un episodio: sólo se suelta en un instante en el
  * que todas están en su base, así que soltarlo nunca produce un cambio.
  *
- * Entrada del veto: en modo normal es inmediata (si cae dentro de un episodio, la luz
- * vuelve a su base de golpe: una transición, y el destello se acaba). En modo reducido no
- * se corta una caída suave ya empezada —cortarla sería justo el cambio brusco que ese modo
- * prohíbe—: el veto entra cuando todas las luces están en su base y cubre las siguientes.
+ * Entrada del veto: inmediata en los dos modos. En modo normal la luz vuelve a su base de
+ * golpe (una transición, y el destello se acaba). En modo reducido no se corta la caída
+ * suave —sería justo el cambio brusco que ese modo prohíbe—: la luz sube a su base por una
+ * rampa (`vetoedFlickerIntensity`, MV-106 / AC-106) en vez de esperar a que la caída acabe.
  */
 export function stepFlickerVeto(prev: FlickerVeto, requested: boolean, t: number, seeds: readonly number[], p: FlickerParams, reduceFlicker: boolean): FlickerVeto {
   let hold = t;
   for (const s of seeds) hold = Math.max(hold, flickerVetoUntil(t, s, p, reduceFlicker));
   const midEpisode = hold > t;
-  if (requested) return { active: prev.active || !reduceFlicker || !midEpisode, holdUntil: hold };
-  return { active: prev.active && midEpisode, holdUntil: hold };
+  const active = requested || (prev.active && midEpisode);
+  return { active, holdUntil: hold, since: active ? (prev.active ? prev.since : t) : -Infinity };
+}
+
+/**
+ * Intensidad de una luz con parpadeo bajo el veto (`veto` de `stepFlickerVeto`). Sin veto,
+ * `flickerIntensity`. Con veto en modo normal, la base. Con veto en modo reducido, la caída
+ * suave queda acotada por debajo por una rampa que parte de la intensidad que tenía la luz
+ * al activarse el veto y sube a `reduced.vetoRampPerS`: la luz llega a su base en
+ * ≤ depth / vetoRampPerS s y su pendiente nunca pasa de la mayor de las dos.
+ */
+export function vetoedFlickerIntensity(t: number, seed: number, p: FlickerParams, reduceFlicker: boolean, veto: Readonly<FlickerVeto>): number {
+  if (!veto.active) return flickerIntensity(t, seed, p, reduceFlicker);
+  if (!reduceFlicker) return p.baseIntensity;
+  const since = Math.min(veto.since, t);
+  const ramp = flickerIntensity(since, seed, p, true) + p.reduced.vetoRampPerS * (t - since);
+  return Math.min(p.baseIntensity, Math.max(flickerIntensity(t, seed, p, true), ramp));
 }
 
 /**

@@ -33,6 +33,8 @@ interface Scenario {
   followPath: boolean;
   /** Veto al parpadeo activo (como durante una transición de sala). */
   flickerVeto: boolean;
+  /** Emisores: los de la sala (por defecto) o también las fuentes `mundo` (RD-104). */
+  particulas?: "sala" | "completo";
 }
 
 type ScenarioPatch = Partial<Omit<Scenario, "settings">> & { settings?: Partial<Settings> };
@@ -116,6 +118,8 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       exit,
       senalSalida: sign ? { marco: toScreen(sign.frame), panel: toScreen(sign.panel), pictograma: sign.pictogram.map(toScreen), abierta: anchor?.open ?? false } : null,
       muros: muros.filter(onScreen),
+      /** Luces de sala en px del búfer interno (AC-102: la captura mide el parpadeo en su región). */
+      luces: room.data.lights.map((l) => ({ id: l.id, kind: l.kind, x: Math.round(l.x * T - f.cam.intX), y: Math.round(l.y * T - f.cam.intY) })),
       daniel: d ? { frame: d.name, flipX: d.flipX, covered: d.covered, outline: app.pipeline.composite.outlineVisible, feet: { x: d.x - f.cam.intX, y: d.y - f.cam.intY } } : null,
       kit: { ...app.kit.status, sustitutos: [...app.kit.substituted], danielDesdeAtlas: view?.danielFromAtlas ?? false },
       timeS: f.timeS,
@@ -166,6 +170,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       };
       app.prev = app.curr;
       app.flickerVetoRequested = s.flickerVeto;
+      app.particleMode = s.particulas ?? "sala";
       app.resetParticles();
       for (let i = 0; i < s.warmupSteps; i++) app.step(STEP_S);
       if (s.seekFlicker) {
@@ -242,9 +247,34 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       renderNow();
       return canvas.toDataURL("image/png");
     },
-    /** Luma (Rec. 709 sobre sRGB sin linealizar, como en laminas-analisis) del búfer interno; bloques 3 × 2. */
-    luma: () => {
+    /**
+     * Luma (Rec. 709 sobre sRGB sin linealizar, como en laminas-analisis) del búfer interno;
+     * bloques 3 × 2. `regiones` (AC-102): luminancia relativa WCAG (sRGB linealizado) media de
+     * cada rectángulo del búfer interno, sin los píxeles de `excluir`.
+     */
+    luma: (regiones: (Rect & { excluir?: Rect })[] = []) => {
       const p = internal("scene");
+      const lin = (c: number): number => {
+        const v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      const reg = regiones.map((r) => {
+        let s = 0;
+        let n = 0;
+        const x0 = Math.max(0, Math.floor(r.x));
+        const y0 = Math.max(0, Math.floor(r.y));
+        const x1 = Math.min(p.width, Math.ceil(r.x + r.w));
+        const y1 = Math.min(p.height, Math.ceil(r.y + r.h));
+        const e = r.excluir;
+        for (let y = y0; y < y1; y++)
+          for (let x = x0; x < x1; x++) {
+            if (e && x >= e.x && y >= e.y && x < e.x + e.w && y < e.y + e.h) continue;
+            const i = (y * p.width + x) * 4;
+            s += 0.2126 * lin(p.pixels[i] as number) + 0.7152 * lin(p.pixels[i + 1] as number) + 0.0722 * lin(p.pixels[i + 2] as number);
+            n++;
+          }
+        return n ? s / n : 0;
+      });
       const BX = 3;
       const BY = 2;
       const bs = new Array<number>(BX * BY).fill(0);
@@ -262,7 +292,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
           bs[b] = (bs[b] as number) + l;
           bn[b] = (bn[b] as number) + 1;
         }
-      return { mean: sum / n, global: sum / n, darkFraction: dark / n, bloques: bs.map((v, i) => v / Math.max(1, bn[i] as number)) };
+      return { mean: sum / n, global: sum / n, darkFraction: dark / n, bloques: bs.map((v, i) => v / Math.max(1, bn[i] as number)), regiones: reg };
     },
     describe,
     /** Sonda de coste (perfProbe.ts): CPU, GPU y bucle sin vsync. Llamar tras load(). */

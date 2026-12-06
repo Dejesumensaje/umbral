@@ -1,4 +1,5 @@
 import display from "../../content/balance/display.json";
+import sistema from "../../content/text/sistema.json";
 import simulation from "../../content/balance/simulation.json";
 import type { DemoCommand } from "../Game/Presentation/demo.ts";
 import { createRenderer } from "../Render/createRenderer.ts";
@@ -20,6 +21,8 @@ const capture = debug && params.get("capture") === "1";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const rotateNotice = document.getElementById("rotate") as HTMLElement;
+// AC-9: el texto vive en content/text/sistema.json, no en el HTML.
+rotateNotice.textContent = sistema.girarDispositivo;
 const stage = document.getElementById("stage") as HTMLElement;
 const store = new SettingsStore();
 
