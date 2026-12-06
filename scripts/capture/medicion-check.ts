@@ -1,10 +1,12 @@
 // Prueba de humo de medicion.html con Playwright: la abre a viewport de móvil, pulsa «Iniciar»,
 // espera el resultado y falla si hay errores de consola o si faltan las cifras o la exportación.
+// RD-110: comprueba también que la tabla queda arriba y visible, que lo medido se recupera tras
+// recargar (terminado y cortado a mitad) y que sin localStorage la página sigue midiendo.
 // No mide nada válido (duraciones cortas): sólo comprueba que la página funciona.
 // Uso: node scripts/capture/medicion-check.ts [--url URL_BASE | (usa vite preview sobre dist/)] [--perfil ci|gpu]
 //   [--s 3] [--n 30] [--pisos 1,5] [--calidades alta,baja] [--viewport 844x390@3] [--out artifacts/medicion-check]
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { flagNum, flagStr, parseArgs } from "../lib/args.ts";
@@ -37,11 +39,28 @@ async function startPreview(): Promise<{ url: string; child: ChildProcess }> {
   throw new Error("vite preview no sirvió medicion.html (¿existe dist/? ejecuta npm run build)");
 }
 
+interface MedidaVista {
+  piso: number;
+  calidad: string;
+  fotogramas: number;
+  cpuMs: { p50: number };
+  gpuMs: { p50?: number };
+  sinVsyncMs: { porFotograma: { p50: number }; loteMsPorFotograma: number; tamanoLote: number };
+  largos: { pct: number; perdidos: number; medianaMs: number };
+  escena: { cuadrosDeParticula: { mediana: number } | null; niebla: boolean };
+  llamadasDeDibujo: { mediana: number };
+  memoria: { canvasFisico: { ancho: number; alto: number } };
+}
 interface Estado {
   estado: string;
   error: string | null;
-  resultado: { medidas: { piso: number; calidad: string; fotogramas: number; cpuMs: { p50: number }; gpuMs: { p50?: number }; sinVsyncMs: { porFotograma: { p50: number } }; llamadasDeDibujo: { mediana: number }; memoria: { canvasFisico: { ancho: number; alto: number } } }[]; renderer: { cadena: string }; validez: { decideAC06: boolean } } | null;
+  guardadas: number;
+  recuperado: { medidas: number; total: number; terminado: boolean } | null;
+  pantallaCompleta: boolean | null;
+  puedeGuardar: boolean;
+  resultado: { medidas: MedidaVista[]; renderer: { cadena: string }; validez: { decideAC06: boolean }; avisos: string[] } | null;
 }
+type Win = { __medicion: Estado };
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
@@ -78,16 +97,33 @@ async function main(): Promise<void> {
     });
     page.on("requestfailed", (r) => problemas.push(`petición fallida: ${r.url()}`));
     const expectedRuns = pisos.split(",").length * calidades.split(",").length;
-    await page.goto(`${base.replace(/\/$/, "")}/medicion.html?s=${s}&n=${n}&pisos=${pisos}&calidades=${calidades}`);
-    await page.waitForFunction(() => (window as unknown as { __medicion?: { estado: string } }).__medicion?.estado === "listo", undefined, { timeout: 20000 });
+    const pageUrl = `${base.replace(/\/$/, "")}/medicion.html?s=${s}&n=${n}&pisos=${pisos}&calidades=${calidades}`;
+    const waitListo = (): Promise<unknown> => page.waitForFunction(() => (window as unknown as { __medicion?: { estado: string } }).__medicion?.estado === "listo", undefined, { timeout: 20000 });
+    const estado = (): Promise<Estado> => page.evaluate(() => (window as unknown as Win).__medicion);
+    /** La tabla tiene que verse sin desplazar: su cabecera y su primera fila, dentro del viewport. */
+    const tablaArriba = async (tag: string, filas: number): Promise<void> => {
+      const n = await page.locator("#panel table tr").count();
+      if (n !== filas + 1) problemas.push(`${tag}: tabla con ${n} filas, se esperaban ${filas + 1}`);
+      const box = await page.locator("#panel table tr").nth(1).boundingBox();
+      if (!box || box.y < 0 || box.y + box.height > Number(vp[2])) problemas.push(`${tag}: la primera fila de la tabla no se ve sin desplazar (${box ? `y = ${Math.round(box.y)}, alto ${Math.round(box.height)}` : "sin caja"})`);
+      const scroll = await page.evaluate(() => (document.getElementById("panel") as HTMLElement).scrollTop);
+      if (scroll !== 0) problemas.push(`${tag}: el panel no está arriba (scrollTop ${scroll})`);
+    };
+    // Sin restos de otra ejecución en este contexto.
+    await page.goto(pageUrl);
+    await waitListo();
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await waitListo();
     await page.screenshot({ path: join(outDir, "1-listo.png") });
     await page.fill("#dispositivo", "prueba de humo (no es un dispositivo real)");
     await page.tap("#go");
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(outDir, "2-midiendo.png") });
     await page.waitForFunction(() => ["terminado", "error"].includes((window as unknown as { __medicion: { estado: string } }).__medicion.estado), undefined, { timeout: (expectedRuns * (s + 15) + 30) * 1000 });
-    const st = await page.evaluate(() => (window as unknown as { __medicion: unknown }).__medicion as Estado);
+    const st = await estado();
     await page.screenshot({ path: join(outDir, "3-resultado.png") });
+    console.log(`pantalla completa al pulsar «Iniciar»: ${String(st.pantallaCompleta)} · medidas guardadas: ${st.guardadas}`);
     if (st.estado !== "terminado" || !st.resultado) problemas.push(`estado final: ${st.estado} (${st.error ?? "sin mensaje"})`);
     else {
       const r = st.resultado;
@@ -100,10 +136,14 @@ async function main(): Promise<void> {
         if (!Number.isFinite(m.sinVsyncMs.porFotograma.p50)) problemas.push(`${tag}: sinVsyncMs sin cifra`);
         if (!(m.llamadasDeDibujo.mediana > 0)) problemas.push(`${tag}: sin llamadas de dibujo`);
         if (m.memoria.canvasFisico.ancho !== Math.round(Number(vp[1]) * Number(vp[3]))) problemas.push(`${tag}: canvas físico ${m.memoria.canvasFisico.ancho} px de ancho, se esperaba ${Math.round(Number(vp[1]) * Number(vp[3]))}`);
+        if (!Number.isFinite(m.sinVsyncMs.loteMsPorFotograma) || m.sinVsyncMs.tamanoLote !== n) problemas.push(`${tag}: lote sin vsync sin cifra o con tamaño ${m.sinVsyncMs.tamanoLote} (se pidió ${n})`);
+        if (!Number.isFinite(m.largos.medianaMs) || !Number.isInteger(m.largos.perdidos)) problemas.push(`${tag}: sin fotogramas largos / perdidos`);
+        if (!m.escena || typeof m.escena.niebla !== "boolean") problemas.push(`${tag}: sin escena (partículas y niebla)`);
       }
       if (r.validez.decideAC06 !== false) problemas.push("validez.decideAC06 debe ser false");
-      const filas = await page.locator("#panel table tr").count();
-      if (filas !== expectedRuns + 1) problemas.push(`tabla: ${filas} filas, se esperaban ${expectedRuns + 1}`);
+      if (r.avisos.some((a) => /partículas/.test(a))) problemas.push("sigue el aviso de «sin partículas» (RD-105)");
+      if (st.puedeGuardar && st.guardadas !== expectedRuns) problemas.push(`guardadas ${st.guardadas} medidas, se esperaban ${expectedRuns}`);
+      await tablaArriba("resultado", expectedRuns);
       const href = await page.getAttribute("#download", "href");
       const descargado = href ? await page.evaluate(async (u) => (await fetch(u)).text(), href) : "";
       if (!descargado.includes('"medidas"')) problemas.push("el enlace de descarga no contiene el JSON");
@@ -116,8 +156,64 @@ async function main(): Promise<void> {
       console.log(`renderer: ${r.renderer.cadena}`);
       console.log(`avisos del driver esperados (lectura de sincronización): ${avisosEsperados}`);
       console.log(`medidas: ${r.medidas.length} · gpuMs ${g === undefined ? "no disponible" : "disponible"} · canvas físico ${r.medidas[0]?.memoria.canvasFisico.ancho}x${r.medidas[0]?.memoria.canvasFisico.alto}`);
+
+      // Recarga tras terminar: la tabla vuelve, arriba, con el JSON exportable.
+      await page.reload();
+      await waitListo();
+      const rec = await estado();
+      await page.screenshot({ path: join(outDir, "4-recuperado.png") });
+      if (!rec.recuperado || rec.recuperado.medidas !== expectedRuns || !rec.recuperado.terminado) problemas.push(`recarga tras terminar: recuperado = ${JSON.stringify(rec.recuperado)}`);
+      else {
+        await tablaArriba("recuperado", expectedRuns);
+        const href2 = await page.getAttribute("#download", "href");
+        const json2 = href2 ? await page.evaluate(async (u) => (await fetch(u)).text(), href2) : "";
+        if (!json2.includes('"medidas"') || !json2.includes("Recuperada")) problemas.push("recuperado: la descarga no trae el JSON con el aviso de recuperada");
+        console.log(`recarga tras terminar: recuperadas ${rec.recuperado.medidas} de ${rec.recuperado.total}`);
+      }
+
+      // Recarga a mitad: lo medido hasta entonces se recupera como incompleto.
+      if (expectedRuns > 1) {
+        await page.tap("#go");
+        await page.waitForFunction(() => (window as unknown as Win).__medicion.guardadas >= 1, undefined, { timeout: (s + 30) * 1000 });
+        await page.reload();
+        await waitListo();
+        const mid = await estado();
+        await page.screenshot({ path: join(outDir, "5-incompleto.png") });
+        if (!mid.recuperado || mid.recuperado.terminado || mid.recuperado.medidas < 1 || mid.recuperado.medidas >= expectedRuns) problemas.push(`recarga a mitad: recuperado = ${JSON.stringify(mid.recuperado)}`);
+        else {
+          await tablaArriba("incompleto", mid.recuperado.medidas);
+          if (!mid.resultado?.avisos.some((a) => a.includes(`${mid.recuperado?.medidas} de ${expectedRuns}`))) problemas.push("recarga a mitad: falta el aviso de incompleta");
+          console.log(`recarga a mitad: recuperadas ${mid.recuperado.medidas} de ${mid.recuperado.total} (incompleta)`);
+        }
+        // «Borrar lo guardado» vacía el almacenamiento.
+        await page.tap("#borrar");
+        const clave = (JSON.parse(readFileSync(resolve("content/capture/medicion.json"), "utf8")) as { claveGuardado: string }).claveGuardado;
+        const left = await page.evaluate((k) => localStorage.getItem(k), clave);
+        if (left !== null) problemas.push("«Borrar lo guardado» no borró");
+      }
     }
     await ctx.close();
+
+    // Sin localStorage (bloqueado o privado): la página mide igual y lo dice.
+    const ctx2 = await launched.browser.newContext({ viewport: { width: Number(vp[1]), height: Number(vp[2]) }, deviceScaleFactor: Number(vp[3]), isMobile: true, hasTouch: true });
+    await ctx2.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("bloqueado en la prueba", "SecurityError");
+        },
+      });
+    });
+    const p2 = await ctx2.newPage();
+    p2.on("pageerror", (e) => problemas.push(`sin storage, pageerror: ${e.message}`));
+    await p2.goto(`${base.replace(/\/$/, "")}/medicion.html?s=${s}&n=${n}&pisos=${pisos.split(",")[0]}&calidades=${calidades.split(",")[0]}`);
+    await p2.waitForFunction(() => (window as unknown as { __medicion?: { estado: string } }).__medicion?.estado === "listo", undefined, { timeout: 20000 });
+    await p2.tap("#go");
+    await p2.waitForFunction(() => ["terminado", "error"].includes((window as unknown as Win).__medicion.estado), undefined, { timeout: (s + 45) * 1000 });
+    const st2 = await p2.evaluate(() => (window as unknown as Win).__medicion);
+    await p2.screenshot({ path: join(outDir, "6-sin-storage.png") });
+    if (st2.estado !== "terminado" || st2.puedeGuardar || st2.guardadas !== 0) problemas.push(`sin storage: estado ${st2.estado}, puedeGuardar ${String(st2.puedeGuardar)}, guardadas ${st2.guardadas}`);
+    else console.log("sin localStorage: mide y enseña la tabla; avisa de que no guarda");
+    await ctx2.close();
   } finally {
     await launched.browser.close();
     preview?.kill();

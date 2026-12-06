@@ -18,6 +18,12 @@ export interface MedicionConfig {
   fotogramasSinVsync: number;
   fotogramasSinVsyncSoftware: number;
   umbralFotogramaLargoMs: number;
+  /** Un intervalo de rAF ≥ factor × mediana es un fotograma largo (RD-103). */
+  factorIntervaloLargo: number;
+  /** Una pasada se publica si su GPU p50 supera factor × el suelo de una consulta vacía (RD-101). */
+  factorSueloConsulta: number;
+  /** Clave de localStorage de medicion.html (RD-110). */
+  claveGuardado: string;
   ventanaPeorSegundoMs: number;
   proyeccionesCanvas: { w: number; h: number; dpr: number }[];
   definiciones: Record<string, string>;
@@ -48,6 +54,9 @@ export function parseMedicionConfig(raw: unknown): MedicionConfig {
   const calidades = o["calidades"];
   if (!Array.isArray(calidades) || !calidades.length || calidades.some((c) => c !== "alta" && c !== "baja") || new Set(calidades).size !== calidades.length) e.push("calidades: lista no vacía de «alta» | «baja» sin repetir");
   for (const k of ["segundos", "fotogramasSinVsync", "fotogramasSinVsyncSoftware", "umbralFotogramaLargoMs", "ventanaPeorSegundoMs"]) if (!isPos(o[k])) e.push(`${k}: número > 0`);
+  if (!isPos(o["factorIntervaloLargo"]) || (o["factorIntervaloLargo"] as number) <= 1) e.push("factorIntervaloLargo: número > 1");
+  if (!isPos(o["factorSueloConsulta"]) || (o["factorSueloConsulta"] as number) < 1) e.push("factorSueloConsulta: número ≥ 1");
+  if (typeof o["claveGuardado"] !== "string" || !o["claveGuardado"]) e.push("claveGuardado: falta");
   if (typeof o["calentamientoS"] !== "number" || !(o["calentamientoS"] >= 0)) e.push("calentamientoS: número ≥ 0");
   const proy = o["proyeccionesCanvas"];
   if (!Array.isArray(proy) || proy.some((p) => !isObj(p) || !isPos(p["w"]) || !isPos(p["h"]) || !isPos(p["dpr"]))) e.push("proyeccionesCanvas: lista de { w, h, dpr } > 0");
@@ -168,6 +177,45 @@ export function meanFps(timestampsMs: readonly number[]): number {
   return span > 0 ? ((n - 1) * 1000) / span : 0;
 }
 
+export interface LargosReport {
+  /** Mediana de los intervalos de rAF: el periodo del vsync si la mayoría de fotogramas llega a tiempo. */
+  medianaMs: number;
+  factor: number;
+  /** factor × mediana. */
+  umbralMs: number;
+  /** Intervalos. */
+  n: number;
+  /** Intervalos ≥ umbralMs. */
+  largos: number;
+  /** % de intervalos largos. */
+  pct: number;
+  /** Σ max(0, round(intervalo / mediana) − 1): periodos de vsync saltados. */
+  perdidos: number;
+  /** perdidos / (n + perdidos), en %: fotogramas que debieron mostrarse y no se mostraron. */
+  pctPerdidos: number;
+}
+
+/**
+ * Fotogramas largos y perdidos respecto a la mediana de los intervalos de rAF (RD-103). A 60 Hz los
+ * intervalos tiemblan entre ~16 y ~19 ms sin que se pierda nada: un umbral fijo de 18,2 ms los cuenta
+ * como largos. Un intervalo es largo si salta al menos un periodo de vsync (≥ factor × mediana, con
+ * factor 1,5 a medio camino entre uno y dos periodos). Si la mediana no es el periodo del panel (el
+ * equipo va siempre a la mitad), los perdidos se cuentan respecto a ese ritmo: el FPS medio lo delata.
+ */
+export function largosRelativos(intervalsMs: readonly number[], factor: number): LargosReport {
+  const n = intervalsMs.length;
+  if (n === 0) return { medianaMs: NaN, factor, umbralMs: NaN, n: 0, largos: 0, pct: NaN, perdidos: 0, pctPerdidos: NaN };
+  const med = median(intervalsMs);
+  const umbralMs = factor * med;
+  let largos = 0;
+  let perdidos = 0;
+  for (const v of intervalsMs) {
+    if (v >= umbralMs) largos++;
+    if (med > 0) perdidos += Math.max(0, Math.round(v / med) - 1);
+  }
+  return { medianaMs: med, factor, umbralMs, n, largos, pct: (100 * largos) / n, perdidos, pctPerdidos: (100 * perdidos) / (n + perdidos) };
+}
+
 // ---------------------------------------------------------------------------
 // Memoria (RD-10)
 // ---------------------------------------------------------------------------
@@ -282,6 +330,8 @@ export interface PassRaw {
   drawCalls: number[];
   /** Sólo fotogramas con consulta por pasada resuelta sin disjoint. */
   gpuMs: number[];
+  /** Consultas que sumó cada muestra de gpuMs (una por renderer.render con ese destino). */
+  gpuConsultas: number[];
 }
 
 export interface FrameRaw {
@@ -294,6 +344,20 @@ export interface FrameRaw {
   gpuMs: number[];
   /** Suma de las consultas por pasada, en los fotogramas alternos. */
   gpuSumaPasadasMs: number[];
+  /**
+   * Consulta de tiempo vacía (begin/end sin nada en medio), una por fotograma con consultas por
+   * pasada: el coste fijo que añade cada consulta (RD-101).
+   */
+  gpuSueloMs: number[];
+  /**
+   * Consulta alrededor de una pasada vacía de Pixi (destino de 1 × 1, limpieza, sin dibujos): el coste
+   * fijo de partir una pasada, que es lo que cada consulta por pasada obliga a hacer (RD-101).
+   */
+  gpuPasadaVaciaMs: number[];
+  /** Cuadros de partícula dibujados en cada fotograma (Pipeline.lastFrame.particleQuads); vacío si no se pudo leer. */
+  particleQuads: number[];
+  /** Fotogramas con la niebla dibujada (Pipeline.lastFrame.fog). */
+  fogFrames: number;
 }
 
 export interface PerfRaw {
@@ -315,11 +379,27 @@ export interface PerfRaw {
 
 export type GpuSummary = Summary | { disponible: false; motivo: string };
 
+export type EstadoGpuPasada = "medida" | "bajoElRuido" | "sinDato";
+
 export interface PassReport {
   nombre: string;
   cpuMs: { mean: number; p95: number };
+  /** Sólo si la pasada supera factorSueloConsulta × el suelo de una consulta vacía (RD-101). */
   gpuMs: Summary | null;
+  /** gpuMs.p50 − consultas × suelo. Orientativo. */
+  gpuNetoP50Ms: number | null;
+  /** Consultas por fotograma de esta pasada (mediana): composición junta varias llamadas a render. */
+  gpuConsultas: number;
+  gpuEstado: EstadoGpuPasada;
   llamadasDeDibujo: { mediana: number; maximo: number };
+}
+
+export interface EscenaReport {
+  /** Mediana y máximo de cuadros de partícula por fotograma; null si la sonda no pudo leerlos. */
+  cuadrosDeParticula: { mediana: number; maximo: number } | null;
+  /** Fotogramas con niebla dibujada / fotogramas medidos. */
+  fotogramasConNiebla: number;
+  niebla: boolean;
 }
 
 export interface LevelReport {
@@ -328,23 +408,57 @@ export interface LevelReport {
   fotogramas: number;
   fpsMedio: number;
   peorSegundo: WorstSecond;
+  /** pctLargos de este resumen usa el umbral FIJO (umbralFotogramaLargoMs). */
   intervaloRaf: Summary;
+  /** Largos y perdidos respecto a la mediana (RD-103): la cifra de M13 en pantallas de refresco fijo. */
+  largos: LargosReport;
   cpuMs: Summary;
   gpuMs: GpuSummary;
   gpuSumaPasadasMs: Summary | null;
+  /** Consulta de tiempo vacía (RD-101); null sin consultas. */
+  gpuSueloConsultaMs: Summary | null;
+  /** Consulta alrededor de una pasada vacía de Pixi (RD-101); null sin consultas. */
+  gpuPasadaVaciaMs: Summary | null;
+  /** Suelo por consulta que se resta a cada pasada: el mayor p50 de los dos anteriores. */
+  gpuSueloMs: { p50: number; fuente: "consultaVacia" | "pasadaVacia" } | null;
   gpuTimer: PerfRaw["gpuTimer"];
   relojResolucionMs: number;
-  sinVsyncMs: { porFotograma: Summary; loteMsPorFotograma: number };
+  /** tamanoLote: fotogramas del bucle; el lote es la cifra útil (RD-102). */
+  sinVsyncMs: { porFotograma: Summary; loteMsPorFotograma: number; tamanoLote: number };
   llamadasDeDibujo: { mediana: number; maximo: number };
   maxUnidadesDeTextura: number;
   pasadas: PassReport[];
   memoria: MemoryReport;
+  escena: EscenaReport;
   vecesOculta: number;
 }
 
 export interface Umbrales {
   umbralFotogramaLargoMs: number;
   ventanaPeorSegundoMs: number;
+  factorIntervaloLargo: number;
+  factorSueloConsulta: number;
+}
+
+/** El suelo por consulta: el mayor p50 entre la consulta vacía y la pasada vacía. */
+export function sueloGpu(consultaVacia: Summary | null, pasadaVacia: Summary | null): LevelReport["gpuSueloMs"] {
+  const a = consultaVacia && Number.isFinite(consultaVacia.p50) ? consultaVacia.p50 : null;
+  const b = pasadaVacia && Number.isFinite(pasadaVacia.p50) ? pasadaVacia.p50 : null;
+  if (a === null && b === null) return null;
+  return b !== null && (a === null || b >= a) ? { p50: b, fuente: "pasadaVacia" } : { p50: a as number, fuente: "consultaVacia" };
+}
+
+/**
+ * Publica la GPU de una pasada sólo si su p50 supera factor × (consultas × suelo) (RD-101). Sin suelo
+ * medido no se publica: sin él no se sabe cuánto es la consulta. Un suelo de 0 no es fiable (el driver
+ * no cobra la consulta vacía): también es «sin dato».
+ */
+export function gpuPasada(gpuMs: readonly number[], sueloP50: number | null, consultas: number, factor: number, umbralLargoMs: number): Pick<PassReport, "gpuMs" | "gpuNetoP50Ms" | "gpuEstado"> {
+  if (!gpuMs.length || sueloP50 === null || !(sueloP50 > 0)) return { gpuMs: null, gpuNetoP50Ms: null, gpuEstado: "sinDato" };
+  const s = summarize(gpuMs, umbralLargoMs);
+  const k = Math.max(1, consultas);
+  if (!(s.p50 > factor * k * sueloP50)) return { gpuMs: null, gpuNetoP50Ms: null, gpuEstado: "bajoElRuido" };
+  return { gpuMs: s, gpuNetoP50Ms: s.p50 - k * sueloP50, gpuEstado: "medida" };
 }
 
 const drawStats = (dc: readonly number[]): { mediana: number; maximo: number } => ({ mediana: dc.length ? median(dc) : NaN, maximo: dc.length ? dc.reduce((a, v) => Math.max(a, v), -Infinity) : NaN });
@@ -354,6 +468,10 @@ export function aggregateLevel(raw: PerfRaw, u: Umbrales): LevelReport {
   const sum = (v: readonly number[]): Summary => summarize(v, u.umbralFotogramaLargoMs);
   const intervals: number[] = [];
   for (let i = 1; i < n; i++) intervals.push((raw.frame.tsMs[i] as number) - (raw.frame.tsMs[i - 1] as number));
+  const consultaVacia = raw.frame.gpuSueloMs.length ? sum(raw.frame.gpuSueloMs) : null;
+  const pasadaVacia = raw.frame.gpuPasadaVaciaMs.length ? sum(raw.frame.gpuPasadaVaciaMs) : null;
+  const suelo = sueloGpu(consultaVacia, pasadaVacia);
+  const pq = raw.frame.particleQuads;
   return {
     calidad: raw.calidad,
     segundosMedidos: n > 1 ? ((raw.frame.tsMs[n - 1] as number) - (raw.frame.tsMs[0] as number)) / 1000 : 0,
@@ -361,19 +479,25 @@ export function aggregateLevel(raw: PerfRaw, u: Umbrales): LevelReport {
     fpsMedio: meanFps(raw.frame.tsMs),
     peorSegundo: worstSecond(raw.frame.tsMs, u.ventanaPeorSegundoMs),
     intervaloRaf: sum(intervals),
+    largos: largosRelativos(intervals, u.factorIntervaloLargo),
     cpuMs: sum(raw.frame.cpuMs),
     gpuMs: raw.frame.gpuMs.length ? sum(raw.frame.gpuMs) : { disponible: false, motivo: raw.gpuTimer.motivo },
     gpuSumaPasadasMs: raw.frame.gpuSumaPasadasMs.length ? sum(raw.frame.gpuSumaPasadasMs) : null,
+    gpuSueloConsultaMs: consultaVacia,
+    gpuPasadaVaciaMs: pasadaVacia,
+    gpuSueloMs: suelo,
     gpuTimer: raw.gpuTimer,
     relojResolucionMs: raw.relojResolucionMs,
-    sinVsyncMs: { porFotograma: sum(raw.sinVsync.porFotogramaMs), loteMsPorFotograma: raw.sinVsync.lotePorFotogramaMs },
+    sinVsyncMs: { porFotograma: sum(raw.sinVsync.porFotogramaMs), loteMsPorFotograma: raw.sinVsync.lotePorFotogramaMs, tamanoLote: raw.sinVsync.n },
     llamadasDeDibujo: drawStats(raw.frame.drawCalls),
     maxUnidadesDeTextura: raw.maxUnidadesDeTextura,
     pasadas: raw.pasadas.map((p) => {
       const c = sum(p.cpuMs);
-      return { nombre: p.nombre, cpuMs: { mean: c.mean, p95: c.p95 }, gpuMs: p.gpuMs.length ? sum(p.gpuMs) : null, llamadasDeDibujo: drawStats(p.drawCalls) };
+      const k = p.gpuConsultas.length ? median(p.gpuConsultas) : 1;
+      return { nombre: p.nombre, cpuMs: { mean: c.mean, p95: c.p95 }, ...gpuPasada(p.gpuMs, suelo?.p50 ?? null, k, u.factorSueloConsulta, u.umbralFotogramaLargoMs), gpuConsultas: k, llamadasDeDibujo: drawStats(p.drawCalls) };
     }),
     memoria: memoryReport(raw.memoria),
+    escena: { cuadrosDeParticula: pq.length ? drawStats(pq) : null, fotogramasConNiebla: raw.frame.fogFrames, niebla: raw.frame.fogFrames > 0 },
     vecesOculta: raw.vecesOculta,
   };
 }
@@ -425,6 +549,8 @@ export interface ReportMeta {
   pantalla?: Record<string, unknown>;
   dispositivo?: string;
   declaradoPrimario: boolean;
+  /** Avisos de medicion.json que sólo conoce quien llama (p. ej. medida incompleta o sin pantalla completa). */
+  avisos?: { clave: string; vars?: Record<string, string | number> }[];
 }
 
 export interface Report {
@@ -436,6 +562,8 @@ export interface Report {
   escenario: string;
   segundosPedidos: number;
   umbralFotogramaLargoMs: number;
+  factorIntervaloLargo: number;
+  factorSueloConsulta: number;
   ventanaPeorSegundoMs: number;
   dispositivo?: string;
   renderer: ReportMeta["renderer"];
@@ -459,13 +587,15 @@ export function buildReport(cfg: MedicionConfig, meta: ReportMeta, medidas: Medi
     if (t) avisos.push(fill(t, vars));
   };
   if (ocultas > 0) add("oculta", { n: ocultas });
+  for (const x of meta.avisos ?? []) add(x.clave, x.vars);
   if (software) add("software");
   if (meta.perfil === "dispositivo") add("termico");
   else {
     add("maquinaCompartida");
     add("sinLimiteCpu");
   }
-  add("sinParticulas");
+  add("sinHud");
+  add("sinVsyncLimite");
   return {
     herramienta: "medicion-rendimiento",
     fecha: meta.fecha,
@@ -475,6 +605,8 @@ export function buildReport(cfg: MedicionConfig, meta: ReportMeta, medidas: Medi
     escenario: cfg.escenario,
     segundosPedidos: meta.segundosPedidos,
     umbralFotogramaLargoMs: cfg.umbralFotogramaLargoMs,
+    factorIntervaloLargo: cfg.factorIntervaloLargo,
+    factorSueloConsulta: cfg.factorSueloConsulta,
     ventanaPeorSegundoMs: cfg.ventanaPeorSegundoMs,
     ...(meta.dispositivo !== undefined ? { dispositivo: meta.dispositivo } : {}),
     renderer: meta.renderer,
@@ -502,11 +634,64 @@ export function rubricSummary(r: Report): Record<string, unknown> {
       calidad: m.calidad,
       cpuMs: p(m.cpuMs),
       gpuMs: "p50" in m.gpuMs ? p(m.gpuMs) : null,
-      sinVsyncMs: p(m.sinVsyncMs.porFotograma),
+      sinVsyncMs: { loteMsPorFotograma: m.sinVsyncMs.loteMsPorFotograma, tamanoLote: m.sinVsyncMs.tamanoLote, porFotogramaP50: m.sinVsyncMs.porFotograma.p50 },
     })),
-    largos: r.medidas.map((m) => ({ piso: m.piso, calidad: m.calidad, umbralMs: r.umbralFotogramaLargoMs, pctIntervaloRaf: m.intervaloRaf.pctLargos, fpsMedio: m.fpsMedio, peorSegundoFps: m.peorSegundo.fps })),
+    largos: r.medidas.map((m) => ({
+      piso: m.piso,
+      calidad: m.calidad,
+      criterio: `intervalo de rAF ≥ ${m.largos.factor} × mediana`,
+      medianaMs: m.largos.medianaMs,
+      pct: m.largos.pct,
+      fotogramasPerdidos: m.largos.perdidos,
+      pctPerdidos: m.largos.pctPerdidos,
+      pctSobreUmbralFijo: { umbralMs: r.umbralFotogramaLargoMs, pct: m.intervaloRaf.pctLargos },
+      fpsMedio: m.fpsMedio,
+      peorSegundoFps: m.peorSegundo.fps,
+    })),
     draw_calls: r.medidas.map((m) => ({ piso: m.piso, calidad: m.calidad, ...m.llamadasDeDibujo, maxUnidadesDeTextura: m.maxUnidadesDeTextura, porPasada: Object.fromEntries(m.pasadas.map((x) => [x.nombre, x.llamadasDeDibujo])) })),
     texturas: r.medidas[0] ? r.medidas[0].memoria : null,
+    escena: r.medidas.map((m) => ({ piso: m.piso, calidad: m.calidad, ...m.escena })),
     pisoMasCaro: r.pisoMasCaro,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Guardado por medida de medicion.html (RD-110). El acceso a localStorage es del adaptador;
+// aquí sólo la forma y su validación.
+// ---------------------------------------------------------------------------
+
+export interface Guardado {
+  version: 1;
+  /** ISO del momento en que se pulsó «Iniciar». */
+  inicio: string;
+  /** Medidas previstas en esa ejecución. */
+  total: number;
+  terminado: boolean;
+  meta: ReportMeta;
+  medidas: Medida[];
+}
+
+/** Lee lo guardado; null si falta, está roto o es de otra versión. Nunca lanza. */
+export function parseGuardado(text: string | null): Guardado | null {
+  if (!text) return null;
+  let v: unknown;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isObj(v) || v["version"] !== 1 || typeof v["inicio"] !== "string" || !Number.isInteger(v["total"]) || typeof v["terminado"] !== "boolean") return null;
+  const meta = v["meta"];
+  if (!isObj(meta) || !isObj(meta["renderer"]) || typeof meta["renderer"]["cadena"] !== "string" || typeof meta["perfil"] !== "string") return null;
+  const medidas = v["medidas"];
+  if (!Array.isArray(medidas) || medidas.some((m) => !isObj(m) || !Number.isInteger(m["piso"]) || typeof m["calidad"] !== "string" || !isObj(m["cpuMs"]) || !isObj(m["gpuMs"]) || !isObj(m["largos"]))) return null;
+  return v as unknown as Guardado;
+}
+
+/** Informe a partir de lo guardado, con los avisos de recuperada e incompleta. */
+export function reportFromGuardado(cfg: MedicionConfig, g: Guardado): Report {
+  const avisos: NonNullable<ReportMeta["avisos"]> = [];
+  if (!g.terminado) avisos.push({ clave: "incompleta", vars: { k: g.medidas.length, n: g.total } });
+  avisos.push({ clave: "recuperada", vars: { fecha: g.inicio } }, ...(g.meta.avisos ?? []));
+  return buildReport(cfg, { ...g.meta, avisos }, g.medidas);
 }

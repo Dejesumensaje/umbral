@@ -3,6 +3,9 @@
 // las cifras con el JSON copiable y descargable. No decide AC-06: da los datos a quien mide.
 // Parámetros y textos: content/capture/medicion.json. Para pruebas cortas admite en la URL
 // ?s=<segundos>&n=<fotogramas sin vsync>&pisos=1,5&calidades=alta&auto=1.
+// RD-110: cada medida se guarda en localStorage según acaba y se recupera al recargar (si el
+// navegador no deja guardar, la página funciona igual); «Iniciar» pide pantalla completa; al
+// terminar, la tabla va arriba.
 import { VERSION } from "pixi.js";
 import medicionJson from "../../../content/capture/medicion.json";
 import simulation from "../../../content/balance/simulation.json";
@@ -12,7 +15,7 @@ import { FixedLoop } from "../loop.ts";
 import { bindViewport } from "../viewportDom.ts";
 import { installCaptureHook } from "./captureHook.ts";
 import type { ProbeOptions } from "./perfProbe.ts";
-import { aggregateLevel, buildReport, fill, isSoftware, parseMedicionConfig, type Calidad, type Medida, type PerfRaw, type Report } from "./perfReport.ts";
+import { aggregateLevel, buildReport, fill, isSoftware, parseGuardado, parseMedicionConfig, reportFromGuardado, type Calidad, type Guardado, type PerfRaw, type Report, type ReportMeta } from "./perfReport.ts";
 import { DrawCallCounter, FrameStats } from "./stats.ts";
 
 interface CaptureApi {
@@ -26,6 +29,13 @@ interface Expuesto {
   estado: Estado;
   resultado: Report | null;
   error: string | null;
+  /** Medidas guardadas en localStorage en la ejecución en curso o recuperada. */
+  guardadas: number;
+  /** Lo recuperado al cargar la página; null si no había nada. */
+  recuperado: { medidas: number; total: number; terminado: boolean } | null;
+  /** Resultado de requestFullscreen en el último «Iniciar»; null si no se pidió. */
+  pantallaCompleta: boolean | null;
+  puedeGuardar: boolean;
 }
 
 const cfg = parseMedicionConfig(medicionJson);
@@ -40,7 +50,7 @@ rotate.textContent = t("gira");
 noWebgl.textContent = t("sinWebgl");
 document.title = t("titulo");
 
-const expuesto: Expuesto = { estado: "cargando", resultado: null, error: null };
+const expuesto: Expuesto = { estado: "cargando", resultado: null, error: null, guardadas: 0, recuperado: null, pantallaCompleta: null, puedeGuardar: false };
 (window as unknown as { __medicion: Expuesto }).__medicion = expuesto;
 
 const params = new URLSearchParams(location.search);
@@ -53,7 +63,65 @@ const listParam = <V>(k: string, def: V[], parse: (s: string) => V | null): V[] 
   return out.length ? out : def;
 };
 
-const fmt = (v: number, d = 1): string => (Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : t("noDisponible"));
+// Admite null: JSON.stringify convierte NaN en null y lo recuperado de localStorage lo trae así.
+const fmt = (v: number | null | undefined, d = 1): string => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : t("noDisponible"));
+
+// Adaptador de almacenamiento: nunca lanza; si localStorage no existe o está lleno, no guarda.
+const store = {
+  read(): string | null {
+    try {
+      return window.localStorage.getItem(cfg.claveGuardado);
+    } catch {
+      return null;
+    }
+  },
+  write(v: string): boolean {
+    try {
+      window.localStorage.setItem(cfg.claveGuardado, v);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  clear(): void {
+    try {
+      window.localStorage.removeItem(cfg.claveGuardado);
+    } catch {
+      /* nada que borrar */
+    }
+  },
+  works(): boolean {
+    try {
+      const k = `${cfg.claveGuardado}.prueba`;
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
+
+/** Pide pantalla completa dentro del gesto; tolera navegadores sin la API o que la rechacen. */
+function pedirPantallaCompleta(): Promise<boolean> {
+  try {
+    const de = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+    if (document.fullscreenElement) return Promise.resolve(true);
+    if (typeof de.requestFullscreen === "function") {
+      return de.requestFullscreen({ navigationUI: "hide" }).then(
+        () => true,
+        () => false,
+      );
+    }
+    if (typeof de.webkitRequestFullscreen === "function") {
+      de.webkitRequestFullscreen();
+      return Promise.resolve(true);
+    }
+  } catch {
+    /* sin pantalla completa */
+  }
+  return Promise.resolve(false);
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -98,22 +166,66 @@ async function start(): Promise<void> {
   let primario = false;
   let json = "";
   let jsonUrl = "";
+  expuesto.puedeGuardar = store.works();
 
-  const actions = (again: boolean): HTMLElement => {
-    const row = el("div", undefined, "acciones");
+  const publish = (report: Report): void => {
+    json = JSON.stringify(report, null, 2);
+    if (jsonUrl) URL.revokeObjectURL(jsonUrl);
+    jsonUrl = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    expuesto.resultado = report;
+  };
+
+  // Recuperar lo guardado por una ejecución anterior (terminada o cortada por una recarga).
+  const previo = parseGuardado(store.read());
+  if (previo && previo.medidas.length) {
+    dispositivo = previo.meta.dispositivo ?? "";
+    primario = previo.meta.declaradoPrimario;
+    publish(reportFromGuardado(cfg, previo));
+    expuesto.recuperado = { medidas: previo.medidas.length, total: previo.total, terminado: previo.terminado };
+    expuesto.guardadas = previo.medidas.length;
+  }
+
+  const metaNow = (avisos: NonNullable<ReportMeta["avisos"]>): ReportMeta => ({
+    fecha: new Date().toISOString(),
+    perfil: "dispositivo",
+    build: __BUILD_SHA__,
+    segundosPedidos: segundos,
+    renderer: { cadena: info.gpu, vendor: info.vendor, pixi: VERSION, webgl: info.webglVersion, userAgent: navigator.userAgent },
+    pantalla: { dpr: window.devicePixelRatio, pantallaCss: { ancho: screen.width, alto: screen.height }, canvasFisico: { width: canvas.width, height: canvas.height }, pantallaCompleta: expuesto.pantallaCompleta },
+    dispositivo,
+    declaradoPrimario: primario,
+    avisos,
+  });
+
+  const goButton = (again: boolean): HTMLButtonElement => {
     const go = el("button", again ? t("repetir") : t("iniciar"));
     go.id = "go";
+    // run() pide la pantalla completa antes de su primer await: sigue dentro del gesto.
     go.onclick = () => void run();
-    row.append(go);
-    if (again) {
-      const copy = el("button", t("copiar"));
-      copy.id = "copy";
-      copy.onclick = () => void copyJson(copy);
-      const a = el("a", t("descargar"), "boton");
-      a.id = "download";
-      a.href = jsonUrl;
-      a.download = `medicion-${(expuesto.resultado?.fecha ?? "").replace(/[:.]/g, "-")}.json`;
-      row.append(copy, a);
+    return go;
+  };
+
+  const exportActions = (): HTMLElement => {
+    const row = el("div", undefined, "acciones");
+    const copy = el("button", t("copiar"));
+    copy.id = "copy";
+    copy.onclick = () => void copyJson(copy);
+    const a = el("a", t("descargar"), "boton");
+    a.id = "download";
+    a.href = jsonUrl;
+    a.download = `medicion-${(expuesto.resultado?.fecha ?? "").replace(/[:.]/g, "-")}.json`;
+    row.append(copy, a);
+    if (expuesto.guardadas > 0) {
+      const del = el("button", t("borrar"));
+      del.id = "borrar";
+      del.onclick = () => {
+        store.clear();
+        expuesto.guardadas = 0;
+        expuesto.recuperado = null;
+        del.textContent = t("borrado");
+        del.disabled = true;
+      };
+      row.append(del);
     }
     return row;
   };
@@ -121,14 +233,17 @@ async function start(): Promise<void> {
   const showIdle = (): void => {
     panel.className = "";
     panel.replaceChildren();
+    // Con resultado, la tabla va primero: es lo que hay que ver al acabar (RD-110).
+    if (expuesto.resultado) panel.append(resultTable(expuesto.resultado), exportActions(), resultNotes(expuesto.resultado));
+    if (expuesto.error) panel.append(el("div", t("error", { mensaje: expuesto.error }), "aviso"));
     panel.append(
       el("h1", t("titulo")),
       el("div", t("descripcion", { medidas: total, segundos, pisos: pisos.join(", "), calidades: calidades.join(", "), minutos: Math.ceil((total * (segundos + cfg.calentamientoS + 2)) / 60) })),
       el("div", t("instrucciones")),
       el("div", t("noDecide"), "aviso"),
-      el("div", t("gpu", { gpu: info.gpu }), "gpu"),
-      el("div", t("pantalla", { w: canvas.width, h: canvas.height, dpr: fmt(window.devicePixelRatio, 3) }), "gpu"),
     );
+    if (!expuesto.puedeGuardar) panel.append(el("div", t("guardadoSinAcceso"), "aviso"));
+    panel.append(el("div", t("gpu", { gpu: info.gpu }), "gpu"), el("div", t("pantalla", { w: canvas.width, h: canvas.height, dpr: fmt(window.devicePixelRatio, 3) }), "gpu"));
     const lab = el("label", t("etiquetaDispositivo"));
     const input = el("input");
     input.id = "dispositivo";
@@ -147,29 +262,37 @@ async function start(): Promise<void> {
       primario = check.checked;
     };
     lab2.append(check, document.createTextNode(` ${t("etiquetaPrimario")}`));
-    panel.append(lab, lab2, actions(expuesto.resultado !== null));
-    if (expuesto.resultado) panel.append(resultTable(expuesto.resultado));
-    if (expuesto.error) panel.append(el("div", t("error", { mensaje: expuesto.error }), "aviso"));
+    const row = el("div", undefined, "acciones");
+    row.append(goButton(expuesto.resultado !== null));
+    panel.append(lab, lab2, row);
+    panel.scrollTop = 0;
   };
 
   const resultTable = (r: Report): HTMLElement => {
     const box = el("div", undefined, "resultados");
+    box.id = "resultados";
     box.append(el("h1", t("resultados")));
     const table = el("table");
     const head = el("tr");
-    for (const k of ["colPiso", "colCalidad", "colFps", "colPeor", "colCpu", "colGpu", "colSinVsync", "colLargos", "colDibujos"]) head.append(el("th", t(k, { umbral: fmt(r.umbralFotogramaLargoMs) })));
+    const lote = r.medidas[0]?.sinVsyncMs.tamanoLote ?? 0;
+    const vars = { umbral: fmt(r.umbralFotogramaLargoMs), factor: fmt(r.factorIntervaloLargo), n: lote };
+    for (const k of ["colPiso", "colCalidad", "colFps", "colPeor", "colCpu", "colGpu", "colSinVsync", "colLargos", "colPerdidos", "colEscena", "colDibujos"]) head.append(el("th", t(k, vars)));
     table.append(head);
     for (const m of r.medidas) {
       const row = el("tr");
+      const gpu = m.gpuMs as { p50?: number | null; p95?: number | null };
+      const pq = m.escena?.cuadrosDeParticula;
       const cells = [
         String(m.piso),
         m.calidad,
         fmt(m.fpsMedio),
         fmt(m.peorSegundo.fps, 0),
         `${fmt(m.cpuMs.p50, 2)} / ${fmt(m.cpuMs.p95, 2)}`,
-        "p50" in m.gpuMs ? `${fmt(m.gpuMs.p50, 2)} / ${fmt(m.gpuMs.p95, 2)}` : t("noDisponible"),
-        fmt(m.sinVsyncMs.porFotograma.p50, 2),
-        fmt(m.intervaloRaf.pctLargos),
+        "p50" in gpu ? `${fmt(gpu.p50, 2)} / ${fmt(gpu.p95, 2)}` : t("noDisponible"),
+        fmt(m.sinVsyncMs.loteMsPorFotograma, 2),
+        fmt(m.largos.pct),
+        String(m.largos.perdidos),
+        m.escena ? `${pq ? fmt(pq.mediana, 0) : t("noDisponible")} / ${m.escena.niebla ? t("si") : t("no")}` : t("noDisponible"),
         `${m.llamadasDeDibujo.mediana} / ${m.llamadasDeDibujo.maximo}`,
       ];
       for (const c of cells) row.append(el("td", c));
@@ -178,6 +301,11 @@ async function start(): Promise<void> {
     box.append(table);
     const mem = r.medidas[0]?.memoria;
     if (mem) box.append(el("div", t("memoria", { tex: fmt(mem.texturasYRenderTargets.mb, 2), w: mem.canvasFisico.ancho, h: mem.canvasFisico.alto, buf: fmt(mem.canvasFisico.mbPorBufer, 2) }), "gpu"));
+    return box;
+  };
+
+  const resultNotes = (r: Report): HTMLElement => {
+    const box = el("div", undefined, "notas");
     for (const a of r.avisos) box.append(el("div", a, "aviso"));
     box.append(el("div", r.validez.AC06, "aviso"), el("div", t("gpu", { gpu: r.renderer.cadena }), "gpu"));
     return box;
@@ -199,16 +327,29 @@ async function start(): Promise<void> {
   };
 
   const run = async (): Promise<void> => {
+    // Antes de cualquier await, para seguir dentro del gesto de «Iniciar».
+    const fullscreen = pedirPantallaCompleta();
     expuesto.estado = "midiendo";
     expuesto.resultado = null;
     expuesto.error = null;
-    const medidas: Medida[] = [];
+    expuesto.recuperado = null;
+    expuesto.guardadas = 0;
     let lock: { release: () => Promise<void> } | null = null;
     try {
       lock = (await (navigator as unknown as { wakeLock?: { request: (k: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request("screen")) ?? null;
     } catch {
       lock = null;
     }
+    expuesto.pantallaCompleta = await fullscreen;
+    const avisos: NonNullable<ReportMeta["avisos"]> = [{ clave: "panel" }];
+    if (!expuesto.pantallaCompleta) avisos.push({ clave: "sinPantallaCompleta" });
+    const g: Guardado = { version: 1, inicio: new Date().toISOString(), total, terminado: false, meta: metaNow(avisos), medidas: [] };
+    // Una ejecución nueva sustituye a la guardada.
+    store.clear();
+    const save = (): void => {
+      g.meta = metaNow(avisos);
+      if (store.write(JSON.stringify(g))) expuesto.guardadas = g.medidas.length;
+    };
     panel.className = "run";
     const line1 = el("div");
     const line2 = el("div", undefined, "big");
@@ -231,32 +372,19 @@ async function start(): Promise<void> {
               line2.textContent = t("progresoTiempo", { s: Math.round(s), total: segundos });
             },
           });
-          medidas.push({ piso, ...aggregateLevel(raw, cfg) });
+          g.medidas.push({ piso, ...aggregateLevel(raw, cfg) });
+          save();
         }
       }
-      const report = buildReport(
-        cfg,
-        {
-          fecha: new Date().toISOString(),
-          perfil: "dispositivo",
-          build: __BUILD_SHA__,
-          segundosPedidos: segundos,
-          renderer: { cadena: info.gpu, vendor: info.vendor, pixi: VERSION, webgl: info.webglVersion, userAgent: navigator.userAgent },
-          pantalla: { dpr: window.devicePixelRatio, pantallaCss: { ancho: screen.width, alto: screen.height }, canvasFisico: { width: canvas.width, height: canvas.height } },
-          dispositivo,
-          declaradoPrimario: primario,
-        },
-        medidas,
-      );
-      json = JSON.stringify(report, null, 2);
-      if (jsonUrl) URL.revokeObjectURL(jsonUrl);
-      jsonUrl = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-      expuesto.resultado = report;
+      g.terminado = true;
+      save();
+      publish(buildReport(cfg, g.meta, g.medidas));
       expuesto.estado = "terminado";
     } catch (e) {
       console.warn(e);
       expuesto.error = e instanceof Error ? e.message : String(e);
       expuesto.estado = "error";
+      if (g.medidas.length) publish(buildReport(cfg, { ...g.meta, avisos: [...avisos, { clave: "incompleta", vars: { k: g.medidas.length, n: total } }] }, g.medidas));
     } finally {
       await lock?.release().catch(() => undefined);
     }

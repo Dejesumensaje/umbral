@@ -1,5 +1,7 @@
 # Medición de rendimiento — Ronda 2
 
+> Ronda 3: fotogramas largos y perdidos, suelo de las consultas por pasada, lote sin vsync, partículas y niebla por medida, y guardado de la página. Ver [`ronda-3/medicion.md`](../ronda-3/medicion.md); donde los dos documentos difieran, vale el de la ronda 3.
+
 > **Nada de este documento vale para AC-06.** La puerta de AC-06 (FPS medio ≥ 55 sin caídas de más de 1 s, [spec R-03](../../../specs/R-03-lectura-visual-luz.md)) es una medición hecha por una persona en el dispositivo **Primario** de [`dispositivos.md`](../../dispositivos.md), que sigue sin registrar (P-04). Las cifras de aquí salen de un portátil y de un render por software: sirven para comprobar que la herramienta mide y para comparar antes y después en el mismo equipo. AC-06 sigue **sin evidencia**.
 
 Responde a los hallazgos RD-1, RD-2, RD-3, RD-8 y RD-10 de `ronda-1/rendimiento.md` (ese informe está en la rama `feat/R-03-camara-luz`, no en esta).

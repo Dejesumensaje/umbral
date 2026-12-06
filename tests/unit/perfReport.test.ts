@@ -9,25 +9,31 @@ import {
   canvasBytes,
   canvasProjections,
   fill,
+  gpuPasada,
+  largosRelativos,
+  sueloGpu,
   masCaro,
   meanFps,
   median,
   memoryReport,
+  parseGuardado,
   parseMedicionConfig,
   peorCasoErrors,
+  reportFromGuardado,
   rubricSummary,
   summarize,
   validez,
   worstSecond,
   type EscenarioPeorCaso,
+  type Guardado,
   type Medida,
   type PerfRaw,
 } from "../../src/Client/debug/perfReport.ts";
-import { passNamer } from "../../src/Client/debug/perfProbe.ts";
+import { passNamer, sceneOf } from "../../src/Client/debug/perfProbe.ts";
 
 const ts = (n: number, dt: number, t0 = 0): number[] => Array.from({ length: n }, (_, i) => t0 + i * dt);
 const cfg = parseMedicionConfig(medicionJson);
-const U = { umbralFotogramaLargoMs: 18.2, ventanaPeorSegundoMs: 1000 };
+const U = { umbralFotogramaLargoMs: 18.2, ventanaPeorSegundoMs: 1000, factorIntervaloLargo: 1.5, factorSueloConsulta: 3 };
 
 describe("medicion.json", () => {
   it("es válido y mide los pisos que tienen atmósfera", () => {
@@ -55,6 +61,14 @@ describe("medicion.json", () => {
   it("rechaza una configuración rota con todos los errores", () => {
     expect(() => parseMedicionConfig({ ...medicionJson, pisos: [1, 1], calidades: ["media"], segundos: 0 })).toThrow(/pisos[\s\S]*calidades[\s\S]*segundos/);
     expect(() => parseMedicionConfig(null)).toThrow();
+    expect(() => parseMedicionConfig({ ...medicionJson, factorIntervaloLargo: 1, factorSueloConsulta: 0, claveGuardado: "" })).toThrow(/factorIntervaloLargo[\s\S]*factorSueloConsulta[\s\S]*claveGuardado/);
+  });
+  it("los factores de RD-101 y RD-103 vienen del contenido", () => {
+    expect(cfg.factorIntervaloLargo).toBe(1.5);
+    expect(cfg.factorSueloConsulta).toBe(3);
+  });
+  it("ya no avisa de que no hay partículas (RD-105)", () => {
+    expect(JSON.stringify(medicionJson.avisos)).not.toMatch(/partículas/);
   });
   it("ningún texto afirma que AC-06 se cumple", () => {
     const all = JSON.stringify(medicionJson).toLowerCase();
@@ -106,6 +120,105 @@ describe("worstSecond", () => {
   });
   it("meanFps", () => {
     expect(meanFps(ts(61, 1000 / 60))).toBeCloseTo(60, 5);
+  });
+});
+
+// Serie de intervalos de rAF a 60 Hz con el temblor del vsync observado en el M5 (ronda 2: máx. 17,8–19,1 ms,
+// FPS medio 60,0, ningún fotograma perdido): la mayoría en 16,7 ms y, por parejas, uno tarde y el siguiente
+// pronto (el siguiente vsync llega a su hora). Determinista.
+function temblor(n: number): number[] {
+  const out: number[] = [];
+  const P = 1000 / 60;
+  for (let i = 0; out.length < n; i++) {
+    const d = [0, 0.3, 1.0, 1.7, 2.4][i % 5] as number;
+    if (i % 3 === 0) out.push(P + d, P - d);
+    else out.push(P + (i % 2 ? 0.2 : -0.2));
+  }
+  return out.slice(0, n);
+}
+
+describe("fotogramas largos y perdidos (RD-103)", () => {
+  it("temblor del vsync sin pérdidas: 0 largos y 0 perdidos, aunque el umbral fijo de 18,2 ms marque varios", () => {
+    const iv = temblor(3600);
+    const r = largosRelativos(iv, 1.5);
+    expect(r.medianaMs).toBeCloseTo(1000 / 60, 0);
+    expect(r.largos).toBe(0);
+    expect(r.pct).toBe(0);
+    expect(r.perdidos).toBe(0);
+    expect(r.pctPerdidos).toBe(0);
+    // El criterio antiguo: el mismo temblor «falla» M13 (≤ 2 %).
+    expect(summarize(iv, 18.2).pctLargos).toBeGreaterThan(2);
+  });
+  it("pérdidas reales: cuenta los intervalos largos y los vsync saltados", () => {
+    const P = 1000 / 60;
+    const iv = temblor(600);
+    iv[100] = 2 * P + 0.4; // un vsync perdido
+    iv[200] = 3 * P - 0.6; // dos
+    iv[300] = 5 * P; // cuatro
+    const r = largosRelativos(iv, 1.5);
+    expect(r.largos).toBe(3);
+    expect(r.perdidos).toBe(1 + 2 + 4);
+    expect(r.pct).toBeCloseTo(0.5, 5);
+    expect(r.pctPerdidos).toBeCloseTo((100 * 7) / 607, 5);
+  });
+  it("el límite es factor × mediana: 1,5 periodos ya es largo, 1,45 no", () => {
+    const P = 10;
+    const base = Array<number>(99).fill(P);
+    expect(largosRelativos([...base, 15], 1.5)).toMatchObject({ largos: 1, perdidos: 1 });
+    expect(largosRelativos([...base, 14.5], 1.5)).toMatchObject({ largos: 0, perdidos: 0 });
+  });
+  it("si va siempre a la mitad del refresco, los perdidos son respecto a ese ritmo", () => {
+    const r = largosRelativos(Array<number>(300).fill(1000 / 30), 1.5);
+    expect(r.medianaMs).toBeCloseTo(33.33, 1);
+    expect(r.perdidos).toBe(0);
+  });
+  it("intervalos más cortos que la mediana no restan perdidos", () => {
+    expect(largosRelativos([10, 10, 10, 2, 2], 1.5).perdidos).toBe(0);
+  });
+  it("sin intervalos: NaN, no lanza", () => {
+    const r = largosRelativos([], 1.5);
+    expect(r.n).toBe(0);
+    expect(r.pct).toBeNaN();
+  });
+  it("aggregateLevel lo calcula sobre los intervalos de rAF y deja el umbral fijo aparte", () => {
+    let t = 0;
+    const tsMs = [0, ...temblor(1200).map((v) => (t += v))];
+    const r = aggregateLevel({ ...raw, frame: { ...raw.frame, tsMs } }, U);
+    expect(r.largos.perdidos).toBe(0);
+    expect(r.largos.pct).toBe(0);
+    expect(r.intervaloRaf.pctLargos).toBeGreaterThan(2);
+  });
+});
+
+describe("GPU por pasada frente al suelo de la consulta (RD-101)", () => {
+  // Cifras del M5 en la ronda 2: luz alta 0,221 ms = luz baja 0,217 ms; la pasada vacía ronda 0,2 ms.
+  it("por debajo de factor × suelo: bajo el ruido y sin cifra", () => {
+    expect(gpuPasada([0.221, 0.21, 0.23], 0.2, 1, 3, 18.2)).toEqual({ gpuMs: null, gpuNetoP50Ms: null, gpuEstado: "bajoElRuido" });
+    // Justo en el límite (3 × 0,2 = 0,6) tampoco: tiene que superarlo.
+    expect(gpuPasada([0.6], 0.2, 1, 3, 18.2).gpuEstado).toBe("bajoElRuido");
+  });
+  it("por encima: se publica con el neto", () => {
+    const r = gpuPasada([0.9, 1.0, 1.1], 0.2, 1, 3, 18.2);
+    expect(r.gpuEstado).toBe("medida");
+    expect(r.gpuMs?.p50).toBe(1.0);
+    expect(r.gpuNetoP50Ms).toBeCloseTo(0.8, 5);
+  });
+  it("una pasada con varias consultas paga el suelo varias veces", () => {
+    expect(gpuPasada([1.0], 0.2, 2, 3, 18.2).gpuEstado).toBe("bajoElRuido");
+    expect(gpuPasada([1.3], 0.2, 2, 3, 18.2).gpuNetoP50Ms).toBeCloseTo(0.9, 5);
+  });
+  it("sin suelo, suelo 0 o sin muestras: sin dato", () => {
+    expect(gpuPasada([1], null, 1, 3, 18.2).gpuEstado).toBe("sinDato");
+    expect(gpuPasada([1], 0, 1, 3, 18.2).gpuEstado).toBe("sinDato");
+    expect(gpuPasada([], 0.2, 1, 3, 18.2).gpuEstado).toBe("sinDato");
+  });
+  it("el suelo es el mayor de consulta vacía y pasada vacía", () => {
+    const cero = summarize([0, 0, 0], 18.2);
+    const pasada = summarize([0.19, 0.2, 0.21], 18.2);
+    expect(sueloGpu(cero, pasada)).toEqual({ p50: 0.2, fuente: "pasadaVacia" });
+    expect(sueloGpu(summarize([0.3], 18.2), pasada)).toEqual({ p50: 0.3, fuente: "consultaVacia" });
+    expect(sueloGpu(cero, null)).toEqual({ p50: 0, fuente: "consultaVacia" });
+    expect(sueloGpu(null, null)).toBeNull();
   });
 });
 
@@ -161,10 +274,10 @@ const raw: PerfRaw = {
   relojResolucionMs: 0.1,
   maxUnidadesDeTextura: 16,
   gpuTimer: { disponible: false, motivo: "no expuesta", emitidas: 0, resueltas: 0, descartadasPorDisjoint: 0 },
-  frame: { tsMs: ts(121, 1000 / 60), cpuMs: Array<number>(121).fill(2), drawCalls: [8, 8, 10, 8], gpuMs: [], gpuSumaPasadasMs: [] },
+  frame: { tsMs: ts(121, 1000 / 60), cpuMs: Array<number>(121).fill(2), drawCalls: [8, 8, 10, 8], gpuMs: [], gpuSumaPasadasMs: [], gpuSueloMs: [], gpuPasadaVaciaMs: [], particleQuads: [170, 180, 175], fogFrames: 0 },
   pasadas: [
-    { nombre: "albedo", cpuMs: [1, 1, 3], drawCalls: [2, 2, 3], gpuMs: [] },
-    { nombre: "presentacion", cpuMs: [0.5], drawCalls: [1], gpuMs: [0.2, 0.4, 0.6] },
+    { nombre: "albedo", cpuMs: [1, 1, 3], drawCalls: [2, 2, 3], gpuMs: [], gpuConsultas: [] },
+    { nombre: "presentacion", cpuMs: [0.5], drawCalls: [1], gpuMs: [0.2, 0.4, 0.6], gpuConsultas: [1, 1, 1] },
   ],
   sinVsync: { n: 3, porFotogramaMs: [3, 4, 5], loteMs: 9, lotePorFotogramaMs: 3 },
   memoria: { estimacionJuego: 1, texturasGestionadasPixi: 1, canvasWidth: 10, canvasHeight: 10 },
@@ -183,18 +296,33 @@ describe("aggregateLevel", () => {
     expect(r.gpuMs).toEqual({ disponible: false, motivo: "no expuesta" });
     expect(r.gpuSumaPasadasMs).toBeNull();
     expect(r.sinVsyncMs.porFotograma.p50).toBe(4);
+    expect(r.sinVsyncMs).toMatchObject({ loteMsPorFotograma: 3, tamanoLote: 3 });
     expect(r.relojResolucionMs).toBe(0.1);
+    expect(r.gpuSueloConsultaMs).toBeNull();
+  });
+  it("guarda qué se dibujó: partículas y niebla (RD-105)", () => {
+    expect(aggregateLevel(raw, U).escena).toEqual({ cuadrosDeParticula: { mediana: 175, maximo: 180 }, fotogramasConNiebla: 0, niebla: false });
+    const r = aggregateLevel({ ...raw, frame: { ...raw.frame, particleQuads: [], fogFrames: 7 } }, U);
+    expect(r.escena).toEqual({ cuadrosDeParticula: null, fotogramasConNiebla: 7, niebla: true });
   });
   it("con GPU resuelta da resumen", () => {
     const r = aggregateLevel({ ...raw, frame: { ...raw.frame, gpuMs: [1, 2, 3], gpuSumaPasadasMs: [2, 2] } }, U);
     expect("p50" in r.gpuMs && r.gpuMs.p50).toBe(2);
     expect(r.gpuSumaPasadasMs?.mean).toBe(2);
   });
-  it("desglosa por pasada: CPU, dibujos y GPU si la hay", () => {
-    const [albedo, present] = aggregateLevel(raw, U).pasadas;
-    expect(albedo).toMatchObject({ nombre: "albedo", gpuMs: null, llamadasDeDibujo: { mediana: 2, maximo: 3 } });
+  it("desglosa por pasada: CPU, dibujos y GPU sólo si supera el suelo de la consulta", () => {
+    const [albedo, present] = aggregateLevel({ ...raw, frame: { ...raw.frame, gpuSueloMs: [0, 0, 0], gpuPasadaVaciaMs: [0.1, 0.1, 0.12] } }, U).pasadas;
+    expect(albedo).toMatchObject({ nombre: "albedo", gpuMs: null, gpuEstado: "sinDato", llamadasDeDibujo: { mediana: 2, maximo: 3 } });
     expect(albedo?.cpuMs.mean).toBeCloseTo(5 / 3, 5);
+    expect(present?.gpuEstado).toBe("medida");
     expect(present?.gpuMs?.p50).toBe(0.4);
+    expect(present?.gpuNetoP50Ms).toBeCloseTo(0.3, 5);
+    const ruido = aggregateLevel({ ...raw, frame: { ...raw.frame, gpuSueloMs: [0.2, 0.2] } }, U).pasadas[1];
+    expect(aggregateLevel({ ...raw, frame: { ...raw.frame, gpuSueloMs: [0.2, 0.2] } }, U).gpuSueloMs).toEqual({ p50: 0.2, fuente: "consultaVacia" });
+    expect(ruido).toMatchObject({ gpuMs: null, gpuEstado: "bajoElRuido" });
+  });
+  it("sin suelo medido no publica la GPU de ninguna pasada", () => {
+    expect(aggregateLevel(raw, U).pasadas[1]?.gpuEstado).toBe("sinDato");
   });
 });
 
@@ -212,7 +340,7 @@ describe("informe", () => {
   });
   it("sin GPU en alguna medida usa el bucle sin vsync", () => {
     const a: Medida = { ...level, piso: 1 };
-    const b: Medida = { ...withGpu(2, "alta", 9), sinVsyncMs: { porFotograma: summarize([7], 18.2), loteMsPorFotograma: 7 } };
+    const b: Medida = { ...withGpu(2, "alta", 9), sinVsyncMs: { porFotograma: summarize([7], 18.2), loteMsPorFotograma: 7, tamanoLote: 1 } };
     expect(masCaro([a, b])[0]).toMatchObject({ criterio: "sinVsyncMs.p50", piso: 2, valorMs: 7 });
   });
   it("buildReport: escritorio por software avisa y no decide AC-06", () => {
@@ -223,6 +351,11 @@ describe("informe", () => {
     expect(r.validez.renderPorSoftware).toBe(true);
     expect(r.avisos.join(" ")).toContain("software");
     expect(r.umbralFotogramaLargoMs).toBe(cfg.umbralFotogramaLargoMs);
+    expect(r.factorIntervaloLargo).toBe(1.5);
+    const txt = r.avisos.join(" ");
+    expect(txt).toContain("HUD");
+    expect(txt).not.toMatch(/partículas/);
+    expect(txt).toContain("lote");
     expect(r.memoriaProyeccionMovil).toHaveLength(cfg.proyeccionesCanvas.length);
   });
   it("buildReport: avisa si la página estuvo oculta", () => {
@@ -231,6 +364,11 @@ describe("informe", () => {
     expect(r.dispositivo).toBe("x");
     expect(r.avisos.join(" ")).toContain("térmico");
   });
+  it("buildReport: añade los avisos que pide quien llama", () => {
+    const r = buildReport(cfg, { ...meta, perfil: "dispositivo", renderer: { cadena: "Adreno" }, avisos: [{ clave: "sinPantallaCompleta" }, { clave: "noExiste" }] }, [{ ...level, piso: 1 }]);
+    expect(r.avisos.join(" ")).toContain("pantalla completa");
+    expect(r.avisos.join(" ")).not.toContain("noExiste");
+  });
   it("rubricSummary da cpuMs y gpuMs por piso y calidad, no el intervalo de rAF", () => {
     const r = buildReport(cfg, { ...meta, perfil: "gpu", renderer: { cadena: "Apple M5" } }, [withGpu(1, "alta", 0.7), { ...level, piso: 2 }]);
     const s = rubricSummary(r) as { frame: { piso: number; cpuMs: { p50: number }; gpuMs: { p50: number } | null }[]; draw_calls: unknown[]; texturas: unknown };
@@ -238,6 +376,60 @@ describe("informe", () => {
     expect(s.frame[1]?.gpuMs).toBeNull();
     expect(s.draw_calls[0]).toMatchObject({ mediana: 8, maximo: 10, maxUnidadesDeTextura: 16, porPasada: { albedo: { mediana: 2, maximo: 3 } } });
     expect(s.texturas).toMatchObject({ canvasFisico: { ancho: 10, alto: 10 } });
+  });
+  it("rubricSummary: M13 es el criterio relativo, con el fijo al lado; sin vsync da el lote", () => {
+    const r = buildReport(cfg, { ...meta, perfil: "gpu", renderer: { cadena: "Apple M5" } }, [{ ...level, piso: 1 }]);
+    const s = rubricSummary(r) as { largos: Record<string, unknown>[]; frame: { sinVsyncMs: Record<string, unknown> }[]; escena: Record<string, unknown>[] };
+    expect(s.largos[0]).toMatchObject({ pct: 0, fotogramasPerdidos: 0, pctSobreUmbralFijo: { umbralMs: 18.2, pct: 0 } });
+    expect(s.largos[0]?.["criterio"]).toContain("1.5");
+    expect(s.frame[0]?.sinVsyncMs).toMatchObject({ loteMsPorFotograma: 3, tamanoLote: 3 });
+    expect(s.escena[0]).toMatchObject({ piso: 1, niebla: false });
+  });
+});
+
+describe("guardado de medicion.html (RD-110)", () => {
+  const level = aggregateLevel(raw, U);
+  const g: Guardado = {
+    version: 1,
+    inicio: "2026-12-06T10:00:00.000Z",
+    total: 10,
+    terminado: false,
+    meta: { fecha: "2026-12-06T10:03:00.000Z", perfil: "dispositivo", build: "abc", segundosPedidos: 60, renderer: { cadena: "Adreno" }, dispositivo: "móvil", declaradoPrimario: true, avisos: [{ clave: "panel" }] },
+    medidas: [{ ...level, piso: 1 }, { ...level, piso: 1, calidad: "baja" }],
+  };
+  it("ida y vuelta por JSON (NaN pasa a null) y el informe dice que está incompleto y recuperado", () => {
+    const back = parseGuardado(JSON.stringify(g));
+    expect(back).not.toBeNull();
+    expect(back?.medidas).toHaveLength(2);
+    const r = reportFromGuardado(cfg, back as Guardado);
+    expect(r.medidas).toHaveLength(2);
+    expect(r.dispositivo).toBe("móvil");
+    expect(r.validez.decideAC06).toBe(false);
+    const txt = r.avisos.join(" ");
+    expect(txt).toContain("2 de 10");
+    expect(txt).toContain("2026-12-06T10:00:00.000Z");
+    expect(txt).toContain("progreso");
+  });
+  it("terminado: no avisa de incompleto", () => {
+    const r = reportFromGuardado(cfg, { ...g, terminado: true });
+    expect(r.avisos.join(" ")).not.toContain("Incompleta");
+  });
+  it("lo roto, vacío o de otra versión da null sin lanzar", () => {
+    expect(parseGuardado(null)).toBeNull();
+    expect(parseGuardado("")).toBeNull();
+    expect(parseGuardado("{no es json")).toBeNull();
+    expect(parseGuardado(JSON.stringify({ ...g, version: 2 }))).toBeNull();
+    expect(parseGuardado(JSON.stringify({ ...g, medidas: [{ piso: "1" }] }))).toBeNull();
+    expect(parseGuardado(JSON.stringify({ ...g, meta: { perfil: "dispositivo" } }))).toBeNull();
+  });
+});
+
+describe("sceneOf", () => {
+  it("lee Pipeline.lastFrame y no rompe si cambia de forma", () => {
+    expect(sceneOf({ lastFrame: { particleQuads: 12, fog: true, passes: 5 } })).toEqual({ particleQuads: 12, fog: true });
+    expect(sceneOf({ lastFrame: { particleQuads: "x", fog: true } })).toBeNull();
+    expect(sceneOf({})).toBeNull();
+    expect(sceneOf(null)).toBeNull();
   });
 });
 

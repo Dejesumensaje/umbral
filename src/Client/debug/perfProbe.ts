@@ -5,9 +5,15 @@
 //   - GPU por fotograma: EXT_disjoint_timer_query_webgl2 alrededor de app.render, si existe.
 //   - Por pasada: CPU, llamadas de dibujo y GPU de cada renderer.render dentro de app.render.
 //     Las consultas de tiempo no se anidan: los fotogramas pares llevan la consulta de fotograma
-//     completo y los impares una por pasada.
+//     completo y los impares una por pasada. En los impares, justo después de la primera pasada
+//     (a mitad de fotograma, como las demás consultas) y fuera de la cifra de CPU, dos suelos
+//     (RD-101): una consulta vacía y una consulta alrededor de una pasada vacía de Pixi (destino de
+//     1 × 1 px, con limpieza y sin dibujos), que es el coste fijo de partir el fotograma. Con ANGLE
+//     Metal la consulta vacía mide 0: el coste fijo es el de partir.
+//   - Qué se dibujó: cuadros de partícula y niebla de Pipeline.lastFrame (RD-105).
 //   - Bucle sin vsync: N fotogramas seguidos en bucle cerrado con sincronización de GPU.
 // La parte pura (resúmenes, validez, informe) está en perfReport.ts.
+import { Container, RenderTexture } from "pixi.js";
 import { advance } from "../loop.ts";
 import type { App } from "../app.ts";
 import type { FrameRaw, MemoryInput, PassRaw, PerfRaw } from "./perfReport.ts";
@@ -32,6 +38,10 @@ export interface ProbeEnv {
   rendererString: () => string;
   /** null = sin desglose por pasada. */
   passes: PassHost | null;
+  /** Qué dibujó el último render; null si no se puede leer. */
+  scene?: () => { particleQuads: number; fog: boolean } | null;
+  /** Pasada vacía para el suelo de las consultas por pasada (RD-101). */
+  emptyPass?: () => { run: () => void; dispose: () => void };
 }
 
 export interface ProbeOptions {
@@ -93,7 +103,26 @@ export function probeEnvFromApp(app: App, canvas: HTMLCanvasElement, countDraws:
     },
     rendererString,
     passes: { host: app.renderer as unknown as PassHost["host"], name: passNamer(targets.filter(([t]) => t !== undefined)) },
+    scene: () => sceneOf(app.pipeline),
+    emptyPass: () => {
+      const target = RenderTexture.create({ width: 1, height: 1, resolution: 1, antialias: false });
+      const container = new Container();
+      return {
+        run: () => app.renderer.render({ container, target, clear: true, clearColor: [0, 0, 0, 0] }),
+        dispose: () => {
+          target.destroy(true);
+          container.destroy();
+        },
+      };
+    },
   };
+}
+
+/** Lectura defensiva de Pipeline.lastFrame: si cambia de forma, no hay dato en vez de un error. */
+export function sceneOf(pipeline: unknown): { particleQuads: number; fog: boolean } | null {
+  const f = (pipeline as { lastFrame?: { particleQuads?: unknown; fog?: unknown } } | null)?.lastFrame;
+  if (!f || typeof f.particleQuads !== "number" || typeof f.fog !== "boolean") return null;
+  return { particleQuads: f.particleQuads, fog: f.fog };
 }
 
 function syncGpu(gl: WebGL2RenderingContext, px: Uint8Array): void {
@@ -117,8 +146,9 @@ function clockResolutionMs(): number {
 
 interface Pending {
   q: WebGLQuery;
-  /** null = consulta de fotograma completo. */
-  pass: string | null;
+  /** Fotograma completo, una pasada, la consulta vacía o la pasada vacía. */
+  kind: "frame" | "pass" | "suelo" | "pasadaVacia";
+  pass: string;
   frame: number;
 }
 
@@ -127,12 +157,12 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
   env.setQuality(o.calidad);
   const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2") as TimerExt | null;
   const gpuTimer = { disponible: ext !== null, motivo: ext ? "EXT_disjoint_timer_query_webgl2 presente" : "EXT_disjoint_timer_query_webgl2 no expuesta por este navegador/GPU", emitidas: 0, resueltas: 0, descartadasPorDisjoint: 0 };
-  const frame: FrameRaw = { tsMs: [], cpuMs: [], drawCalls: [], gpuMs: [], gpuSumaPasadasMs: [] };
+  const frame: FrameRaw = { tsMs: [], cpuMs: [], drawCalls: [], gpuMs: [], gpuSumaPasadasMs: [], gpuSueloMs: [], gpuPasadaVaciaMs: [], particleQuads: [], fogFrames: 0 };
   const passes = new Map<string, PassRaw>();
   const passOf = (name: string): PassRaw => {
     let p = passes.get(name);
     if (!p) {
-      p = { nombre: name, cpuMs: [], drawCalls: [], gpuMs: [] };
+      p = { nombre: name, cpuMs: [], drawCalls: [], gpuMs: [], gpuConsultas: [] };
       passes.set(name, p);
     }
     return p;
@@ -141,7 +171,7 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
   // --- consultas de GPU ---
   const pending: Pending[] = [];
   /** Fotogramas con consultas por pasada: suma por pasada y cuántas faltan por resolver. */
-  const passFrames = new Map<number, { left: number; bad: boolean; ms: Map<string, number> }>();
+  const passFrames = new Map<number, { left: number; bad: boolean; ms: Map<string, number>; n: Map<string, number> }>();
   const closePassFrame = (idx: number): void => {
     const f = passFrames.get(idx);
     if (!f || f.left > 0) return;
@@ -149,7 +179,9 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
     if (f.bad) return;
     let total = 0;
     for (const [name, ms] of f.ms) {
-      passOf(name).gpuMs.push(ms);
+      const pr = passOf(name);
+      pr.gpuMs.push(ms);
+      pr.gpuConsultas.push(f.n.get(name) ?? 1);
       total += ms;
     }
     frame.gpuSumaPasadasMs.push(total);
@@ -157,14 +189,21 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
   const settle = (p: Pending, ms: number | null): void => {
     if (ms === null) gpuTimer.descartadasPorDisjoint++;
     else gpuTimer.resueltas++;
-    if (p.pass === null) {
+    if (p.kind === "frame") {
       if (ms !== null) frame.gpuMs.push(ms);
+    } else if (p.kind === "suelo") {
+      if (ms !== null) frame.gpuSueloMs.push(ms);
+    } else if (p.kind === "pasadaVacia") {
+      if (ms !== null) frame.gpuPasadaVaciaMs.push(ms);
     } else {
       const f = passFrames.get(p.frame);
       if (f) {
         f.left--;
         if (ms === null) f.bad = true;
-        else f.ms.set(p.pass, (f.ms.get(p.pass) ?? 0) + ms);
+        else {
+          f.ms.set(p.pass, (f.ms.get(p.pass) ?? 0) + ms);
+          f.n.set(p.pass, (f.n.get(p.pass) ?? 0) + 1);
+        }
         closePassFrame(p.frame);
       }
     }
@@ -185,8 +224,33 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
     }
   };
 
+  const timed = (kind: Pending["kind"], fn: () => void, frameIdx: number): void => {
+    if (!ext) return;
+    const q0 = gl.createQuery();
+    if (!q0) return;
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, q0);
+    try {
+      fn();
+    } finally {
+      gl.endQuery(ext.TIME_ELAPSED_EXT);
+      pending.push({ q: q0, kind, pass: "", frame: frameIdx });
+      gpuTimer.emitidas++;
+    }
+  };
+  const empty = ext && env.passes ? (env.emptyPass?.() ?? null) : null;
+
   // --- envoltura de renderer.render para el desglose por pasada ---
-  let cur: { idx: number; passQueries: boolean; cpu: Map<string, number>; draws: Map<string, number> } | null = null;
+  interface Cur {
+    idx: number;
+    passQueries: boolean;
+    cpu: Map<string, number>;
+    draws: Map<string, number>;
+    /** Suelos ya medidos en este fotograma. */
+    suelos: boolean;
+    /** CPU gastada en los suelos, que se resta de cpuMs. */
+    excluirMs: number;
+  }
+  let cur: Cur | null = null;
   let depth = 0;
   const host = env.passes?.host as { render: (...a: unknown[]) => unknown } | undefined;
   const namer = env.passes?.name;
@@ -215,10 +279,23 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
         depth--;
         if (q && ext) {
           gl.endQuery(ext.TIME_ELAPSED_EXT);
-          pending.push({ q, pass: name, frame: c.idx });
+          pending.push({ q, kind: "pass", pass: name, frame: c.idx });
           gpuTimer.emitidas++;
           const f = passFrames.get(c.idx);
           if (f) f.left++;
+        }
+        if (c.passQueries && !c.suelos) {
+          // Suelos de RD-101 tras la primera pasada. Con `cur` a null la pasada vacía no se cuenta.
+          c.suelos = true;
+          const tx = performance.now();
+          cur = null;
+          try {
+            timed("suelo", () => undefined, c.idx);
+            if (empty) timed("pasadaVacia", empty.run, c.idx);
+          } finally {
+            cur = c;
+            c.excluirMs += performance.now() - tx;
+          }
         }
       }
       return ret;
@@ -254,8 +331,8 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
         if (q) gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
       }
       if (record) {
-        cur = { idx, passQueries, cpu: new Map(), draws: new Map() };
-        if (passQueries) passFrames.set(idx, { left: 0, bad: false, ms: new Map() });
+        cur = { idx, passQueries, cpu: new Map(), draws: new Map(), suelos: false, excluirMs: 0 };
+        if (passQueries) passFrames.set(idx, { left: 0, bad: false, ms: new Map(), n: new Map() });
       }
       const done = cur;
       let calls = 0;
@@ -265,15 +342,20 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
         cur = null;
         if (q && ext) {
           gl.endQuery(ext.TIME_ELAPSED_EXT);
-          pending.push({ q, pass: null, frame: idx });
+          pending.push({ q, kind: "frame", pass: "", frame: idx });
           gpuTimer.emitidas++;
         }
       }
-      const cpu = performance.now() - t0;
+      const cpu = performance.now() - t0 - (done?.excluirMs ?? 0);
       if (record) {
         frame.tsMs.push(now);
         frame.cpuMs.push(cpu);
         frame.drawCalls.push(calls);
+        const sc = env.scene?.() ?? null;
+        if (sc) {
+          frame.particleQuads.push(sc.particleQuads);
+          if (sc.fog) frame.fogFrames++;
+        }
         if (done) {
           for (const [name, ms] of done.cpu) passOf(name).cpuMs.push(ms);
           for (const [name, n] of done.draws) passOf(name).drawCalls.push(n);
@@ -344,6 +426,7 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
       vecesOculta,
     };
   } finally {
+    empty?.dispose();
     unwrap();
     document.removeEventListener("visibilitychange", onVis);
   }

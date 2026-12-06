@@ -1,5 +1,5 @@
 {
-  "_nota": "Parámetros y textos de la herramienta de medición de rendimiento (R-03, ronda 2; hallazgos RD-1, RD-2, RD-3, RD-8 y RD-10 de ronda-1/rendimiento.md). La usan `npm run capture` (modo rendimiento) y medicion.html. No son valores de juego: son el protocolo de la medida. El umbral de fotograma largo y la ventana del peor segundo son PROPUESTAS de QA (dispositivos.md P-01 y P-03, abiertas): si las personas las cambian, se cambian aquí. segundos y calentamientoS siguen dispositivos.md §3 (10 s de calentamiento + 60 s registrados).",
+  "_nota": "Parámetros y textos de la herramienta de medición de rendimiento (R-03; rondas 2 y 3: RD-1, RD-2, RD-3, RD-8, RD-10 de ronda-1/rendimiento.md y RD-101, RD-102, RD-103, RD-105, RD-110 de ronda-2/rendimiento.md). La usan `npm run capture` (modo rendimiento) y medicion.html. No son valores de juego: son el protocolo de la medida. El umbral fijo de fotograma largo y la ventana del peor segundo son PROPUESTAS de QA (dispositivos.md P-01 y P-03, abiertas). factorIntervaloLargo (1,5) cuenta como largo el intervalo que salta al menos un vsync, a medio camino entre uno y dos periodos. factorSueloConsulta (3) es el margen sobre el coste de una consulta de tiempo vacía para publicar la GPU de una pasada. segundos y calentamientoS siguen dispositivos.md §3 (10 s de calentamiento + 60 s registrados).",
   "escenario": "perf-peor-caso",
   "pisos": [1, 2, 3, 4, 5],
   "calidades": ["alta", "baja"],
@@ -8,23 +8,29 @@
   "fotogramasSinVsync": 600,
   "fotogramasSinVsyncSoftware": 120,
   "umbralFotogramaLargoMs": 18.2,
+  "factorIntervaloLargo": 1.5,
+  "factorSueloConsulta": 3,
   "ventanaPeorSegundoMs": 1000,
+  "claveGuardado": "umbral.medicion.v1",
   "proyeccionesCanvas": [
     { "w": 1280, "h": 720, "dpr": 1 },
     { "w": 844, "h": 390, "dpr": 3 },
     { "w": 915, "h": 412, "dpr": 2.625 }
   ],
   "definiciones": {
-    "intervaloRaf": "Tiempo entre fotogramas de requestAnimationFrame. A 60 Hz el p50 es el periodo del vsync (16,7 ms): es el tope, NO el coste. Sólo sirve para contar fotogramas perdidos (fpsMedio, peorSegundo, pctLargos).",
+    "intervaloRaf": "Tiempo entre fotogramas de requestAnimationFrame. A 60 Hz el p50 es el periodo del vsync (16,7 ms): es el tope, NO el coste. Sólo sirve para contar fotogramas perdidos (fpsMedio, peorSegundo, largos). Su pctLargos usa el umbral FIJO umbralFotogramaLargoMs: con el temblor normal del vsync (intervalos de 16-19 ms) cuenta fotogramas que no se han perdido; sirve para pantallas que no son de 60 Hz, no como M13 en una de 60 Hz.",
     "cpuMs": "performance.now() alrededor de (pasos de simulación + app.render) dentro del callback de rAF. Es trabajo de JS y envío de órdenes GL. NO incluye el tiempo de GPU ni la composición del navegador. La resolución del reloj va en relojResolucionMs: por debajo de ella sólo vale la media.",
     "gpuMs": "EXT_disjoint_timer_query_webgl2 (TIME_ELAPSED) alrededor de app.render, en uno de cada dos fotogramas (el otro se usa para las pasadas: las consultas no se pueden anidar). Se descartan las muestras con GPU_DISJOINT. NO incluye la composición del navegador ni la presentación en pantalla. Si el navegador no expone la extensión: «no disponible», sin cifra.",
-    "pasadas": "Desglose por llamada a renderer.render dentro de app.render, nombrada por su destino (albedo, bases, luz, composición, presentación). cpuMs y llamadasDeDibujo, en todos los fotogramas; gpuMs, con una consulta de tiempo por pasada en los fotogramas alternos. gpuSumaPasadasMs es la suma por fotograma: sale mayor que gpuMs porque cada consulta obliga a cerrar la pasada en la GPU; úsala para el reparto entre pasadas, no como coste del fotograma.",
-    "sinVsyncMs": "N fotogramas seguidos en bucle cerrado (paso de simulación + render), cada uno terminado con gl.finish() y una lectura de 1 px que obligan a la GPU a acabar. Da ms de CPU + GPU por fotograma sin esperar al refresco: estima el margen. Incluye el coste de la sincronización y NO incluye composición ni presentación en pantalla. loteMsPorFotograma: lo mismo con una única sincronización al final de todos.",
+    "pasadas": "Desglose por llamada a renderer.render dentro de app.render, nombrada por su destino (albedo, bases, luz, composición, presentación). cpuMs y llamadasDeDibujo, en todos los fotogramas. gpuMs, con una consulta de tiempo por pasada en los fotogramas alternos, ORIENTATIVO: cada consulta añade un coste fijo (gpuSueloMs) que en las pasadas pequeñas es todo lo que se mide. Por eso gpuMs de una pasada sólo se publica si su p50 supera factorSueloConsulta × gpuConsultas × gpuSueloMs (gpuEstado «medida», con gpuNetoP50Ms = p50 − gpuConsultas × gpuSueloMs); si no, gpuEstado es «bajoElRuido» y no hay cifra. No vale para pasadas pequeñas. gpuSumaPasadasMs es la suma por fotograma y sale mayor que gpuMs: no es el coste del fotograma.",
+    "sinVsyncMs": "N fotogramas seguidos en bucle cerrado (paso de simulación + render), sin esperar al refresco. loteMsPorFotograma: los N fotogramas con UNA sola sincronización de GPU al final, dividido entre N (tamanoLote = N): es la cifra útil, el coste de CPU + GPU encadenado. porFotograma: cada fotograma terminado con gl.finish() y una lectura de 1 px; ese coste de sincronizar domina cuando el fotograma es barato, así que porFotograma sale varias veces mayor que el lote y no vale como coste. Ninguna incluye composición ni presentación en pantalla. En el bucle la GPU sube a su reloj máximo; a 60 Hz va a un reloj más bajo, por eso gpuMs (medido a 60 Hz) puede salir MAYOR que el lote. En un móvil el gobernador de frecuencia pesa más.",
     "llamadasDeDibujo": "Llamadas a drawElements/drawArrays (y variantes instanciadas) ejecutadas dentro de app.render en cada fotograma del bucle medido. Una sola definición (DrawCallCounter.countDuring). Mediana y máximo sobre toda la medida, y por pasada. maxUnidadesDeTextura es MAX_TEXTURE_IMAGE_UNITS del equipo.",
     "memoria": "Texturas y render targets (estimación RGBA8 del juego y lectura de las texturas que gestiona Pixi), por separado del búfer del canvas a su tamaño físico (ancho × alto × 4 B por búfer). Ninguna es lectura de memoria de la GPU; cuántos búferes reserva el compositor no se ve desde JS.",
     "peorSegundo": "Ventana deslizante (ventanaPeorSegundoMs) sobre las marcas de rAF con menos fotogramas completados.",
-    "pctLargos": "Porcentaje de muestras por encima de umbralFotogramaLargoMs.",
-    "pisoMasCaro": "Piso con la cifra más alta por calidad, según el criterio indicado (gpuMs.p50 si todas las medidas tienen GPU; si no, sinVsyncMs.p50). diferenciaRelativa = (máx − mín) / mín: si es del orden del ruido entre repeticiones, no hay piso más caro."
+    "pctLargos": "En intervaloRaf: % de intervalos por encima de umbralFotogramaLargoMs (umbral fijo). La cifra de M13 en una pantalla de refresco fijo es largos.pct.",
+    "pisoMasCaro": "Piso con la cifra más alta por calidad, según el criterio indicado (gpuMs.p50 si todas las medidas tienen GPU; si no, sinVsyncMs.p50). diferenciaRelativa = (máx − mín) / mín: si es del orden del ruido entre repeticiones, no hay piso más caro.",
+    "largos": "M13 (RD-103). medianaMs: mediana de los intervalos de rAF (el periodo del vsync si la mayoría llega a tiempo). Un intervalo es largo si es ≥ factorIntervaloLargo × medianaMs: ha saltado al menos un periodo. pct: % de intervalos largos. perdidos: Σ max(0, round(intervalo / mediana) − 1), los periodos de vsync en que no se mostró un fotograma nuevo; pctPerdidos = perdidos / (intervalos + perdidos). Si el equipo va siempre a la mitad del refresco (30 fps en un panel de 60 Hz), la mediana es 33 ms y los perdidos se cuentan respecto a ese ritmo: lo delata el fpsMedio.",
+    "gpuSueloConsultaMs": "Suelo de las consultas por pasada (RD-101), medido en cada fotograma con consultas por pasada justo después de la primera pasada (a mitad de fotograma, como las consultas que corrige) y fuera de cpuMs. gpuSueloConsultaMs: consulta vacía (beginQuery/endQuery sin nada en medio); con ANGLE Metal mide 0, porque el driver no cobra la consulta sino la pasada que obliga a partir. gpuPasadaVaciaMs: consulta alrededor de una pasada vacía de Pixi (destino de 1 × 1 px, con limpieza, sin dibujos): el coste fijo de partir una pasada. gpuSueloMs es el mayor p50 de los dos; a cada pasada se le resta gpuConsultas × gpuSueloMs (composición junta varias llamadas a render). La pasada vacía limpia 1 px: el coste de limpiar destinos grandes no está en el suelo y sigue en la pasada.",
+    "escena": "Lo que se dibujó en la medida, leído de Pipeline.lastFrame después de cada fotograma medido: cuadrosDeParticula (mediana y máximo por fotograma; null si la sonda no pudo leerlo) y fotogramasConNiebla. Si un piso dibuja 0 partículas, el coste de sus partículas no está en sus cifras."
   },
   "validez": {
     "ac06": "Esta herramienta NO decide AC-06. AC-06 es una medición hecha por una persona en el dispositivo Primario registrado en docs/qa/dispositivos.md, con el protocolo de su §3.",
@@ -41,7 +47,12 @@
     "sinLimiteCpu": "Sin limitación de CPU. La limitación ×4 de DevTools sólo frena el hilo principal y no sustituye al móvil.",
     "software": "Renderer por software: los tiempos no valen; sirven para comprobar que la sonda funciona y para contar llamadas de dibujo.",
     "oculta": "La página pasó a segundo plano durante la medida ({n} veces): rAF se detiene y las cifras de esa medida no valen. Repite.",
-    "sinParticulas": "La escena no tiene todavía partículas ni HUD: su coste no está en ninguna cifra."
+    "sinHud": "La escena no tiene HUD: su coste no está en ninguna cifra.",
+    "sinVsyncLimite": "Sin vsync: la cifra es la del lote (tamaño en la tabla). Por fotograma, la sincronización de la GPU domina y la cifra no vale como coste. En el bucle la GPU va a su reloj máximo; a 60 Hz, a uno más bajo.",
+    "recuperada": "Recuperada de este navegador: medida empezada el {fecha}.",
+    "incompleta": "Incompleta: {k} de {n} medidas. La página se recargó o se cerró antes de acabar.",
+    "sinPantallaCompleta": "No se pudo poner la pantalla completa: la barra del navegador puede cambiar el tamaño del canvas durante la medida.",
+    "panel": "Durante la medida la línea de progreso queda encima del canvas: el navegador compone una capa más que en el juego."
   },
   "textos": {
     "titulo": "Medición de rendimiento (herramienta de QA)",
@@ -67,13 +78,20 @@
     "colPeor": "Peor segundo",
     "colCpu": "CPU ms p50 / p95",
     "colGpu": "GPU ms p50 / p95",
-    "colSinVsync": "Sin vsync ms p50",
-    "colLargos": "% > {umbral} ms",
+    "colSinVsync": "Sin vsync ms (lote de {n})",
+    "colLargos": "% largos (≥ {factor} × mediana)",
     "colDibujos": "Dibujos med. / máx.",
     "noDisponible": "n. d.",
     "memoria": "Texturas y render targets {tex} MB · canvas {w} × {h} = {buf} MB por búfer",
     "error": "La medida falló: {mensaje}",
     "gira": "Gira el dispositivo",
-    "sinWebgl": "Sin WebGL 2: no se puede medir."
+    "sinWebgl": "Sin WebGL 2: no se puede medir.",
+    "colPerdidos": "Fotogr. perdidos",
+    "colEscena": "Partículas med. / niebla",
+    "si": "sí",
+    "no": "no",
+    "guardadoSinAcceso": "Este navegador no deja guardar: si la página se recarga, la medida se pierde.",
+    "borrar": "Borrar lo guardado",
+    "borrado": "Borrado"
   }
 }

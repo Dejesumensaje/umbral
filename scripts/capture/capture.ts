@@ -403,7 +403,12 @@ async function modoRendimiento(c: Ctx, perfil: Perfil, res: Json, info: Json, re
         const m: Medida = { piso, ...aggregateLevel(raw as PerfRaw, cfg) };
         medidas.push(m);
         const g = "p50" in m.gpuMs ? `${m.gpuMs.p50.toFixed(2)}/${m.gpuMs.p95.toFixed(2)}` : "n. d.";
-        console.log(`rendimiento piso ${piso} ${calidad}: cpu ${m.cpuMs.p50.toFixed(2)}/${m.cpuMs.p95.toFixed(2)} ms · gpu ${g} ms · sin vsync ${m.sinVsyncMs.porFotograma.p50.toFixed(2)} ms · dibujos ${m.llamadasDeDibujo.mediana}/${m.llamadasDeDibujo.maximo}`);
+        const pq = m.escena.cuadrosDeParticula;
+        console.log(
+          `rendimiento piso ${piso} ${calidad}: cpu ${m.cpuMs.p50.toFixed(2)}/${m.cpuMs.p95.toFixed(2)} ms · gpu ${g} ms · sin vsync lote ${m.sinVsyncMs.loteMsPorFotograma.toFixed(2)} ms (n=${m.sinVsyncMs.tamanoLote}) · ` +
+            `fps ${m.fpsMedio.toFixed(1)} · largos ${m.largos.pct.toFixed(2)} % (≥ ${m.largos.umbralMs.toFixed(1)} ms), perdidos ${m.largos.perdidos}, > ${cfg.umbralFotogramaLargoMs} ms fijo ${m.intervaloRaf.pctLargos.toFixed(2)} % · ` +
+            `partículas ${pq ? `${pq.mediana}/${pq.maximo}` : "n. d."} · niebla ${m.escena.niebla ? "sí" : "no"} · dibujos ${m.llamadasDeDibujo.mediana}/${m.llamadasDeDibujo.maximo}`,
+        );
       });
     }
   }
