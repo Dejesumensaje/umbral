@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "fuente": "assets/palette.json (subpaleta cerrada de Daniel, ES-6)",
-  "nota": "Daniel sin lámpara: D1-D6, N0-N3, W1. Para assets:pixelize --palette. D5 (brillo de piel) se limita a 2 px por celda con artifacts/tools/daniel-post.mjs.",
+  "nota": "Daniel sin lámpara: D1-D6, N0-N3, W1. Para assets:pixelize --palette. D5 (brillo de piel) se limita a 2 px por celda con assets/source/tools/daniel-post.mjs.",
   "colores": [
     {
       "id": "N0",

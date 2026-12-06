@@ -1,6 +1,6 @@
 {
-  "nota": "Procedencia de las piezas rehechas en la ronda 2 de R-03 (hallazgos de docs/qa/rondas/ronda-1/estilo.md). Todas se dibujan por código, píxel a píxel con ids de assets/palette.json, sin servicio de generación. Script: artifacts/tools/r2-kit-props.mjs (árbol de render, fuera de git) con r2-lib.mjs; determinista. El tamaño y el ancla de cada pieza no cambian respecto al kit v1/v2.",
-  "autor": "Dibujo por código del agente constructor (Claude Fable 5.2) en la ronda 2; sustituye a la reducción de la hoja generada. El campo author del manifiesto no se ha cambiado: lo revisa el rol Visual",
+  "nota": "Procedencia de las piezas rehechas en la ronda 2 de R-03 (hallazgos de docs/qa/rondas/ronda-1/estilo.md). Todas se dibujan por código, píxel a píxel con ids de assets/palette.json, sin servicio de generación. Script: assets/source/tools/r2-kit-props.mjs con r2-lib.mjs (versionados en la ronda 3, AC-104; reproducen byte a byte las siete piezas); determinista. El tamaño y el ancla de cada pieza no cambian respecto al kit v1/v2.",
+  "autor": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario, en la ronda 2; sustituye a la reducción de la hoja generada. El campo author del manifiesto lo declaró mal («generación asistida») hasta la ronda 3 (AC-103); desde entonces dice «Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario».",
   "salidas": [
     {
       "id": "cajas",

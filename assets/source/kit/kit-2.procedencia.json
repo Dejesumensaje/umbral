@@ -1,5 +1,5 @@
 {
-  "nota": "Procedencia del kit v2 (amenazas, Ana e interactuables). Hojas de luz plana en el almacenamiento del generador: vigia 01a24725-0ed1, sombra 01a24725-0e82, ana 01a24725-0e39, interactuables 01a24725-0e7d. Generado con artifacts/tools/kit-2.mjs; `caja` es [x, y, ancho, alto] de la figura en la hoja de 2528×1696 y `escala` los píxeles de hoja por píxel de juego.",
+  "nota": "Procedencia del kit v2 (amenazas, Ana e interactuables). Hojas de luz plana en el almacenamiento del generador: vigia 01a24725-0ed1, sombra 01a24725-0e82, ana 01a24725-0e39, interactuables 01a24725-0e7d. Generado con assets/source/tools/kit-2.mjs; `caja` es [x, y, ancho, alto] de la figura en la hoja de 2528×1696 y `escala` los píxeles de hoja por píxel de juego.",
   "paletas": {
     "base": "sin reservados",
     "vigia": "sin reservados + R2",
