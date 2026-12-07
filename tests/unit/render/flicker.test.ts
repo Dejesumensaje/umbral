@@ -13,6 +13,12 @@ function sample(seed: number, reduce: boolean): number[] {
   return out;
 }
 
+/**
+ * Los barridos de cientos de semillas tardan 1–3 s en un portátil y hasta 9 s en el runner de CI,
+ * por encima de los 5 s por defecto de Vitest. Se les da margen sin recortar casos.
+ */
+const BARRIDO_TIMEOUT_MS = 30_000;
+
 describe("parpadeo (AC-03, AC-04)", () => {
   it("los parámetros de light.json respetan los topes", () => {
     expect(p.maxEpisodeS).toBeLessThanOrEqual(2);
@@ -98,7 +104,7 @@ describe("parpadeo: barrido de semillas (MV-11)", () => {
     return out;
   };
 
-  it(`${N} semillas, modo normal: episodios ≤ 2 s y ≤ 3 destellos en cualquier ventana de 1 s`, () => {
+  it(`${N} semillas, modo normal: episodios ≤ 2 s y ≤ 3 destellos en cualquier ventana de 1 s`, { timeout: BARRIDO_TIMEOUT_MS }, () => {
     let conEpisodio = 0;
     for (let k = 0; k < N; k++) {
       const seed = 1000 + k * 7919;
@@ -112,7 +118,7 @@ describe("parpadeo: barrido de semillas (MV-11)", () => {
     expect(conEpisodio).toBeGreaterThan(N * 0.9);
   });
 
-  it(`${N} semillas, Reducir parpadeo: ninguna transición brusca, variación ≤ 2 s y visible`, () => {
+  it(`${N} semillas, Reducir parpadeo: ninguna transición brusca, variación ≤ 2 s y visible`, { timeout: BARRIDO_TIMEOUT_MS }, () => {
     const pendienteMax = (Math.PI * p.reduced.depth * p.baseIntensity) / p.reduced.durationS;
     expect(pendienteMax).toBeLessThan(p.limits.flashDelta / p.limits.abruptS);
     for (let k = 0; k < N; k++) {
@@ -233,7 +239,7 @@ describe("veto de parpadeo (GDD §4.4: nunca coincide con una transición ni con
     }
   });
 
-  it("Reducir parpadeo (MV-106 / AC-106): el veto entra al pedirse y la luz vuelve a su base por una rampa más lenta que el umbral de cambio brusco", () => {
+  it("Reducir parpadeo (MV-106 / AC-106): el veto entra al pedirse y la luz vuelve a su base por una rampa más lenta que el umbral de cambio brusco", { timeout: BARRIDO_TIMEOUT_MS }, () => {
     const rate = p.reduced.vetoRampPerS;
     // MV-201 / AC-201: estrictamente por debajo del umbral (no en él) y no más empinada que
     // la propia caída suave del modo reducido.
