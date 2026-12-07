@@ -6,7 +6,7 @@
 import { BufferImageSource, Container, RenderTexture, Sprite, Texture, UniformGroup, type Renderer, type Shader } from "pixi.js";
 import { isWallAt } from "../../Game/Content/room.ts";
 import type { Atmosphere, RenderConfig, RenderFrame } from "../config.ts";
-import { exitSign, frameBeacons, ambientFloor, selectionMark, selectionPulse, contactLineFloorMin, srgbToLinear } from "../legibility.ts";
+import { exitSign, frameBeacons, ambientFloor, selectionMark, selectionPulse, contourMaxLuminance, contactCrossoverFloor, contourDarkLuminance } from "../legibility.ts";
 import { colorRgb01, pal } from "../palette.ts";
 import compositeFrag from "../shaders/composite.frag?raw";
 import vignetteFrag from "../shaders/vignette.frag?raw";
@@ -78,7 +78,7 @@ export class CompositePass {
       uBeaconExp: { value: new Float32Array(4), type: "vec4<f32>" },
       uLineLight: { value: new Float32Array(4), type: "vec4<f32>" },
       uLineGate: { value: new Float32Array(4), type: "vec4<f32>" },
-      uLineTint: { value: new Float32Array(3), type: "vec3<f32>" },
+      uCanto: { value: new Float32Array(4), type: "vec4<f32>" },
       uWallsInfo: { value: new Float32Array([1, 1, cfg.display.tileSize]), type: "vec3<f32>" },
       uVignette: { value: new Float32Array(3), type: "vec3<f32>" },
       uVignetteGain: { value: 1, type: "f32" },
@@ -103,7 +103,7 @@ export class CompositePass {
 
   setRoom(view: RoomView): void {
     this.view = view;
-    // Máscara de celdas de muro (1 texel por celda) para la línea de contacto clara.
+    // Máscara de celdas de muro (1 texel por celda) para el canto de contacto.
     const r = view.room;
     const data = new Uint8Array(r.width * r.height * 4);
     for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (isWallAt(r, x, y)) data.fill(255, (y * r.width + x) * 4, (y * r.width + x) * 4 + 4);
@@ -148,11 +148,9 @@ export class CompositePass {
     (u["uContact"] as Float32Array).set([cl[0], cl[1], cl[2], leg.contactLine.alpha]);
     const ll = leg.contactLine.light;
     if (ll) {
-      (u["uLineLight"] as Float32Array).set([ll.targetRatio, ll.brightness, ll.maxLuminance, contactLineFloorMin(ll)]);
+      (u["uLineLight"] as Float32Array).set([ll.targetRatio, ll.brightness, ll.maxLuminance, contactCrossoverFloor(ll, contourDarkLuminance(leg.contactLine.color))]);
       (u["uLineGate"] as Float32Array).set([Math.round(frame.player.x), Math.round(frame.player.y), ll.radiusPx, ll.fadePx]);
-      const tint = colorRgb01(ll.color).map(srgbToLinear) as [number, number, number];
-      const tl = Math.max(1e-6, 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2]);
-      (u["uLineTint"] as Float32Array).set(tint.map((c) => c / tl));
+      (u["uCanto"] as Float32Array).set([contourMaxLuminance(ll.contourColors), ll.materialSamplePx, ll.onlyFacingDaniel ? 1 : 0, ll.materialSaturation]);
     } else (u["uLineLight"] as Float32Array).fill(0);
 
     const view = this.view;

@@ -57,7 +57,7 @@ export class RectPool {
  * el sprite lee la luz en ese punto y en sondas alrededor de la huella (props: no se
  * sombrean a sí mismos). `southOnly` (Daniel) → sólo el suelo delante de los pies: su
  * propio cono no lo ilumina. `blocks` (bit 5 de R) → el objeto es un obstáculo (muro norte
- * o prop con huella sólida): la composición le dibuja la línea de contacto clara (DL-101).
+ * o prop con huella sólida): la composición le dibuja el canto de contacto (DL-101, ES-201).
  */
 export function encodeBase(baseY: number, sampleX: number | null, southOnly = false, blocks = false): number {
   const y = Math.max(0, Math.min(4095, Math.round(baseY)));

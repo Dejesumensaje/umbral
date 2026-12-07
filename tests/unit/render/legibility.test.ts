@@ -6,7 +6,23 @@ import lightJson from "../../../content/balance/light.json";
 import uiJson from "../../../content/balance/ui.json";
 import type { LightConfig, UiConfig } from "../../../src/Render/config.ts";
 import { colorRgb01 } from "../../../src/Render/palette.ts";
-import { ambientFloor, contactLineFloorMin, contactLineLuminance, contrastRatio, exitSign, frameBeacons, MAX_BEACONS, selectionMark, selectionPulse } from "../../../src/Render/legibility.ts";
+import paletteJson from "../../../assets/palette.json";
+import {
+  ambientFloor,
+  contactCrossoverFloor,
+  contactLineLuminance,
+  contactSeparation,
+  contourDarkLuminance,
+  contourMaxLuminance,
+  contrastRatio,
+  exitSign,
+  frameBeacons,
+  grayLuminance,
+  MAX_BEACONS,
+  relativeLuminance,
+  selectionMark,
+  selectionPulse,
+} from "../../../src/Render/legibility.ts";
 
 const leg = (lightJson as unknown as LightConfig).legibility;
 const ui = uiJson as unknown as UiConfig;
@@ -61,25 +77,50 @@ describe("balizas de luz mínima", () => {
     expect(leg.exitBeacon.radiusPx).toBeLessThanOrEqual(16);
   });
 
-  it("DL-101: la línea de contacto doble separa ≥ 3:1 a brillo pleno sobre cualquier suelo", () => {
+  it("DL-101 / ES-201: canto claro + contorno N0 separan ≥ 3:1 a brillo pleno sobre cualquier suelo", () => {
     const l = leg.contactLine.light!;
-    const fMin = contactLineFloorMin(l);
-    expect(fMin).toBeGreaterThan(0);
+    const dark = contourDarkLuminance(leg.contactLine.color);
     for (let f = 0.005; f <= 0.9; f += 0.005) {
-      const t = contactLineLuminance(f, l);
-      // Suelo oscuro: línea clara; suelo claro: la línea oscura (N0) separa más.
-      const best = t === null ? contrastRatio(f, l.darkLuminance) : contrastRatio(t, f);
-      expect(best, `suelo ${f.toFixed(3)}`).toBeGreaterThanOrEqual(3);
-      expect(t === null).toBe(f >= fMin);
+      expect(contactSeparation(f, l, dark), `suelo ${f.toFixed(3)}`).toBeGreaterThanOrEqual(3);
     }
-    // Con el brillo simulado (50 %), la clara da la razón objetivo mientras no toca su tope.
-    const f = 0.05;
-    expect(contrastRatio(contactLineLuminance(f, l)!, f, l.brightness)).toBeCloseTo(Math.min(l.targetRatio, contrastRatio(l.maxLuminance, f, l.brightness)), 6);
+    // El peor suelo es el de cruce: ahí canto y contorno dan la misma razón.
+    const fx = contactCrossoverFloor(l, dark);
+    expect(fx).toBeGreaterThan(0);
+    expect(fx).toBeLessThan(1);
+    expect(contrastRatio(contactLineLuminance(fx, l), fx)).toBeCloseTo(contrastRatio(fx, dark), 3);
+    expect(contactSeparation(fx, l, dark)).toBeGreaterThanOrEqual(3);
+    // Con el brillo simulado (50 %), el canto da la razón objetivo mientras no toca su tope.
+    const f = 0.02;
+    expect(contrastRatio(contactLineLuminance(f, l), f, l.brightness)).toBeCloseTo(Math.min(l.targetRatio, contrastRatio(l.maxLuminance, f, l.brightness)), 6);
   });
 
-  it("DL-101: la lectura a ≤ 3 tiles sale de la línea de contacto clara, que cubre los 3 tiles", () => {
+  it("ES-201 / DL-201: el canto no se confunde con el anillo de selección (≥ 1,4:1 frente a W4) ni usa N8", () => {
+    const l = leg.contactLine.light!;
+    const lum = (id: string): number => relativeLuminance(colorRgb01(id));
+    // El tope del canto vale en luminancia y en gris (el shader lo aplica a los dos).
+    expect(contrastRatio(lum(ui.colors.selection), l.maxLuminance)).toBeGreaterThanOrEqual(1.4);
+    expect(contrastRatio(grayLuminance(colorRgb01(ui.colors.selection)), l.maxLuminance)).toBeGreaterThanOrEqual(1.4);
+    expect(l.maxLuminance).toBeLessThan(lum("N8"));
+  });
+
+  it("ES-201: el umbral de contorno separa N0 / X-negro de todo otro color de asset de la paleta", () => {
+    const l = leg.contactLine.light!;
+    const max = contourMaxLuminance(l.contourColors);
+    const colores = (paletteJson as { colores: { id: string; uso: string }[] }).colores;
+    for (const c of colores) {
+      const v = relativeLuminance(colorRgb01(c.id));
+      if (l.contourColors.includes(c.id)) expect(v, c.id).toBeLessThanOrEqual(max);
+      else if (c.uso === "asset") expect(v, c.id).toBeGreaterThan(max);
+    }
+    // El shader busca el tono del material en un bucle de 8 píxeles como mucho.
+    expect(Number.isInteger(l.materialSamplePx)).toBe(true);
+    expect(l.materialSamplePx).toBeGreaterThanOrEqual(0);
+    expect(l.materialSamplePx).toBeLessThanOrEqual(8);
+  });
+
+  it("DL-101: la lectura a ≤ 3 tiles sale del canto de contacto, que cubre los 3 tiles", () => {
     const l = leg.contactLine.light;
-    if (!l) throw new Error("sin línea de contacto clara");
+    if (!l) throw new Error("sin canto de contacto");
     expect(l.radiusPx).toBeGreaterThanOrEqual(3 * TILE);
     expect(l.targetRatio).toBeGreaterThanOrEqual(3);
     expect(l.brightness).toBeGreaterThan(0);

@@ -3,6 +3,7 @@
 // el gancho de captura (describe) y los tests de AC-01 / AC-05. Todas las medidas salen de
 // content/balance/light.json (legibility) y content/balance/ui.json.
 import type { ContactLineLight, LightConfig, UiConfig } from "./config.ts";
+import { colorRgb01 } from "./palette.ts";
 
 /** Balizas que admite el shader de composición (uBeacon0…3). */
 export const MAX_BEACONS = 4;
@@ -136,6 +137,11 @@ export function relativeLuminance(rgb: readonly [number, number, number]): numbe
   return 0.2126 * srgbToLinear(rgb[0]) + 0.7152 * srgbToLinear(rgb[1]) + 0.0722 * srgbToLinear(rgb[2]);
 }
 
+/** Luminancia de un color sRGB (0..1) visto en escala de grises (Y′ Rec. 601, linealizada). */
+export function grayLuminance(rgb: readonly [number, number, number]): number {
+  return srgbToLinear(0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]);
+}
+
 /** Razón de contraste WCAG entre dos luminancias, con brillo de pantalla simulado (L × brillo). */
 export function contrastRatio(a: number, b: number, brightness = 1): number {
   const x = a * brightness + 0.05;
@@ -144,37 +150,60 @@ export function contrastRatio(a: number, b: number, brightness = 1): number {
 }
 
 /**
- * Luminancia de la línea de contacto clara junto a un suelo de luminancia `floor` (DL-101):
- * la que da `targetRatio` con el brillo simulado, con tope `maxLuminance`. Devuelve null
- * cuando la línea oscura (contorno N0, luminancia `darkLuminance`) ya separa mejor que la
- * clara: entonces no se dibuja. Misma fórmula que composite.frag.
+ * Luminancia del canto de contacto frente a un suelo de luminancia `floor` (DL-101; ES-201): la
+ * que da `targetRatio` con el brillo simulado, con tope `maxLuminance`. Misma fórmula que
+ * composite.frag. El canto se dibuja sobre cualquier suelo; sobre suelo claro separa el contorno.
  */
-export function contactLineLuminance(floor: number, l: ContactLineLight): number | null {
-  if (floor >= contactLineFloorMin(l)) return null;
-  const t = lightLineTarget(floor, l);
-  return t > floor ? t : null;
-}
-
-function lightLineTarget(floor: number, l: ContactLineLight): number {
+export function contactLineLuminance(floor: number, l: ContactLineLight): number {
   const b = l.brightness;
   return Math.min(l.maxLuminance, (l.targetRatio * (b * floor + 0.05) - 0.05) / b);
 }
 
 /**
- * Luminancia de suelo desde la que la línea oscura separa al menos tanto como la clara (con
- * su tope), con el brillo `switchBrightness`: por encima la línea es oscura.
+ * Luminancia del contorno exterior a ≤ `radiusPx` de Daniel: N0 (`contactLine.color`) sin
+ * iluminar, sin grano (el shader lo escribe al final). La viñeta sólo puede bajarla.
  */
-export function contactLineFloorMin(l: ContactLineLight): number {
-  const b = l.switchBrightness;
-  const dark = (f: number): number => contrastRatio(f, l.darkLuminance, b);
-  const light = (f: number): number => contrastRatio(lightLineTarget(f, l), f, b);
+export function contourDarkLuminance(contactColor: string): number {
+  return relativeLuminance(colorRgb01(contactColor));
+}
+
+/**
+ * Separación de un obstáculo frente a un suelo de luminancia `floor`, con brillo `brightness`:
+ * la mejor de sus dos filas de borde, el canto claro (por dentro) o el contorno N0 (luminancia
+ * `dark`). Las dos están siempre, así que vale para cualquier suelo.
+ */
+export function contactSeparation(floor: number, l: ContactLineLight, dark: number, brightness = 1): number {
+  return Math.max(contrastRatio(contactLineLuminance(floor, l), floor, brightness), contrastRatio(floor, dark, brightness));
+}
+
+/**
+ * Luminancia de suelo por debajo de la cual el canto separa más que el contorno N0 (`dark`) a
+ * brillo pleno. En ella las dos filas dan la misma razón: es el peor suelo posible. El shader la
+ * usa sólo para decidir las esquinas de escalón de la silueta (canto o contorno).
+ */
+export function contactCrossoverFloor(l: ContactLineLight, dark: number): number {
+  const canto = (f: number): number => contrastRatio(contactLineLuminance(f, l), f);
+  const contour = (f: number): number => contrastRatio(f, dark);
   let lo = 0;
   let hi = 1;
-  if (dark(lo) >= light(lo)) return 0;
+  if (contour(lo) >= canto(lo)) return 0;
   for (let i = 0; i < 40; i++) {
     const m = (lo + hi) / 2;
-    if (light(m) > dark(m)) lo = m;
+    if (canto(m) > contour(m)) lo = m;
     else hi = m;
   }
   return lo;
 }
+
+/**
+ * Luminancia máxima de un píxel de contorno del arte (los `contourColors` de la paleta). El
+ * shader trata como contorno todo albedo con luminancia ≤ este valor (+ tolerancia de cálculo).
+ */
+export function contourMaxLuminance(contourColors: readonly string[]): number {
+  if (contourColors.length === 0) throw new Error("contactLine.light.contourColors está vacío");
+  const lum = (id: string): number => relativeLuminance(colorRgb01(id));
+  return Math.max(...contourColors.map(lum)) + CONTOUR_EPS;
+}
+
+/** Tolerancia de cálculo (float32 frente a double) al comparar luminancias de albedo exactas. */
+export const CONTOUR_EPS = 1e-5;

@@ -42,25 +42,30 @@ export interface Beacon {
   falloffExp?: number;
 }
 
-/** Línea de contacto clara (DL-101): 1 px del lado del suelo junto a muros y props con huella. */
+/**
+ * Canto de contacto (DL-101; ES-201/DL-201): 1 px claro DENTRO del objeto, justo por dentro de
+ * su contorno N0, en los lados de muros y props con huella que miran a Daniel. Nunca sobre el
+ * suelo. Su tono sale del material del propio objeto; su luminancia, de `targetRatio`.
+ */
 export interface ContactLineLight {
-  /** Tono (ID de paleta); su luminancia la fija `targetRatio`. */
-  color: string;
-  /** Razón WCAG que debe dar la línea frente al suelo contiguo… */
+  /** IDs de paleta que cuentan como contorno del arte (el canto va por dentro de ellos). */
+  contourColors: string[];
+  /** Píxeles hacia dentro (≤ 8) en los que se busca el tono más claro del material. */
+  materialSamplePx: number;
+  /** Saturación del tono del material en el canto: 0 = neutro, 1 = la del albedo. */
+  materialSaturation: number;
+  /**
+   * true: canto sólo en los lados que miran a los pies de Daniel. false: en todo lado con suelo
+   * delante a ≤ `radiusPx` (los lados de detrás también cuentan para el invariante a 3 tiles).
+   */
+  onlyFacingDaniel: boolean;
+  /** Razón WCAG que debe dar el canto frente al suelo de delante… */
   targetRatio: number;
   /** …con este brillo de pantalla simulado (luminancia × brillo; 1 = pleno). */
   brightness: number;
-  /** Tope de luminancia de la línea. */
+  /** Tope de luminancia del canto (por debajo del anillo de selección `W4`). */
   maxLuminance: number;
-  /** Luminancia de la línea oscura (N0 sin iluminar, o contorno N0 del arte). */
-  darkLuminance: number;
-  /**
-   * Brillo con el que se elige entre línea clara y oscura (donde las dos separan igual). Con
-   * 1 el cambio cae donde ambas dan la mayor razón a brillo pleno: el tramado de la luz no
-   * puede alternarlas en un mismo borde por debajo del mínimo.
-   */
-  switchBrightness: number;
-  /** Radio (desde los pies de Daniel) con la línea plena y ancho del borde tramado. */
+  /** Radio (desde los pies de Daniel) con el canto pleno y ancho del borde tramado. */
   radiusPx: number;
   fadePx: number;
 }

@@ -65,14 +65,18 @@
       "color": "N0",
       "alpha": 1,
       "light": {
-        "color": "N7",
+        "contourColors": [
+          "N0",
+          "X-negro"
+        ],
+        "materialSamplePx": 3,
+        "materialSaturation": 0.35,
+        "onlyFacingDaniel": false,
         "targetRatio": 4.0,
         "brightness": 0.5,
-        "maxLuminance": 0.7,
-        "darkLuminance": 0.006,
+        "maxLuminance": 0.46,
         "radiusPx": 112,
-        "fadePx": 16,
-        "switchBrightness": 1.0
+        "fadePx": 16
       }
     },
     "playerBeacon": {
@@ -100,7 +104,7 @@
       "minLight": 1.2
     }
   },
-  "_legibility": "Ronda 3 (DL-101, ES-101, DL-105, DL-106): la lectura de obstáculos sale de los BORDES, no del suelo. contactLine: N0 bajo la base (como antes) + contactLine.light: 1 px del lado del suelo junto a muros y props con huella, a ≤ radiusPx (+ fadePx tramado) de los pies de Daniel; en suelo oscuro es clara (tono N7, luminancia que da targetRatio con brillo simulado `brightness`, tope maxLuminance) y en suelo claro (cono, lámparas) es N0 sin iluminar; el cambio cae donde las dos separan igual a brillo `switchBrightness`. Las balizas fijan una LUMINANCIA mínima de luz y sólo añaden lo que falta, en el color de lectura del piso. playerBeacon es ahora un charco: meseta hasta 48 px (innerFraction × radiusPx), caída (1 − t)^falloffExp en 5 bandas tramadas hasta 100 px; playerCoreBeacon: suelo más claro pegado a Daniel (40 px) para su silueta (DL-5). exitBeacon: radio 16, sólo bajo la señal (DL-106). Medidas de la ronda 3 en el informe del render.",
+  "_legibility": "Ronda 3 (DL-101, ES-101, DL-105, DL-106): la lectura de obstáculos sale de los BORDES, no del suelo. contactLine: N0 bajo la base (como antes) + contactLine.light = canto de contacto (ES-201/DL-201, ronda 3; antes era 1 px claro sobre el suelo, que se leía como el anillo de selección). A ≤ radiusPx (+ fadePx tramado) de los pies de Daniel, en cada lado de muro o prop con huella que tiene suelo delante (con onlyFacingDaniel, sólo los que miran a sus pies): el contorno exterior (píxel de borde del objeto, o la línea N0 bajo la base) pasa a N0 sin iluminar y el píxel justo por dentro es el canto. Tono del canto: el albedo más claro, sin contorno (contourColors), de ese píxel y de los materialSamplePx siguientes hacia dentro, con saturación materialSaturation. Luminancia: la que da targetRatio frente al suelo de delante con brillo simulado `brightness`, con tope maxLuminance en luminancia y en gris (Rec. 601). El suelo no se aclara nunca. Sobre suelo claro (cono, lámparas) el canto sigue y separa el contorno N0 sin iluminar (ya no se pinta N0 sobre el suelo); el peor suelo es el de cruce (≈ 0,116), donde las dos filas dan 3,07:1. maxLuminance 0,46 y no 0,45: con 0,45 la medida de Diseño da 2,99 en oclusion-columna; 0,46 es el tope con ≥ 1,4:1 frente a W4 en gris. Esquinas de escalón de la silueta (borde de un lado y 1 px por dentro del contorno de otro): canto si la franja de suelo de su tramo recto de contorno queda por debajo del suelo de cruce; si no, N0. Las esquinas inferiores (sobre la línea de la base) quedan en N0. Las balizas fijan una LUMINANCIA mínima de luz y sólo añaden lo que falta, en el color de lectura del piso. playerBeacon es ahora un charco: meseta hasta 48 px (innerFraction × radiusPx), caída (1 − t)^falloffExp en 5 bandas tramadas hasta 100 px; playerCoreBeacon: suelo más claro pegado a Daniel (40 px) para su silueta (DL-5). exitBeacon: radio 16, sólo bajo la señal (DL-106). Medidas de la ronda 3 en el informe del render.",
   "bands": {
     "count": 5,
     "gamma": 0.5,
