@@ -1,6 +1,8 @@
-# ADR-002 — Herramientas de desarrollo (assets y capturas)
+# ADR-003 — Herramientas de desarrollo (assets y capturas)
 
-**Estado:** Propuesto (lo decide Mario)
+> **Nota (2026-12-06, rebase del render sobre `main`).** Este ADR nació en la rama del render como «ADR-002» y se renumera para no chocar con el [ADR-002 de `main`](ADR-002-herramientas-y-generacion.md), que ya admite `sharp`, `playwright` y `@types/node` como dependencias de desarrollo. Los dos se solapan: queda para que William revise si este texto se absorbe en ADR-002 o se mantiene como ADR-003.
+
+**Estado:** Propuesto
 **Fecha:** 2026-12-05
 **Decisores:** Mario (Desarrollo)
 
