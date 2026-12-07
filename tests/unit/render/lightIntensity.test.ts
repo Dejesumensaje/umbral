@@ -60,12 +60,12 @@ describe("roomLightIntensity (AC-101)", () => {
 
 describe("App: step() → veto → frame() → intensidad (AC-101, sin GPU)", () => {
   /** App sin renderer: frame() y step() no tocan el pipeline. */
-  function app(reduceFlicker: boolean): App {
+  function app(reduceFlicker: boolean, r: typeof room = room): App {
     const a = Object.create(App.prototype) as App;
     const T = display.tileSize;
     const view = { width: display.minLogicalWidth, height: display.logicalHeight };
     Object.assign(a, {
-      room,
+      room: r,
       ctx: { path: { waypoints: [{ x: 0, y: 0 }], speedPxPerS: 1, pauseS: 0, loop: false }, camera: { followRatePerS: 6, maxLagPx: 0 }, view, room: { width: room.width * T, height: room.height * T }, floors: 5 },
       settings: { ...DEFAULT_SETTINGS, reduceFlicker },
       flickerVeto: NO_FLICKER_VETO,
@@ -104,4 +104,43 @@ describe("App: step() → veto → frame() → intensidad (AC-101, sin GPU)", ()
       expect(roomLightIntensity(emergency, a.frame(1), p)).toBe(emergency.intensity * p.baseIntensity);
     });
   }
+
+  // AC-202: el `reduceFlicker` que App.step pasa a stepFlickerVeto es el del ajuste. Si llegara
+  // `false`, el veto se calcularía con el episodio normal y se soltaría a mitad de la caída suave:
+  // la luz saltaría en un fotograma con `Reducir parpadeo` activo. Veto corto (0,1 s) pedido al
+  // empezar la caída y en su punto más hondo, con muchas semillas; entre pasos la luz que se dibuja
+  // no cambia más que la mayor pendiente permitida (rampa del veto o caída suave).
+  it("reduceFlicker true: un veto corto pedido en plena caída suave nunca produce un salto de luz", () => {
+    const dt = 1 / 60;
+    const slope = Math.max(p.reduced.vetoRampPerS, (Math.PI * p.reduced.depth) / p.reduced.durationS);
+    const bound = emergency.intensity * slope * dt + 1e-9;
+    let probados = 0;
+    let maxStep = 0;
+    for (let s = 0; s < 60; s++) {
+      const fs = 1000 + s * 7919;
+      const e = flickerEpisodes(fs, p, 0, 24)[0];
+      if (!e) continue;
+      const wr = reducedWindow(e, Math.floor(e.start / p.cycleS), p);
+      const r = { ...room, data: { ...room.data, lights: room.data.lights.map((l) => (l.kind === "emergency" ? { ...l, flickerSeed: fs } : l)) } };
+      const em = { ...emergency, flickerSeed: fs };
+      for (const tReq of [e.start, (wr.start + wr.end) / 2]) {
+        const a = app(true, r);
+        stepTo(a, tReq - 0.1);
+        let prev = roomLightIntensity(em, a.frame(1), p);
+        while (a.curr.t < wr.end + 0.5) {
+          a.flickerVetoRequested = a.curr.t >= tReq - 1e-9 && a.curr.t < tReq + 0.1;
+          a.step(dt);
+          const v = roomLightIntensity(em, a.frame(1), p);
+          const d = Math.abs(v - prev);
+          maxStep = Math.max(maxStep, d);
+          expect(d, `semilla ${fs}, veto en ${tReq.toFixed(3)} s, t ${a.curr.t.toFixed(3)}`).toBeLessThanOrEqual(bound);
+          prev = v;
+        }
+        probados++;
+      }
+    }
+    expect(probados).toBeGreaterThan(40);
+    expect(maxStep).toBeGreaterThan(0);
+  });
 });
+
