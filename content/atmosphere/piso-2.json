@@ -1,7 +1,7 @@
 {
  "floor": 2,
  "nombre": "Apartamentos",
- "_nota": "ES-106 (ronda 3): doméstico y frío como su referencia (piso-2-pasillo.jpg, sombra ≈ 16,26,33): gris frío desaturado; el cálido queda para el cono y las lámparas (highlightSaturation 0,55). Sombra medida en grade-piso-2: ≈ 12,22,21, algo más verdosa que la referencia: una sombra más azul baja de ΔE76 11 frente al piso 1 (10,5). La versión tibia de la ronda 2 contradecía LOCK y visual-style §5.2.",
+ "_nota": "ES-106 (ronda 3): doméstico y frío como su referencia (piso-2-pasillo.jpg, sombra ≈ 16,26,33): gris frío desaturado; el cálido queda para el cono y las lámparas (highlightSaturation 0,55). Sombra medida en grade-piso-2: ≈ 12,22,21, algo más verdosa que la referencia: una sombra más azul baja de ΔE76 11 frente al piso 1 (10,5). La versión tibia de la ronda 2 contradecía LOCK y visual-style §5.2. highlightSaturation 0,55 → 0,5 (ronda 3, tras ES-202): el hombro de luces altas acerca el cono de los pisos 1 y 2 y el par 1–2 bajaba a ΔE76 10,92; con 0,5 queda en 11,09.",
  "ambient": {
   "color": "#3E5660",
   "intensity": 0.15
@@ -29,7 +29,7 @@
    1
   ],
   "saturation": 0.9,
-  "highlightSaturation": 0.55
+  "highlightSaturation": 0.5
  },
  "fog": {
   "color": "#1C2230",
