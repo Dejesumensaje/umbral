@@ -125,7 +125,7 @@ Las calculan scripts y se escriben en `metricas.json`; los críticos las leen, n
 | M1 | Conformidad de paleta | % de píxeles opacos del sprite/tile cuyo color está en la paleta base + piso | % | 100 (spec R-03 AC-08, enm.) | 0 pt | `metricas.json › estilo.paleta` |
 | M2 | Integridad de rejilla | % de bloques de 1 píxel nativo sin mezcla ni interpolación en la captura a escala entera | % | ≥ 99 (propuesto) | −0,5 pt | `metricas.json › estilo.rejilla` |
 | M3 | Distancia de histograma | Distancia entre histograma de color de la captura y el del recorte de referencia del piso (p. ej. χ² o EMD, a fijar) | adim. | ≤ umbral a calibrar con ronda 1 | +10 % | `metricas.json › estilo.histograma` |
-| M4 | Proporción de oscuridad | % de píxeles con luminancia relativa < 0,05 en la escena más oscura | % | 55–80 (propuesto) | ±5 pt | `metricas.json › luz.oscuridad` |
+| M4 | Proporción de oscuridad | % de píxeles del cuadro completo con luminancia relativa < 0,05 en la escena más oscura (`worst-case-dark-piso-1`); se informa también la parte con L > 0,1 | % | 90 (fijado tras la ronda 3, [visual-style §6.1](../../design/visual-style.md#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3)) | ±5 pt | `metricas.json › luz.oscuridad` |
 | M5 | Contraste de Daniel | Razón de contraste (WCAG) entre la silueta de Daniel y el fondo local (anillo de 3 tiles) en la escena más oscura | :1 | ≥ 3 (propuesto) | −0,3 | `metricas.json › lectura.daniel` |
 | M6 | Contraste del interactuable | Ídem, interactuable seleccionado, con y sin contraste reforzado | :1 | ≥ 3 normal, ≥ 4,5 reforzado (propuesto) | −0,3 | `metricas.json › lectura.interactuable` |
 | M7 | Contraste de texto | Menor razón de contraste de texto de UI sobre su fondo | :1 | ≥ 4,5 (AGENTS/GDD §7 exige contraste; cifra WCAG AA) | 0 | `metricas.json › ui.texto` |
@@ -184,4 +184,4 @@ Un seguimiento nunca puede cubrir un `bloqueante`. La puerta de FPS real en disp
 | Velocidad de Daniel y longitud de zancada | M10 | Van en `content/balance/`; aún sin valores |
 | Presupuesto de bundle, draw calls y memoria | M14–M16 | No fijado en ADR-001 ni spec |
 | Protocolo de rondas (PLAN §9) | §9 | Está en la PR #1 (`docs/plan-v2`), aún sin fusionar |
-| Cómo simular «brillo 50 %» en capturas | D1, M4, M5 | Sin definir |
+| Cómo simular «brillo 50 %» en capturas | D1, M4, M5 | Fijado tras la ronda 3: luminancia lineal × 0,5 ([visual-style §6.1](../../design/visual-style.md#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3)) |

@@ -1,6 +1,6 @@
 # Estilo visual — Umbral
 
-> **Estado:** v0.5 (2026-12-05; corrige el muro norte de §3: remate de 8 px + cara de 56 px en `N6`, medido en la ronda 1). Base v0.4: añade rampas de albedo §5.1 ter y muro norte de 48 px (corregido en v0.5). Base v0.3: Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
+> **Estado:** v0.6 (2026-12-06; §6.1 fija como norma la lectura en oscuridad y el método de medida de la ronda 3). Base v0.5 (2026-12-05; corrige el muro norte de §3: remate de 8 px + cara de 56 px en `N6`, medido en la ronda 1). Base v0.4: añade rampas de albedo §5.1 ter y muro norte de 48 px (corregido en v0.5). Base v0.3: Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
 > **Dueño:** William (Visual). **Revisa:** Mario (viabilidad técnica: escalado, coste de render, que las medidas sirvan a R-01 y R-02).
 > **Fuente de verdad:** este documento manda sobre medidas visuales. El GDD manda sobre reglas de juego; si chocan, va a [§10](#10-preguntas-abiertas). Las imágenes de `references/` son contexto de lectura, no reglas ni assets.
 > Los valores de luz (intensidades, radios, tiempos de parpadeo) no van aquí: van en `content/balance/light.json` (M1.4). Aquí sólo la intención y los mínimos de legibilidad que esos valores deben cumplir.
@@ -208,7 +208,7 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 | Siempre distinguible | Cómo se garantiza |
 |---|---|
 | Daniel | El halo deja a plena luz el suelo bajo sus pies, así su contorno `N0` destaca sobre `N5` (3,1:1). Además lleva tres puntos claros: cara `D3`, manos y lente de la lámpara `W3`. Contorno `N7` cuando algo lo tapa ([§3](#reglas-de-silueta)) |
-| Colisiones a ≤ 3 tiles (96 px lógicos, R-03 AC-01) | El halo cubre al menos 3 tiles con luz suficiente para que se lean la tapa de muro (`N6`), su cara (`N3`) y la línea de contacto `N0` con el suelo. Ver muro en [§7.2](#72-pares-medidos) |
+| Colisiones a ≤ 3 tiles (96 px lógicos, R-03 AC-01) | Por sus **bordes**, no por luz en el suelo: contorno `N0` frente al suelo y canto claro dentro del objeto en el lado que mira a Daniel. Norma y método en [§6.1](#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3). Ver muro en [§7.2](#72-pares-medidos) |
 | Interactuable seleccionado | Marca emisiva por encima de la luz: anillo `W4` de 1 px pegado al contorno `N0` y una marca de selección (corchetes en las esquinas) |
 | Salida (escalera, puerta de piso) | Señal emisiva `G2` con pictograma: flecha si está abierta, barras o candado si no. Se distingue por la forma, no por verde frente a rojo |
 | Peligro inmediato | Vigía: visor emisivo `R2` y cono con borde discontinuo. Sombra: contorno `S2` dentro del halo. Fuego: llama animada y su propio resplandor |
@@ -218,7 +218,7 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 - **Contraste reforzado** (ajuste `highContrastInteractables`, R-03 AC-05): el anillo de selección pasa a triple, `N0`–`W4`–`N0`; los corchetes se ven siempre en el seleccionado; los interactuables no seleccionados dentro de rango reciben su anillo `W4` de 1 px; y el seleccionado pulsa despacio (periodo ≥ 1,5 s; el valor exacto va a `content/balance/ui.json`). Con `Reducir parpadeo`, el pulso se sustituye por anillo fijo: la información ya la llevan forma y contorno.
 - **Cono de la lámpara:** tinte `W3`. Revela marcas, no cambia los colores reservados.
 
-**Objetivos medidos en las láminas (v0.3).** Orientan los valores de `light.json`; no sustituyen a los mínimos de arriba.
+**Objetivos medidos en las láminas (v0.3).** Orientan los valores de `light.json`; no sustituyen a los mínimos de arriba. Donde choquen con [§6.1](#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3), manda §6.1.
 
 | Dato | Valor medido |
 |---|---|
@@ -228,6 +228,19 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 | Sombra | Nunca negro neutro: tiende al azul (`#0f1019`) |
 
 La caída de la luz se resuelve en 4–5 bandas con tramado ordenado, no en degradado continuo, para que el borde de la luz sea coherente con el arte.
+
+### 6.1 Norma de lectura en oscuridad (fijada tras la ronda 3)
+
+Decisión de Mario tras la [ronda 3](../qa/rondas/ronda-3/diagnostico.md): el planteamiento y el método de medida de esa ronda quedan **fijados como norma**. Las rondas siguientes sólo ajustan parámetros de `content/balance/light.json`; no cambian el planteamiento ni el método.
+
+| Norma | Qué exige | Cómo se mide |
+|---|---|---|
+| **Obstáculos legibles por bordes** | El suelo no se ilumina para leer los obstáculos. Cada muro o prop con huella se separa del suelo por su contorno `N0` y, en el lado que mira a Daniel, por un canto claro de 1 px **dentro** del objeto, en el tono más claro de la rampa de su material (`C3`/`C4` hormigón, `M5` madera, `T4` tapicería; en el muro norte, la fila inferior de su cara). Nunca sobre el suelo ni en `N8`: el contorno claro por fuera queda reservado al anillo `W4` del seleccionado (ES-201) | En gris, ningún píxel de suelo junto a un obstáculo sube por efecto del borde; el canto más claro se separa de `W4` |
+| **Contraste ≥ 3:1 a ≤ 3 tiles** | El peor obstáculo a ≤ 3 tiles (96 px lógicos) de los pies de Daniel da ≥ 3:1 frente al suelo, después de aplicar la luz | Franja interior del obstáculo frente a franja de suelo contigua, **por lado**; cuenta el peor lado. A brillo pleno. El dato al 50 % se informa como luminancia lineal × 0,5 (la prueba perceptiva de AC-01 sigue siendo en el móvil, [§7.4](#74-cómo-se-mide-qa)) |
+| **Charco de luz alrededor de Daniel** | Luz de lectura limitada: meseta junto a Daniel y caída en 4–5 bandas tramadas; no inunda la sala. El suelo pegado a Daniel queda lo bastante claro para su silueta (§6, fila Daniel) | Radios en `light.json` (`playerBeacon`, `playerCoreBeacon`). Valores de la ronda 3: meseta 48 px y borde a 100 px; núcleo de 40 px |
+| **≈ 90 % del cuadro en oscuridad** | En la escena más oscura, la mayor parte del cuadro es oscuridad con focos, no sala iluminada | M4 de la [rúbrica](../qa/rondas/RUBRICA.md): % de píxeles del cuadro completo con luminancia relativa < 0,05 en `worst-case-dark-piso-1`. Objetivo 90 %, margen ±5 pt. Se informa junto a la parte del cuadro con L > 0,1 (ronda 3: 89,9 % y 6,6 %) |
+
+Los contrastes se miden con el método de los críticos de la ronda 3: silueta segmentada frente a una banda de 2–6 px para Daniel; anillo y señal de salida como líneas frente a sus píxeles contiguos.
 
 ## 7. Contraste mínimo
 
@@ -358,6 +371,11 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 > Los nombres de la columna «Quién decide» en VS-01…VS-14 son los de la v0.2, escritos con la asignación anterior. Con el plan v2 ([PR #1](https://github.com/Dejesumensaje/umbral/pull/1)), lo visual lo decide William y lo técnico Mario.
 
 ## 11. Cambios
+
+### v0.6 respecto a v0.5
+
+- **§6.1, nueva:** norma de lectura en oscuridad, fijada por Mario tras la ronda 3. Obstáculos por bordes (contorno `N0` y canto claro dentro del objeto), ≥ 3:1 a ≤ 3 tiles por lado, charco de luz alrededor de Daniel y ≈ 90 % del cuadro en oscuridad (M4). Las rondas siguientes sólo ajustan parámetros.
+- **§6, fila «Colisiones a ≤ 3 tiles»:** deja de pedir que el halo ilumine 3 tiles de suelo; remite a §6.1. Los objetivos de las láminas ceden ante §6.1 donde choquen.
 
 ### v0.5 respecto a v0.4
 
