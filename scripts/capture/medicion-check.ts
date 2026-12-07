@@ -53,6 +53,7 @@ interface MedidaVista {
   escena: { cuadrosDeParticula: { mediana: number } | null; niebla: boolean };
   llamadasDeDibujo: { mediana: number };
   memoria: { canvasFisico: { ancho: number; alto: number } };
+  ablacion: { elementos: unknown[]; sumaAhorrosMs: number; baseP50Ms: number } | null;
 }
 interface Estado {
   estado: string;
@@ -80,6 +81,11 @@ async function main(): Promise<void> {
   // no el viewport entero.
   const display = JSON.parse(readFileSync(resolve("content/balance/display.json"), "utf8")) as DisplayConfig;
   const anchoBufer = fitViewport({ cssWidth: Number(vp[1]), cssHeight: Number(vp[2]), devicePixelRatio: Number(vp[3]) }, display).bufferWidth;
+  // Cada medida añade la ablación de RD-201 (bloques de fotogramas a ~60 fps): se suma a los plazos.
+  const ab = (JSON.parse(readFileSync(resolve("content/capture/medicion.json"), "utf8")) as { ablacion: { fotogramasPorBloque: number; alternancias: number; elementos: string[] } }).ablacion;
+  const ablS = (ab.elementos.length * 2 * ab.alternancias * ab.fotogramasPorBloque) / 60;
+  /** Plazo por medida: s registrados + calentamiento y margen + ablación (con holgura). */
+  const porMedida = s + 15 + 2 * ablS;
   const outDir = resolve(flagStr(args, "out", "artifacts/medicion-check") as string);
   mkdirSync(outDir, { recursive: true });
 
@@ -129,7 +135,7 @@ async function main(): Promise<void> {
     await page.tap("#go");
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(outDir, "2-midiendo.png") });
-    await page.waitForFunction(() => ["terminado", "error"].includes((window as unknown as { __medicion: { estado: string } }).__medicion.estado), undefined, { timeout: (expectedRuns * (s + 15) + 30) * 1000 });
+    await page.waitForFunction(() => ["terminado", "error"].includes((window as unknown as { __medicion: { estado: string } }).__medicion.estado), undefined, { timeout: (expectedRuns * porMedida + 30) * 1000 });
     const st = await estado();
     await page.screenshot({ path: join(outDir, "3-resultado.png") });
     console.log(`pantalla completa al pulsar «Iniciar»: ${String(st.pantallaCompleta)} · medidas guardadas: ${st.guardadas}`);
@@ -148,6 +154,11 @@ async function main(): Promise<void> {
         if (!Number.isFinite(m.sinVsyncMs.loteMsPorFotograma) || m.sinVsyncMs.tamanoLote !== n) problemas.push(`${tag}: lote sin vsync sin cifra o con tamaño ${m.sinVsyncMs.tamanoLote} (se pidió ${n})`);
         if (!Number.isFinite(m.largos.medianaMs) || !Number.isInteger(m.largos.perdidos)) problemas.push(`${tag}: sin fotogramas largos / perdidos`);
         if (!m.escena || typeof m.escena.niebla !== "boolean") problemas.push(`${tag}: sin escena (partículas y niebla)`);
+        // RD-201: con consultas de tiempo hay reparto por ablación y no suma más que la base.
+        if (m.gpuMs.p50 !== undefined) {
+          if (!m.ablacion || m.ablacion.elementos.length !== ab.elementos.length) problemas.push(`${tag}: sin reparto por ablación`);
+          else if (m.ablacion.sumaAhorrosMs > m.ablacion.baseP50Ms) problemas.push(`${tag}: la ablación suma más que el fotograma`);
+        }
       }
       if (r.validez.decideAC06 !== false) problemas.push("validez.decideAC06 debe ser false");
       if (r.avisos.some((a) => /partículas/.test(a))) problemas.push("sigue el aviso de «sin partículas» (RD-105)");
@@ -195,7 +206,7 @@ async function main(): Promise<void> {
       if (expectedRuns > 1) {
         await page.tap("#go");
         await page.tap("#go-confirmar");
-        await page.waitForFunction(() => (window as unknown as Win).__medicion.estado === "midiendo" && (window as unknown as Win).__medicion.guardadas >= 1, undefined, { timeout: (s + 30) * 1000 });
+        await page.waitForFunction(() => (window as unknown as Win).__medicion.estado === "midiendo" && (window as unknown as Win).__medicion.guardadas >= 1, undefined, { timeout: (porMedida + 15) * 1000 });
         await page.reload();
         await waitListo();
         const mid = await estado();
@@ -214,7 +225,7 @@ async function main(): Promise<void> {
           const hechas = mid.recuperado?.medidas ?? 0;
           const inicio = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), clave)) ?? "{}").inicio as string | undefined;
           await page.tap("#seguir");
-          await page.waitForFunction(() => ["terminado", "error"].includes((window as unknown as Win).__medicion.estado), undefined, { timeout: ((expectedRuns - hechas) * (s + 15) + 30) * 1000 });
+          await page.waitForFunction(() => ["terminado", "error"].includes((window as unknown as Win).__medicion.estado), undefined, { timeout: ((expectedRuns - hechas) * porMedida + 30) * 1000 });
           const fin = await estado();
           await page.screenshot({ path: join(outDir, "5b-seguida.png") });
           const g = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), clave)) ?? "{}") as { inicio?: string; terminado?: boolean; medidas?: { piso: number; calidad: string }[] };
@@ -246,7 +257,7 @@ async function main(): Promise<void> {
     await p2.goto(`${base.replace(/\/$/, "")}/medicion.html?s=${s}&n=${n}&pisos=${pisos.split(",")[0]}&calidades=${calidades.split(",")[0]}`);
     await p2.waitForFunction(() => (window as unknown as { __medicion?: { estado: string } }).__medicion?.estado === "listo", undefined, { timeout: 20000 });
     await p2.tap("#go");
-    await p2.waitForFunction(() => ["terminado", "error"].includes((window as unknown as Win).__medicion.estado), undefined, { timeout: (s + 45) * 1000 });
+    await p2.waitForFunction(() => ["terminado", "error"].includes((window as unknown as Win).__medicion.estado), undefined, { timeout: (porMedida + 30) * 1000 });
     const st2 = await p2.evaluate(() => (window as unknown as Win).__medicion);
     await p2.screenshot({ path: join(outDir, "6-sin-storage.png") });
     if (st2.estado !== "terminado" || st2.puedeGuardar || st2.guardadas !== 0) problemas.push(`sin storage: estado ${st2.estado}, puedeGuardar ${String(st2.puedeGuardar)}, guardadas ${st2.guardadas}`);

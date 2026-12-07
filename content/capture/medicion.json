@@ -74,6 +74,7 @@
     "descargar": "Descargar JSON",
     "progreso": "Piso {piso} · calidad {calidad} · medida {i} de {n}",
     "progresoTiempo": "{s} / {total} s",
+    "progresoAblacion": "Reparto por elemento: {k} de {n}",
     "resultados": "Resultados",
     "colPiso": "Piso",
     "colCalidad": "Calidad",

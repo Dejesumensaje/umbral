@@ -55,6 +55,8 @@ export interface ProbeOptions {
   calentamientoS: number;
   fotogramasSinVsync: number;
   onProgress?: (elapsedS: number, totalS: number) => void;
+  /** Avisa al pasar a la ablación (k elemento, de n), que no cuenta en onProgress. */
+  onAblacion?: (k: number, n: number) => void;
   /** Reparto por ablación (RD-201): bloques alternos encendido/apagado por elemento. */
   ablacion?: { fotogramasPorBloque: number; descartarPorBloque: number; alternancias: number; elementos: readonly ElementoAblacion[] };
 }
@@ -437,7 +439,8 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
       };
       const elementos: AblacionRaw["elementos"] = [];
       last = await nextFrame();
-      for (const e of o.ablacion.elementos) {
+      for (const [ie, e] of o.ablacion.elementos.entries()) {
+        o.onAblacion?.(ie + 1, o.ablacion.elementos.length);
         const base: number[][] = [];
         const off: number[][] = [];
         try {

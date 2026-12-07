@@ -428,6 +428,9 @@ async function start(): Promise<void> {
           calentamientoS: cfg.calentamientoS,
           fotogramasSinVsync: sinVsync,
           ablacion: cfg.ablacion,
+          onAblacion: (k, n) => {
+            line2.textContent = t("progresoAblacion", { k, n });
+          },
           onProgress: (s) => {
             line2.textContent = t("progresoTiempo", { s: Math.round(s), total: segundos });
           },
