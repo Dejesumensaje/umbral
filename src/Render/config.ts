@@ -2,6 +2,7 @@
 import type { FlickerParams, FlickerVeto } from "../Game/Systems/flicker.ts";
 import type { RigParams } from "../Game/Presentation/rig.ts";
 import type { DanielAnimParams } from "../Game/Presentation/danielAnim.ts";
+import type { LampLensConfig } from "./lampLens.ts";
 import type { CameraSplit } from "../Game/Presentation/camera.ts";
 import type { Facing } from "../Game/Presentation/scriptedPath.ts";
 import type { ParticleSystem } from "../Game/Systems/particles.ts";
@@ -107,6 +108,8 @@ export interface LightConfig {
     outerColor: string;
   };
   point: { falloffExp: number; squashY: number };
+  /** Lente de la lámpara en la capa emisiva (ES-203). */
+  lampLens: LampLensConfig;
   legibility: {
     ambientMin: number;
     ambientMinHighContrast: number;

@@ -56,6 +56,12 @@
     "color": "L1",
     "outerColor": "L3"
   },
+  "lampLens": {
+    "albedo": "W3",
+    "color": "W3",
+    "radiusPx": 2
+  },
+  "_lampLens": "ES-203 (ronda 3): con la lámpara encendida, los píxeles W3 de la celda de Daniel a ≤ radiusPx (Chebyshev) del origen del cono (cone.originOffsetPx) son la lente: van en la capa emisiva, sin iluminar y a valor pleno, salvo donde un objeto de delante tapa a Daniel. Con radio 2 se toma la lente de todas las celdas con lámpara y se dejan fuera los otros W3 de N (3,25) y S (24,27). La lente de S mide 1 px en daniel_lampara_s: ensancharla es del kit.",
   "_cone": "Ronda 2 (ES-15, DL-6): tonos L3 (borde lejano) → L1; sobre baldosa el suelo iluminado queda en torno a L1 (luminancia ≈ 0,45, por debajo del anillo W4) y sólo los albedos claros llegan al tope L2. MV-104 (ronda 3): originOffsetPx sale de la lente W3 de las celdas de caminar con lámpara (desde el ancla [16,46]): E (13,−21) y O su espejo; N (11,−27), mano derecha (celdas lampara_n_0/1/3/6/7 y daniel_lampara_n); S (8,−15), mano derecha (lampara_s_0…3/7 y daniel_lampara_s; las celdas _4…6 llevan la lente en la otra mano hasta MV-105).",
   "point": {
     "falloffExp": 1.4,

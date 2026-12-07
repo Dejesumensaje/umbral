@@ -120,7 +120,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
       muros: muros.filter(onScreen),
       /** Luces de sala en px del búfer interno (AC-102: la captura mide el parpadeo en su región). */
       luces: room.data.lights.map((l) => ({ id: l.id, kind: l.kind, x: Math.round(l.x * T - f.cam.intX), y: Math.round(l.y * T - f.cam.intY) })),
-      daniel: d ? { frame: d.name, flipX: d.flipX, covered: d.covered, outline: app.pipeline.composite.outlineVisible, feet: { x: d.x - f.cam.intX, y: d.y - f.cam.intY } } : null,
+      daniel: d ? { frame: d.name, flipX: d.flipX, covered: d.covered, outline: app.pipeline.composite.outlineVisible, lens: app.pipeline.composite.lensPixels, feet: { x: d.x - f.cam.intX, y: d.y - f.cam.intY } } : null,
       kit: { ...app.kit.status, sustitutos: [...app.kit.substituted], danielDesdeAtlas: view?.danielFromAtlas ?? false },
       timeS: f.timeS,
       settings: f.settings,

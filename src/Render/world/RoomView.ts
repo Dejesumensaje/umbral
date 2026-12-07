@@ -260,6 +260,18 @@ export class RoomView {
     return a;
   }
 
+  /** ¿El píxel de mundo (wx, wy) queda tapado por una silueta que se dibuja delante de `z`? */
+  coveredAt(wx: number, wy: number, z: number): boolean {
+    for (const p of this.placed) {
+      if (p.z <= z) continue;
+      const lx = wx - p.x;
+      const ly = wy - p.y;
+      if (lx < 0 || ly < 0 || lx >= p.frame.w || ly >= p.frame.h) continue;
+      if (this.alphaOf(p.frame)[ly * p.frame.w + lx]) return true;
+    }
+    return false;
+  }
+
   /** Fracción de la silueta de Daniel tapada por siluetas que se dibujan delante. */
   private coverage(f: KitFrame, x0: number, y0: number, flipX: boolean, z: number): number {
     const da = this.alphaOf(f);

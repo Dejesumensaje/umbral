@@ -7,6 +7,7 @@ import { BufferImageSource, Container, RenderTexture, Sprite, Texture, UniformGr
 import { isWallAt } from "../../Game/Content/room.ts";
 import type { Atmosphere, RenderConfig, RenderFrame } from "../config.ts";
 import { exitSign, frameBeacons, ambientFloor, selectionMark, selectionPulse, contourMaxLuminance, contactCrossoverFloor, contourDarkLuminance } from "../legibility.ts";
+import { lampLensPixels, lensCandidates } from "../lampLens.ts";
 import { colorRgb01, pal } from "../palette.ts";
 import compositeFrag from "../shaders/composite.frag?raw";
 import vignetteFrag from "../shaders/vignette.frag?raw";
@@ -28,6 +29,10 @@ export class CompositePass {
   private walls: Texture = Texture.WHITE;
   /** Último estado de la capa emisiva (para describe()). */
   outlineVisible = false;
+  /** Píxeles de la lente dibujados en el último fotograma (para describe()). */
+  lensPixels = 0;
+  /** Píxeles con el color de la lente por celda de Daniel (coordenadas de celda). */
+  private readonly lensCache = new Map<string, [number, number][]>();
 
   private readonly renderer: Renderer;
   private readonly cfg: RenderConfig;
@@ -212,6 +217,7 @@ export class CompositePass {
     const em = this.emissive;
     em.begin();
     this.outlineVisible = false;
+    this.lensPixels = 0;
     this.outline.visible = false;
     if (!frame.flat) {
       const placed = selected ? view?.placed.find((p) => p.id === selected.id) : undefined;
@@ -228,6 +234,24 @@ export class CompositePass {
         em.rect(sign.frame.x, sign.frame.y, sign.frame.w, sign.frame.h, pal(C.exitFrame));
         em.rect(sign.panel.x, sign.panel.y, sign.panel.w, sign.panel.h, pal(C.exitPanel));
         for (const r of sign.pictogram) em.rect(r.x, r.y, r.w, r.h, pal(C.exitPictogram));
+      }
+      // Lente de la lámpara (ES-203): sus píxeles a valor pleno, salvo los tapados por algo de delante.
+      if (frame.lampOn && daniel?.frame && view) {
+        const ll = L.lampLens;
+        const f = daniel.frame;
+        let cand = this.lensCache.get(f.name);
+        if (!cand) {
+          const rgb = colorRgb01(ll.albedo).map((c) => Math.round(c * 255)) as [number, number, number];
+          cand = lensCandidates(view.kit.rgbaOf(f), f.w, f.h, rgb);
+          this.lensCache.set(f.name, cand);
+        }
+        const [ox, oy] = L.cone.originOffsetPx[frame.player.facing];
+        const lensColor = pal(ll.color);
+        for (const [wx, wy] of lampLensPixels(cand, this.cfg.daniel.anchor, daniel.x, daniel.y, daniel.flipX, [daniel.x + ox, daniel.y + oy], ll.radiusPx)) {
+          if (view.coveredAt(wx, wy, daniel.y)) continue;
+          em.rect(wx, wy, 1, 1, lensColor);
+          this.lensPixels++;
+        }
       }
       // Contorno de Daniel si más de una fracción de su silueta queda detrás de algo.
       if (daniel?.frame && view && daniel.covered >= UI.occlusionOutline.minCoveredFraction) {
