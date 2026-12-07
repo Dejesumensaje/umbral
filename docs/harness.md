@@ -1,6 +1,6 @@
 # Umbral — Harness de arranque
 
-> **Estado:** v0.4 (integra el harness v0.3 con el título fijado *Umbral*)
+> **Estado:** v0.5 (modo ligero «Jugable primero, pulido después» para R-02…R-08)
 > **Plataforma inicial:** navegador, móvil en horizontal primero; teclado en escritorio
 > **Agente de construcción:** Claude Fable 5.2 (modelo de IA que escribe el código; *no* es el lenguaje ni el compilador)
 > **Stack técnico:** TypeScript (modo estricto) + Vite + PixiJS como renderer 2D; Vitest para pruebas; publicación continua en Netlify; código y trazabilidad en GitHub ([ADR-001](adr/ADR-001-stack-y-renderer.md))
@@ -20,6 +20,12 @@
 **El GDD manda sobre el juego; el harness manda sobre el proceso.** Si se contradicen sobre el juego, gana el GDD. El agente señala la contradicción en el PR; no la resuelve en silencio ni en el código.
 
 ### Historial de cambios
+
+**v0.5**
+- **Jugable primero, pulido después:** se suspenden las rondas de pulido visual fino y el panel de críticos múltiples hasta completar el vertical slice jugable del Piso 1 (movimiento, interacción, llave, bloqueo, palabra `NO`, Vigía y escalera). Pisos 2–5 se prueban con placeholders antes de producir arte definitivo.
+- **Gates ligeros durante R-02…R-08:** se comprimen en 2 pasos (checklist de 5–10 líneas antes de codear; CI verde + prueba humana de 2–5 min del otro para fusionar). El receipt formal completo y las auditorías duras (contraste, FPS, licencias) se reservan para **R-09 (pase de lanzamiento)**.
+- **Ramas cortas y merge rápido:** máximo 1 rama activa por persona, vida ≤ 1 día, sin acumular PRs en borrador de decenas de commits.
+- **Contexto mínimo para agentes:** cada sesión recibe sólo el objetivo breve y los 2–3 archivos que toca; no se obliga a releer toda la documentación en cada turno.
 
 **v0.4**
 - Título fijado: ***Umbral*** (mismo nombre que el edificio). *Donde Mueren las Luces* y los demás títulos explorados quedan archivados en `design/narrative.md` y no se usan en código, UI ni assets.
@@ -74,12 +80,13 @@ otra persona o de otra sesión de agente que no haya escrito ese código.
 
 ### Reglas para el agente constructor (Claude Fable 5.2)
 
-- Trabaja **una receipt por sesión/rama**; lee primero su spec, el GDD y los ADR vigentes.
-- No amplía alcance: lo que no esté en la spec va a «Decisiones/seguimiento» del receipt.
-- No se autoaprueba: el gate G3 lo cierra una persona o una sesión de revisión independiente.
+- Trabaja **una tarea o receipt pequeña por rama** (vida ≤ 1 día).
+- **Contexto mínimo:** lee sólo el objetivo/checklist de la tarea y los 2–3 archivos que va a tocar; consulta GDD o ADRs únicamente si hay duda de diseño o contrato.
+- No amplía alcance: lo que no esté en el objetivo se anota para la siguiente PR.
+- No se autoaprueba: la otra persona prueba el cambio en navegador/preview y aprueba el merge.
 - No añade dependencias fuera de las del ADR-001 sin un ADR nuevo.
 - Todo valor numérico de juego (velocidades, rangos, cargas, tiempos) va en `content/balance/`, nunca dentro del código.
-- Si falta un dato o hay contradicción, se detiene y lo pregunta en el PR; no inventa el valor.
+- Si falta un dato o hay contradicción, se detiene y lo pregunta en la PR; no inventa el valor.
 
 ## 2. Visión y pilares
 
@@ -318,6 +325,17 @@ Ramas, PR y commits: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ### Gates de aceptación
 
+Durante el desarrollo del MVP (**R-02…R-08**) se aplica el **modo ligero** para mantener iteración rápida. Los gates completos (G0–G4 con receipt formal y auditorías duras) se aplican al **pase de lanzamiento (R-09)**.
+
+#### Modo ligero (R-02…R-08)
+
+| Paso | Requisito para pasar |
+|---|---|
+| 1 — Alcance breve | Checklist de 5–10 líneas con qué entra, qué queda fuera y cómo se prueba (puede ir en la descripción de la PR o en la spec corta; no requiere PR previa de G0) |
+| 2 — Integrable y probado | CI verde (`typecheck`, `test`, `build`), sin regresiones obvias y **2–5 min de prueba humana** de la otra persona en preview/navegador |
+
+#### Modo completo (R-09 — lanzamiento y cambios críticos de arquitectura)
+
 | Gate | Requisito para pasar |
 |---|---|
 | G0 — Spec lista | Alcance pequeño, criterios observables, responsable y dependencias claros |
@@ -326,7 +344,7 @@ Ramas, PR y commits: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
 | G3 — Revisado | QA independiente (persona u otra sesión de agente) completa el receipt y adjunta evidencia |
 | G4 — Seguro para `main` | Sin regresión crítica; documentación/manifest actualizados si correspondía |
 
-Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le apliquen y evidencia enlazada.
+Un cambio nunca se fusiona a `main` sin CI verde y revisión de la otra persona, pero tampoco se bloquea días por burocracia documental durante el prototipado.
 
 ## 11. Backlog por receipts
 
@@ -380,10 +398,6 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 
 ## 14. Próxima acción
 
-R-01, R-02 y R-03 tienen spec en `docs/specs/` (estado: propuesta). Para arrancar en paralelo:
-
-1. **Desarrollo (agente Fable):** scaffold Vite + TypeScript + PixiJS, versiones fijadas en ADR-001, build reproducible, CI, preview Netlify y viewport 1280×720 (R-01).
-2. **Visual:** `design/visual-style.md` con tamaño de tile (bloquea R-02), áreas seguras de interfaz y layout ASCII del lobby en `design/floors/piso-1-lobby.md`.
-3. **QA:** dispositivo móvil objetivo, umbral de FPS y matriz de entrada móvil/escritorio en `docs/qa/` (insumo de R-02/R-03).
-
-Al cerrar R-03, jugar cinco minutos en un móvil real. Si el tacto o la legibilidad no funcionan allí, se ajustan antes de producir los cinco pisos.
+1. **Cerrar R-03 sin ronda 4:** fusionar el kit y el render actual con el alcance acotado al lobby (DL-107).
+2. **Completar el vertical slice jugable del Piso 1 (R-02 → R-04 → R-05):** pantalla de inicio, movimiento + colisiones, recoger llave, abrir cuarto técnico, recoger `NO`, evitar al Vigía y llegar a la escalera.
+3. **Probar 5 minutos en navegador y móvil real** al tener el Piso 1 jugable completo; ajustar sensaciones ahí y recién entonces pasar a los pisos 2–5 con placeholders antes de pulir arte.

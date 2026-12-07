@@ -1,5 +1,6 @@
-# Plan de trabajo — William y Mario (v2)
+# Plan de trabajo — William y Mario (v3)
 
+> **v3 (2026-12-07).** Alinea el plan con [harness v0.5](harness.md) (modo ligero «Jugable primero, pulido después»): suspende las rondas de 5 críticos (§9) durante R-02…R-08, acorta ramas a ≤ 1 día con merge rápido a `main` y prioriza el vertical slice jugable del Piso 1 antes de nuevo pulido visual.
 > **v2 (2026-12-05).** Corrige la asignación —William lleva Visual y Mario Desarrollo; la v1 los tenía invertidos—, reparte el alcance ampliado «lenguaje visual + motor WebGL» (§5.1) y añade el protocolo de rondas (§9). Los identificadores de tarea pasan a ir por rol: **V** = Visual, **D** = Desarrollo (antes M/W).
 
 Cómo avanzamos los dos en paralelo sin pisarnos. Complementa al [harness](harness.md) (proceso) y a [STATUS.md](STATUS.md) (estado real). Si este plan y STATUS no coinciden, manda STATUS.
@@ -41,12 +42,12 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 
 ## 3. Reglas para no pisarnos
 
-1. **Ramas:** William usa `visual/R-XX-slug`; Mario, `feat/R-XX-slug`. Duran menos de 2 días. Cada mañana, `git pull --rebase origin main`.
+1. **Ramas cortas y merge rápido:** William usa `visual/R-XX-slug`; Mario, `feat/R-XX-slug`. Máximo **1 rama activa por persona**, vida **≤ 1 día**. Cada mañana, `git pull --rebase origin main`. Prohibido acumular PRs en borrador de decenas de commits: lo que compila, pasa tests y no rompe `main` entra hoy tras 2–5 min de prueba del otro.
 2. **Una spec, dos ramas.** Cuando una receipt tiene trabajo de ambos (R-03, R-06, R-07, R-08), cada uno abre su rama sobre la misma spec. La receipt se cierra cuando las dos PR están en `main` y los AC pasan.
 3. **Orden de merge:** lo que el otro consume entra primero. Esquema antes que datos; `visual-style.md` antes que el render que lo usa.
 4. **Contratos primero, en PR pequeñas:** Mario publica el esquema (aunque sea mínimo) antes de que William escriba datos. William publica el layout ASCII con medidas antes de que Mario programe la mecánica de esa sala.
 5. **Nadie espera:** Mario avanza con rectángulos de color si faltan sprites; William diseña en ASCII o Markdown si falta el esquema. Los placeholders se marcan como tales.
-6. **Sesiones de agente separadas:** una sesión por persona y por receipt. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`, salvo `sala-prueba.json` (§2).
+6. **Sesiones de agente ligeras y separadas:** una tarea acotada por sesión. Pasar al agente sólo el objetivo breve (5–10 líneas) y los 2–3 archivos que va a tocar —no obligar a releer toda la documentación en cada turno—. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`, salvo `sala-prueba.json` (§2) o excepciones acordadas en borrador.
 7. **QA cruzada:** el revisor de cada receipt es siempre la otra persona, en su propia sesión, con el subagente `qa`.
 8. **Si necesitas un cambio en un archivo del otro**, lo pides en su PR o en la reunión diaria. No lo editas tú.
 
@@ -80,7 +81,9 @@ Cada fase tiene dos carriles paralelos y termina en un **punto de encuentro** (H
 
 **H0:** R-01 en `main` con preview funcionando y tamaño de tile fijado → empieza R-02.
 
-### 5.1 Alcance ampliado — lenguaje visual y motor WebGL (corre en paralelo a las fases 0 y 1)
+### 5.1 Alcance ampliado — lenguaje visual y motor WebGL (cerrando R-03)
+
+> **Regla v3 (Jugable primero, pulido después):** el motor WebGL y el kit del piso 1 ya están construidos. Se **cierra R-03 sin ronda 4** y no se abre nuevo pulido visual fino hasta tener el **Piso 1 jugable de principio a fin** (R-02 → R-04 → R-05). Los pisos 2–5 se implementan primero con placeholders hasta que los 5 pisos sean jugables de inicio a fin.
 
 El encargo completo pide investigar referentes, fijar una dirección de arte en siete frentes (identidad, Daniel, amenazas, arquitectura, cinco pisos, luz y efectos, interactuables) y construir el motor de render, todo en WebGL, con rondas de construir → criticar → corregir. Reparto:
 
@@ -193,9 +196,12 @@ Mario: «Trabajamos R-01 rama feat/R-01-base. Usa el subagente desarrollo.
 Revisión: «Revisa la PR #N de R-XX con el subagente qa. Tú no escribiste este código.»
 ```
 
-## 9. Rondas construir → criticar → corregir
+## 9. Rondas construir → criticar → corregir *(suspendidas durante R-02…R-08)*
 
-Se aplican al alcance de §5.1 y a cualquier receipt con resultado visual.
+> **Cambio v3 (2026-12-07):** El panel de 5 críticos con informes en `docs/qa/rondas/` queda **suspendido durante el desarrollo del MVP (R-02…R-08)** porque consumía la mayor parte del tiempo y tokens en pulido fino antes de tener juego jugable. Se reemplaza por: **CI verde (`typecheck` + `test` + `build`) + 5 minutos de prueba humana en navegador/móvil**.
+> El protocolo completo de métricas y críticos se reactiva únicamente en **R-09 (pase de lanzamiento)** o si ambos acuerdan usarlo en un problema puntual.
+
+Cuando se active (R-09):
 
 1. **Construir.** Cada tarea de un agente constructor es un commit identificable en su rama.
 2. **Capturar.** Un script genera fotos por escenario de luz, hojas de contacto de animación y métricas objetivas: conformidad de paleta, rejilla de píxel, contraste de la silueta de Daniel, destellos por segundo y tiempos de frame.
