@@ -11,6 +11,8 @@
 
 > **Enmienda 2026-12-05 (William, pendiente de G0 de Mario).** El alcance crece para fijar el lenguaje visual y el motor de render antes de producir pisos ([PLAN §5.1](../PLAN.md)). Lo añadido va marcado con «(enm.)». Motivo: sin dirección de arte fijada y sin verla dentro del motor, cada piso posterior se haría a ciegas.
 
+> **Propuesta DL-107 (2026-12-06, Mario; pendiente de confirmar con William, no se fusiona sin su visto bueno).** Tras la [ronda 3](../qa/rondas/ronda-3/diagnostico.md), las salas de muestra de los pisos 2–5 salen de R-03 y AC-10 se reescribe para una sola sala, el lobby del piso 1. Lo cambiado va marcado con «(DL-107)».
+
 ## Alcance
 - `docs/design/visual-style.md` (Visual): tamaño de tile, escala de sprites, paleta base y paleta por piso (borrador), contraste mínimo, áreas seguras de UI.
 - (enm.) Dirección de arte documentada en `docs/design/art/` (Daniel y animaciones, amenazas, arquitectura, luz y efectos, interactuables) y atmósfera por piso en `docs/design/floors/`; investigación de referentes en `docs/design/research/`.
@@ -23,7 +25,7 @@
 - (enm.) Referencias de movimiento en vídeo: a partir de cada diseño fijado se genera un clip corto (caminar, reposo e interactuar de Daniel; desplazamiento de Vigía y Sombra; fuego, vapor, lluvia, parpadeo). Los clips son referencia, no assets: se extraen sus frames, se miden (periodo del ciclo, zancada, balanceo, fase de brazos y piernas) y esos datos alimentan la animación del motor.
 - (enm.) Animación procedural: los personajes se montan con piezas de píxel (cabeza, torso, brazos, piernas, mochila, lámpara) animadas por datos de poses, no por hojas de frames pintados. Fuego, vapor, lluvia y agua se resuelven con shaders y partículas ajustados contra el clip de referencia. Si en la ronda 1 la marioneta de píxel no alcanza la lectura de las láminas, se vuelve a frames y se anota.
 - (enm.) Herramientas para lo anterior: extracción de frames y hoja de contacto de un clip, medición de ciclo, y comparación lado a lado entre el clip y la animación del motor.
-- (enm.) Partículas y niebla (polvo, vapor, brasas, lluvia) y un preajuste de atmósfera por piso, cada uno con una sala de muestra definida como datos.
+- (enm.) Partículas y niebla (polvo, vapor, brasas, lluvia) y un preajuste de atmósfera por piso, definidos como datos. (DL-107) La única sala de muestra de R-03 es el lobby del piso 1, dibujada por código con tiles de la rejilla.
 - (enm.) Herramientas de desarrollo: proceso de imágenes a rejilla y paleta fijada, verificador de conformidad de assets y captura de evidencia. Sus dependencias son sólo de desarrollo y requieren ADR-002 (Mario).
 - Parpadeo de una luz de emergencia: episodios ≤ 2 s, nunca durante una transición.
 - Ajuste `Reducir parpadeo` en pausa: sustituye cambios bruscos por transiciones lentas.
@@ -35,6 +37,7 @@
 - (enm.) IA y percepción de Vigía y Sombra (R-05/R-06): aquí sólo su aspecto y su movimiento en bucle.
 - (enm.) Layouts jugables de los pisos y tilesets completos de los pisos 2–5 (R-06…R-08).
 - Transiciones entre salas/pisos (R-06).
+- (DL-107) Una sala de muestra por piso para los pisos 2–5. Pasa a R-06/R-07. Se dibuja por código con tiles de la rejilla, sin generación de imágenes; las imágenes generadas sólo sirven como referencia y viven en `docs/design/references/`.
 
 ## Contrato de datos/API
 - `LightSource`: posición, radio, intensidad, tipo (`ambient | halo | cone | emergency`), patrón de parpadeo.
@@ -55,7 +58,7 @@
 7. **AC-07** — Given cada asset del kit, When se revisa el manifiesto, Then tiene autor, licencia y `placeholder: true`.
 8. **AC-08** (enm.) — Given cualquier asset del kit, When corre el verificador, Then el 100 % de sus píxeles opacos pertenece a la paleta fijada y sus celdas miden lo que declara `visual-style.md`.
 9. **AC-09** (enm.) — Given una captura a escala entera con la cámara en reposo, When se analiza, Then cada píxel de arte ocupa un bloque uniforme (sin desenfoque ni tamaños de píxel mezclados en la capa del mundo).
-10. **AC-10** (enm.) — Given las cinco salas de muestra, When un revisor que no las construyó las ve en escala de grises, Then distingue cada piso por algo más que el color (luz, partículas, materiales o silueta de props).
+10. **AC-10** (enm., reescrito por DL-107) — Given la sala de muestra del lobby (piso 1) con su preajuste de atmósfera, When un revisor que no la construyó la ve en escala de grises, Then distingue sus materiales (suelo, muro y props) y sus fuentes de luz por algo más que el color (valor, textura, silueta o partículas). Distinguir los cinco pisos entre sí pasa a R-06/R-07, cuando cada piso tenga su sala.
 11. **AC-11** (enm.) — Given el navegador sin WebGL, When carga, Then se muestra un aviso legible en lugar de un canvas vacío.
 
 ## Casos límite
