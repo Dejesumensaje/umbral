@@ -140,9 +140,9 @@
     "reduced": {
       "depth": 0.2,
       "durationS": 2.0,
-      "vetoRampPerS": 0.4
+      "vetoRampPerS": 0.3
     },
-    "_reduced": "MV-9 (ronda 2): 2,0 s (igual que el tope del episodio normal) y profundidad 0,2; la pendiente máxima queda en π·depth/durationS ≈ 0,314/s, como antes. vetoRampPerS (MV-106, ronda 3): con Reducir parpadeo, al pedirse el veto la luz vuelve a su base por una rampa de 0,4/s (= flashDelta / abruptS): desde la profundidad 0,2 tarda ≤ 0,5 s.",
+    "_reduced": "MV-9 (ronda 2): 2,0 s (igual que el tope del episodio normal) y profundidad 0,2; la pendiente máxima queda en π·depth/durationS ≈ 0,314/s, como antes. vetoRampPerS (MV-106, ronda 3; MV-201/AC-201, ronda 4): con Reducir parpadeo, al pedirse el veto la luz vuelve a su base por una rampa de 0,3/s, por debajo de flashDelta / abruptS (0,4/s, el umbral de cambio brusco) y de la pendiente del propio modo reducido (π·depth/durationS ≈ 0,314/s): desde la profundidad 0,2 tarda ≤ 0,67 s.",
     "limits": {
       "flashDelta": 0.1,
       "abruptS": 0.25

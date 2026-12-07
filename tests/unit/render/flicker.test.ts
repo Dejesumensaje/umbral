@@ -233,10 +233,12 @@ describe("veto de parpadeo (GDD §4.4: nunca coincide con una transición ni con
     }
   });
 
-  it("Reducir parpadeo (MV-106 / AC-106): el veto entra al pedirse y la luz vuelve a su base por una rampa ≤ 0,4/s en ≤ 0,5 s", () => {
+  it("Reducir parpadeo (MV-106 / AC-106): el veto entra al pedirse y la luz vuelve a su base por una rampa más lenta que el umbral de cambio brusco", () => {
     const rate = p.reduced.vetoRampPerS;
-    expect(rate).toBeLessThanOrEqual(p.limits.flashDelta / p.limits.abruptS + 1e-12);
-    expect(p.reduced.depth / rate).toBeLessThanOrEqual(0.5 + 1e-9);
+    // MV-201 / AC-201: estrictamente por debajo del umbral (no en él) y no más empinada que
+    // la propia caída suave del modo reducido.
+    expect(rate).toBeLessThan(p.limits.flashDelta / p.limits.abruptS);
+    expect(rate).toBeLessThanOrEqual((Math.PI * p.reduced.depth) / p.reduced.durationS + 1e-12);
     let rampas = 0;
     for (let k = 0; k < 200; k++) {
       const seeds = seedsDe(k);
@@ -253,7 +255,8 @@ describe("veto de parpadeo (GDD §4.4: nunca coincide con una transición ni con
       for (const l of luz) {
         // Pendiente acotada en todo momento: ningún escalón (ni al entrar ni al soltar).
         for (let i = 1; i < l.length; i++) expect(Math.abs((l[i] as number) - (l[i - 1] as number)), `k ${k} i ${i}`).toBeLessThanOrEqual(Math.max(rate, 0.32) * dt + 1e-9);
-        expect(abruptTransitions(l, dt, { ...p.limits, abruptS: p.limits.abruptS - dt }), `k ${k}`).toEqual([]);
+        // Con los límites reales, sin relajar abruptS (AC-201).
+        expect(abruptTransitions(l, dt, p.limits), `k ${k}`).toEqual([]);
         // En base como muy tarde depth / rate después de pedir el veto, y hasta t1.
         for (let i = Math.ceil((t0 + p.reduced.depth / rate) / dt) + 1; i * dt < t1; i++) expect(l[i], `k ${k}`).toBe(p.baseIntensity);
         if ((l[i0] as number) < p.baseIntensity - 0.1) rampas++;
@@ -274,7 +277,7 @@ describe("veto de parpadeo (GDD §4.4: nunca coincide con una transición ni con
     expect(before).toBeCloseTo(p.baseIntensity - p.reduced.depth, 6);
     expect(vetoedFlickerIntensity(t0, seed, p, true, veto)).toBeCloseTo(before, 12);
     expect(vetoedFlickerIntensity(t0 + 0.25, seed, p, true, veto)).toBeCloseTo(before + 0.25 * p.reduced.vetoRampPerS, 9);
-    expect(vetoedFlickerIntensity(t0 + 0.5, seed, p, true, veto)).toBe(p.baseIntensity);
+    expect(vetoedFlickerIntensity(t0 + p.reduced.depth / p.reduced.vetoRampPerS + 1e-6, seed, p, true, veto)).toBe(p.baseIntensity);
     // Modo normal: base inmediata. Sin veto: la envolvente.
     expect(vetoedFlickerIntensity(t0, seed, p, false, veto)).toBe(p.baseIntensity);
     expect(vetoedFlickerIntensity(t0, seed, p, true, NO_FLICKER_VETO)).toBe(before);

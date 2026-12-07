@@ -49,7 +49,7 @@ describe("roomLightIntensity (AC-101)", () => {
     const at = (dt: number): number => roomLightIntensity(emergency, frame(tLowReduced + dt, true, veto), p);
     expect(at(0)).toBeCloseTo(emergency.intensity * (p.baseIntensity - p.reduced.depth), 6);
     expect(at(0.1)).toBeGreaterThan(at(0));
-    expect(at(0.5)).toBe(emergency.intensity * p.baseIntensity);
+    expect(at(p.reduced.depth / p.reduced.vetoRampPerS + 1e-6)).toBe(emergency.intensity * p.baseIntensity);
   });
 
   it("las luces sin parpadeo no dependen de los ajustes ni del veto; una luz apagada da 0", () => {
