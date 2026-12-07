@@ -38,9 +38,9 @@ Informes: [estilo](ronda-1/estilo.md), [movimiento](ronda-1/movimiento.md), [ren
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| MV-1 | 1 | Movimiento | V2 / M10: el pie patina 2,4 px al este | mayor | movimiento.md › Hallazgos | parcial: pie plano 0,63; despegue 4,38 | Kit (celdas v4), ronda 2 | a613de5 |
-| MV-2 | 1 | Movimiento | V2 / M10 / V1: ~6 px de deslizamiento al norte y al sur | mayor | movimiento.md › Hallazgos | parcial: S 1,96 (mayor) | Kit (celdas v4), ronda 2 | a613de5 |
-| MV-3 | 1 | Movimiento | Cadencia 1,7–2,6 veces más rápida que el clip (80 px/s) | mayor | movimiento.md › Hallazgos | abierto: 7,6 pasos/s (E, O, S); 10,7 al N con y sin lámpara | personas (William y Mario): el GDD no fija la velocidad | — |
+| MV-1 | 1 | Movimiento | V2 / M10: el pie patina 2,4 px al este | mayor | movimiento.md › Hallazgos | no se corrige: el patinaje se acepta como estilización a 4 tiles/s (Mario); M10 pasa a informativa | — | `63caf6f` |
+| MV-2 | 1 | Movimiento | V2 / M10 / V1: ~6 px de deslizamiento al norte y al sur | mayor | movimiento.md › Hallazgos | no se corrige: el patinaje se acepta como estilización a 4 tiles/s (Mario); M10 pasa a informativa | — | `63caf6f` |
+| MV-3 | 1 | Movimiento | Cadencia 1,7–2,6 veces más rápida que el clip (80 px/s) | mayor | movimiento.md › Hallazgos | cerrado por decisión: 4 tiles/s en `player.json`; cadencia derivada (2 pasos/s provisional) | personas (William: ajustar la cadencia por sensación) | `63caf6f` |
 | MV-4 | 1 | Movimiento | Falta caminar con lámpara | mayor | movimiento.md › Hallazgos | corregido (ronda 2) | Kit (celdas) y Render (datos), ronda 2 | a613de5 |
 | MV-5 | 1 | Movimiento | El reposo lateral reutiliza una celda de paso | menor | movimiento.md › Hallazgos | corregido (ronda 2) | Kit (`daniel_reposo_e`) y Render, ronda 2 | 0f5dc4c |
 | MV-6 | 1 | Movimiento | Cámara con posición fraccionaria en el 28 % de los pasos | menor | movimiento.md › Hallazgos | corregido (ronda 3) | Render, ronda 3 (falta captura con fracción ≠ 0) | 455073d |
@@ -130,14 +130,14 @@ Informes: [estilo](ronda-2/estilo.md), [diseño y lectura](ronda-2/diseno-lectur
 | DL-104 | 2 | Diseño y lectura | AC-01: al 50 % simulado obstáculos (2,73–2,91) y marco de salida (2,60–2,98) bajo 3:1 | menor | ronda-2/diseno-lectura.md › Hallazgos | parcial: al 50 %, 11 de 23 escenas bajo 3:1 (mín. 2,16) | Render, ronda 3 (con DL-101); prueba humana de AC-01 | 455073d |
 | DL-105 | 2 | Diseño y lectura | D7 / D5: la luz de lectura se come la tensión (72–77 % de oscuridad; parpadeo casi invisible) | mayor | ronda-2/diseno-lectura.md › Hallazgos | corregido (ronda 3): 89,9–90,1 % de oscuridad; parpadeo visible | Render, ronda 3 (con ES-101) | 455073d |
 | DL-106 | 2 | Diseño y lectura | D5: el disco frío domina sobre lo cálido y la baliza de salida añade otro | mayor | ronda-2/diseno-lectura.md › Hallazgos | parcial: el frío aún domina en 5 escenas | Render, ronda 3 | 455073d |
-| DL-107 | 2 | Diseño y lectura | AC-10: en gris los pisos 1 y 4 son indistinguibles; 3 y 5 sólo por la lluvia | bloqueante | ronda-2/diseno-lectura.md › Hallazgos | abierto | Kit y Render: sala de muestra por piso (ronda 3 o posterior; ver diagnóstico) | — |
+| DL-107 | 2 | Diseño y lectura | AC-10: en gris los pisos 1 y 4 son indistinguibles; 3 y 5 sólo por la lluvia | bloqueante | ronda-2/diseno-lectura.md › Hallazgos | propuesta en la PR #10 (una sola sala, el lobby; salas por piso a R-06/R-07), pendiente de William | personas (William) | PR #10 |
 | DL-108 | 2 | Diseño y lectura | M2: la captura deja la cámara en `fracY` 0,4 | menor | ronda-2/diseno-lectura.md › Hallazgos | corregido (ronda 3) | Render, ronda 3 (con ES-103) | 455073d |
 
 ### Movimiento
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| MV-101 | 2 | Movimiento | V2 / M10: caminar con lámpara patina 1,8–2,2 px al N y al S | mayor | ronda-2/movimiento.md › Hallazgos | parcial: N corregido (0,71); S 1,96 | Kit (piernas de `lampara_n/s`) y Render (`cyclePxBy.walkLamp.N`), ronda 3 | 207281d |
+| MV-101 | 2 | Movimiento | V2 / M10: caminar con lámpara patina 1,8–2,2 px al N y al S | mayor | ronda-2/movimiento.md › Hallazgos | no se corrige: el patinaje se acepta como estilización a 4 tiles/s (Mario); M10 pasa a informativa | — | `63caf6f` |
 | MV-102 | 2 | Movimiento | V1: reposo con lámpara en pose de zancada; `lampara_o` sin lente | menor | ronda-2/movimiento.md › Hallazgos | corregido (ronda 3) | Kit, ronda 3 | 207281d |
 | MV-103 | 2 | Movimiento | V1: pop de pies al arrancar | menor | ronda-2/movimiento.md › Hallazgos | parcial: E/O corregidos; N/S con salto de piernas | Render, ronda 3 (`startCell`) | 455073d |
 | MV-104 | 2 | Movimiento | V1: el cono no sale de la lámpara | menor | ronda-2/movimiento.md › Hallazgos | corregido (ronda 3) | Render, ronda 3 (`cone.originOffsetPx`) | 455073d |
@@ -182,7 +182,7 @@ Informes: [estilo](ronda-3/estilo.md), [diseño y lectura](ronda-3/diseno-lectur
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| ES-201 | 3 | Estilo | E1 / E8: la línea de contacto clara se lee como contorno de interfaz (mismo trazo que el anillo en gris) | mayor | ronda-3/estilo.md › Hallazgos | abierto | Render, ronda 4 (canto de luz dentro del objeto; con DL-201) | — |
+| ES-201 | 3 | Estilo | E1 / E8: la línea de contacto clara se lee como contorno de interfaz (mismo trazo que el anillo en gris) | mayor | ronda-3/estilo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): canto dentro del objeto, tope 0,46, 0 px de halo en el suelo; queda abierta la forma de rectángulo cerrado | G3 de R-03 (William o QA) | `2d2496e` |
 | ES-202 | 3 | Estilo | E6 / E3: el cono satura el rojo en albedos claros (tapas de columna, papeles) | menor | ronda-3/estilo.md › Hallazgos | abierto | Render, ronda 4 (hombro suave por canal) | — |
 | ES-203 | 3 | Estilo | E4 / E8: la lente de la lámpara no es emisiva | menor | ronda-3/estilo.md › Hallazgos | abierto | Render y Kit, ronda 4 | — |
 | ES-204 | 3 | Estilo | E4: sombras de los pisos 1, 4 y 5 más saturadas que sus referencias | menor | ronda-3/estilo.md › Hallazgos | abierto | Render, ronda 4 | — |
@@ -191,7 +191,7 @@ Informes: [estilo](ronda-3/estilo.md), [diseño y lectura](ronda-3/diseno-lectur
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| DL-201 | 3 | Diseño y lectura | D3 / D7: la línea de contacto clara llega a la luminancia del anillo de selección | menor | ronda-3/diseno-lectura.md › Hallazgos | abierto | Render, ronda 4 (con ES-201) | — |
+| DL-201 | 3 | Diseño y lectura | D3 / D7: la línea de contacto clara llega a la luminancia del anillo de selección | menor | ronda-3/diseno-lectura.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): canto a 1,43:1 de `W4` (1,40 en gris) | G3 de R-03 (William o QA) | `2d2496e` |
 | DL-202 | 3 | Diseño y lectura | D1 / M5: al 50 %, Daniel bajo 3:1 en cuatro escenas (2,65–2,92) | menor | ronda-3/diseno-lectura.md › Hallazgos | abierto | Render, ronda 4 | — |
 
 ### Movimiento
