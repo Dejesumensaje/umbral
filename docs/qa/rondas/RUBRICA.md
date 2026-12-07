@@ -70,7 +70,7 @@ Evidencia: secuencias de fotogramas (mín. 60 consecutivos por escena), `metrica
 | ID | Criterio | Qué se mira |
 |---|---|---|
 | V1 | Ciclo de caminar/reposo | Fotogramas consistentes: mismo volumen, contorno y punto de apoyo; sin saltos de silueta entre fotogramas; 8 direcciones coherentes |
-| V2 | Deslizamiento de pies | Cadencia del ciclo acorde a la velocidad (M10) |
+| V2 | Deslizamiento de pies | Cadencia del ciclo creíble a la velocidad fijada. Desde la ronda 3 el patinaje del pie se acepta como estilización (decisión de Mario: a 4 tiles/s ninguna cadencia creíble lo evita); M10 se informa, no puntúa |
 | V3 | Cámara | Suavizado sin temblor; se detiene en los límites y nunca muestra el exterior de la sala (AC-02); sin corte brusco |
 | V4 | Cadencia del parpadeo | Episodios ≤ 2 s, ≤ 3 destellos/s, nunca en transición; con `Reducir parpadeo`, variación suave (AC-03, AC-04) |
 | V5 | Partículas y niebla | Deriva lenta; no bloquea lectura (D1–D4); sin saltos de tamaño de píxel |
@@ -131,7 +131,7 @@ Las calculan scripts y se escriben en `metricas.json`; los críticos las leen, n
 | M7 | Contraste de texto | Menor razón de contraste de texto de UI sobre su fondo | :1 | ≥ 4,5 (AGENTS/GDD §7 exige contraste; cifra WCAG AA) | 0 | `metricas.json › ui.texto` |
 | M8 | Duración de episodio de parpadeo | Mayor duración continua de variación de luz de emergencia | s | ≤ 2 (spec R-03) | 0 | `metricas.json › parpadeo.episodio_max` |
 | M9 | Destellos por segundo | Máximo de transiciones claro↔oscuro en cualquier ventana de 1 s | 1/s | ≤ 3 (spec R-03, WCAG 2.3.1) | 0 | `metricas.json › parpadeo.destellos_s` |
-| M10 | Deslizamiento de pies | Desplazamiento de Daniel por fotograma de ciclo menos longitud de zancada esperada | px/fotograma | ≤ 1 (propuesto) | +0,25 | `metricas.json › movimiento.deslizamiento` |
+| M10 | Deslizamiento de pies | Desplazamiento de Daniel por fotograma de ciclo menos longitud de zancada esperada | px/fotograma | Informativa desde la ronda 3 (antes ≤ 1); el patinaje se acepta | — | `metricas.json › movimiento.deslizamiento` |
 | M11 | Jitter de cámara | Desviación típica de la aceleración de la cámara con Daniel a velocidad constante | px | ≤ 0,5 (propuesto) | +0,25 | `metricas.json › camara.jitter` |
 | M12 | Tiempo de fotograma | p50 y p95 en 60 s de recorrido con todas las luces | ms | p50 ≤ 12, p95 ≤ 16,7 (propuesto; 55 fps = 18,2 ms) | +1 ms | `metricas.json › rendimiento.frame` |
 | M13 | Fotogramas largos | % de fotogramas > 18,2 ms (equivale a < 55 fps) | % | ≤ 2 (propuesto) | +0,5 pt | `metricas.json › rendimiento.largos` |
@@ -181,7 +181,7 @@ Un seguimiento nunca puede cubrir un `bloqueante`. La puerta de FPS real en disp
 | Dispositivo Primario y modelos | P1–P2, M12 | P-04 abierta en dispositivos.md |
 | Umbral FPS | P1, M13 | La enmienda de la spec R-03 (AC-06) adopta ≥ 55 de dispositivos.md; falta el G0 de Mario |
 | Definición de «sostenido» | M13 | P-03 abierta |
-| Velocidad de Daniel y longitud de zancada | M10 | Van en `content/balance/`; aún sin valores |
+| Velocidad de Daniel y longitud de zancada | M10 | Velocidad fijada: `player.json › speedTilesPerSecond` = 4 (Mario, 2026-12-06). Cadencia en `animacion-daniel.json › cadenceStepsPerS`, provisional (2 pasos/s) hasta ajustarla con William; el avance por ciclo se deriva |
 | Presupuesto de bundle, draw calls y memoria | M14–M16 | No fijado en ADR-001 ni spec |
 | Protocolo de rondas (PLAN §9) | §9 | Está en la PR #1 (`docs/plan-v2`), aún sin fusionar |
 | Cómo simular «brillo 50 %» en capturas | D1, M4, M5 | Fijado tras la ronda 3: luminancia lineal × 0,5 ([visual-style §6.1](../../design/visual-style.md#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3)) |
