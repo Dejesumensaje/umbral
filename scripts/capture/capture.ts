@@ -403,7 +403,7 @@ async function modoRendimiento(c: Ctx, perfil: Perfil, res: Json, info: Json, re
         await call(c.page, "set", { floorGrade: piso });
         const d = await call<Record<string, unknown>>(c.page, "describe");
         if (d["floorGrade"] !== piso) throw new Error(`el piso ${piso} no se aplicó (describe().floorGrade = ${String(d["floorGrade"])})`);
-        const raw = await c.page.evaluate(async (o) => (window as unknown as { __capture: { perf: (x: unknown) => Promise<unknown> } }).__capture.perf(o), { calidad, segundos, calentamientoS: cfg.calentamientoS, fotogramasSinVsync: n });
+        const raw = await c.page.evaluate(async (o) => (window as unknown as { __capture: { perf: (x: unknown) => Promise<unknown> } }).__capture.perf(o), { calidad, segundos, calentamientoS: cfg.calentamientoS, fotogramasSinVsync: n, ablacion: cfg.ablacion });
         const m: Medida = { piso, ...aggregateLevel(raw as PerfRaw, cfg) };
         medidas.push(m);
         const g = "p50" in m.gpuMs ? `${m.gpuMs.p50.toFixed(2)}/${m.gpuMs.p95.toFixed(2)}` : "n. d.";

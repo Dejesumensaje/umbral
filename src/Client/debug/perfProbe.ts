@@ -12,11 +12,14 @@
 //     Metal la consulta vacía mide 0: el coste fijo es el de partir.
 //   - Qué se dibujó: cuadros de partícula y niebla de Pipeline.lastFrame (RD-105).
 //   - Bucle sin vsync: N fotogramas seguidos en bucle cerrado con sincronización de GPU.
+//   - Reparto por ablación (RD-201): para cada elemento, bloques cortos alternos con el elemento
+//     encendido y apagado y la GPU del fotograma entero. Lo que cuesta un elemento es lo que baja el
+//     fotograma sin él. Son diferencias de fotogramas enteros: no hay consulta por pasada que sumar.
 // La parte pura (resúmenes, validez, informe) está en perfReport.ts.
 import { Container, RenderTexture } from "pixi.js";
 import { advance } from "../loop.ts";
 import type { App } from "../app.ts";
-import type { FrameRaw, MemoryInput, PassRaw, PerfRaw } from "./perfReport.ts";
+import type { AblacionRaw, ElementoAblacion, FrameRaw, MemoryInput, PassRaw, PerfRaw } from "./perfReport.ts";
 
 export interface PassHost {
   /** Objeto cuyo método `render` se envuelve mientras dura la medida (el renderer de Pixi). */
@@ -42,6 +45,8 @@ export interface ProbeEnv {
   scene?: () => { particleQuads: number; fog: boolean } | null;
   /** Pasada vacía para el suelo de las consultas por pasada (RD-101). */
   emptyPass?: () => { run: () => void; dispose: () => void };
+  /** Apaga (o vuelve a encender) un elemento para la medida por ablación (RD-201). */
+  ablate?: (elemento: ElementoAblacion, off: boolean) => void;
 }
 
 export interface ProbeOptions {
@@ -50,6 +55,8 @@ export interface ProbeOptions {
   calentamientoS: number;
   fotogramasSinVsync: number;
   onProgress?: (elapsedS: number, totalS: number) => void;
+  /** Reparto por ablación (RD-201): bloques alternos encendido/apagado por elemento. */
+  ablacion?: { fotogramasPorBloque: number; descartarPorBloque: number; alternancias: number; elementos: readonly ElementoAblacion[] };
 }
 
 interface TimerExt {
@@ -104,6 +111,22 @@ export function probeEnvFromApp(app: App, canvas: HTMLCanvasElement, countDraws:
     rendererString,
     passes: { host: app.renderer as unknown as PassHost["host"], name: passNamer(targets.filter(([t]) => t !== undefined)) },
     scene: () => sceneOf(app.pipeline),
+    ablate: (() => {
+      // El cono y el halo son estado de la escena (se restauran al valor que tenían); niebla,
+      // partículas y canto de contacto, interruptores de Pipeline.ablacion.
+      const saved: Partial<Record<"lampOn" | "halo", boolean>> = {};
+      const pa = (app.pipeline as unknown as { ablacion?: Record<string, boolean> }).ablacion;
+      return (e: ElementoAblacion, off: boolean): void => {
+        if (e === "cono" || e === "halo") {
+          const k = e === "cono" ? "lampOn" : "halo";
+          const cur = app.curr as unknown as Record<string, boolean>;
+          if (off) {
+            saved[k] = cur[k];
+            app.curr = { ...app.curr, [k]: false };
+          } else if (saved[k] !== undefined) app.curr = { ...app.curr, [k]: saved[k] };
+        } else if (pa && e in pa) pa[e] = off;
+      };
+    })(),
     emptyPass: () => {
       const target = RenderTexture.create({ width: 1, height: 1, resolution: 1, antialias: false });
       const container = new Container();
@@ -389,6 +412,70 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
     }
     for (const p of pending.splice(0)) gl.deleteQuery(p.q);
 
+    // Reparto por ablación (RD-201). Para cada elemento, bloques cortos alternos de fotogramas con
+    // el elemento encendido (base) y apagado, con la consulta de tiempo del fotograma entero en
+    // todos y sin consultas por pasada. Alternar en bloques cortos cancela la deriva del reloj de la
+    // GPU, que entre tramos de segundos mueve la base más que lo que cuesta un elemento pequeño.
+    let ablacion: AblacionRaw | null = null;
+    if (ext && o.ablacion && env.ablate && o.ablacion.elementos.length) {
+      const B = o.ablacion.fotogramasPorBloque;
+      const D = Math.min(o.ablacion.descartarPorBloque, B - 1);
+      const K = o.ablacion.alternancias;
+      const own: { q: WebGLQuery; bloque: number[] | null }[] = [];
+      const drain = (): void => {
+        if (gl.getParameter(ext.GPU_DISJOINT_EXT) as boolean) {
+          for (const p of own.splice(0)) gl.deleteQuery(p.q);
+          return;
+        }
+        while (own.length) {
+          const p = own[0] as { q: WebGLQuery; bloque: number[] | null };
+          if (!gl.getQueryParameter(p.q, gl.QUERY_RESULT_AVAILABLE)) break;
+          own.shift();
+          p.bloque?.push((gl.getQueryParameter(p.q, gl.QUERY_RESULT) as number) / 1e6);
+          gl.deleteQuery(p.q);
+        }
+      };
+      const elementos: AblacionRaw["elementos"] = [];
+      last = await nextFrame();
+      for (const e of o.ablacion.elementos) {
+        const base: number[][] = [];
+        const off: number[][] = [];
+        try {
+          for (let k = 0; k < 2 * K; k++) {
+            const apagado = k % 2 === 1;
+            env.ablate(e, apagado);
+            const bloque: number[] = [];
+            (apagado ? off : base).push(bloque);
+            for (let f = 0; f < B; f++) {
+              const now = await nextFrame();
+              const r = advance(acc, (now - last) / 1000, env.stepS, env.maxFrameS);
+              last = now;
+              acc = r.acc;
+              for (let i = 0; i < r.steps; i++) env.step(env.stepS);
+              const q = gl.createQuery();
+              if (q) gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+              env.render(r.alpha);
+              if (q) {
+                gl.endQuery(ext.TIME_ELAPSED_EXT);
+                // Los primeros fotogramas de cada bloque se descartan (cambio de estado).
+                own.push({ q, bloque: f >= D ? bloque : null });
+              }
+              drain();
+            }
+          }
+        } finally {
+          env.ablate(e, false);
+        }
+        elementos.push({ elemento: e, base, off });
+      }
+      for (let i = 0; i < 30 && own.length; i++) {
+        await nextFrame();
+        drain();
+      }
+      for (const p of own.splice(0)) gl.deleteQuery(p.q);
+      ablacion = { fotogramasPorBloque: B, descartarPorBloque: D, alternancias: K, elementos };
+    }
+
     // Sin vsync: bucle cerrado síncrono, sin ceder al navegador y sin la envoltura de pasadas.
     const px = new Uint8Array(4);
     const porFotogramaMs: number[] = [];
@@ -424,6 +511,7 @@ export async function runPerf(env: ProbeEnv, o: ProbeOptions): Promise<PerfRaw> 
       sinVsync: { n: o.fotogramasSinVsync, porFotogramaMs, loteMs, lotePorFotogramaMs: loteMs / Math.max(1, o.fotogramasSinVsync) },
       memoria: env.memory(),
       vecesOculta,
+      ablacion,
     };
   } finally {
     empty?.dispose();

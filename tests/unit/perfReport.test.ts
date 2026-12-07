@@ -28,6 +28,9 @@ import {
   type Guardado,
   type Medida,
   type PerfRaw,
+  coherenciaPasadas,
+  repartoAblacion,
+  type PassReport,
 } from "../../src/Client/debug/perfReport.ts";
 import { passNamer, sceneOf } from "../../src/Client/debug/perfProbe.ts";
 
@@ -443,5 +446,59 @@ describe("passNamer", () => {
     expect(name({ container: {} })).toBe("presentacion");
     expect(name(undefined)).toBe("presentacion");
     expect(name({ target: { width: 4, height: 2 } })).toBe("otra:4x2");
+  });
+});
+
+describe("RD-201: lo publicado no suma más que el fotograma", () => {
+  const pasada = (nombre: string, neto: number | null, estado: PassReport["gpuEstado"]): PassReport => ({
+    nombre,
+    cpuMs: { mean: 0.1, p95: 0.2 },
+    gpuMs: neto === null ? null : { mean: neto, p50: neto, p95: neto, p99: neto, min: neto, max: neto, n: 3, pctLargos: 0 } as unknown as PassReport["gpuMs"],
+    gpuNetoP50Ms: neto,
+    gpuConsultas: 1,
+    gpuEstado: estado,
+    llamadasDeDibujo: { mediana: 1, maximo: 1 },
+  });
+
+  it("si la suma de netos publicados pasa del fotograma, ninguna pasada se publica", () => {
+    const r = coherenciaPasadas([pasada("composicion", 1.5, "medida"), pasada("presentacion", 0.6, "medida"), pasada("albedo", null, "bajoElRuido")], 1.2);
+    expect(r.map((p) => p.gpuEstado)).toEqual(["incoherente", "incoherente", "bajoElRuido"]);
+    expect(r.every((p) => p.gpuMs === null && p.gpuNetoP50Ms === null)).toBe(true);
+  });
+
+  it("si cabe en el fotograma, se publica tal cual; sin GPU de fotograma, no se toca", () => {
+    const ps = [pasada("presentacion", 0.4, "medida"), pasada("luz", 0.3, "medida")];
+    expect(coherenciaPasadas(ps, 1.2)).toEqual(ps);
+    expect(coherenciaPasadas(ps, null)).toEqual(ps);
+  });
+
+  it("ablación: el ahorro es la mediana de las diferencias por pareja de bloques, y la deriva se cancela", () => {
+    // La base deriva de 1,0 a 1,6 ms entre parejas; el cono cuesta siempre 0,3 y la niebla nada.
+    const deriva = [1.0, 1.2, 1.4, 1.6];
+    const bloque = (v: number): number[] => [v, v, v];
+    const r = repartoAblacion({
+      fotogramasPorBloque: 16,
+      descartarPorBloque: 4,
+      alternancias: 4,
+      elementos: [
+        { elemento: "cono", base: deriva.map(bloque), off: deriva.map((d) => bloque(d - 0.3)) },
+        { elemento: "niebla", base: deriva.map(bloque), off: deriva.map((d, k) => bloque(d + (k % 2 ? 0.02 : -0.02))) },
+      ],
+    });
+    expect(r).not.toBeNull();
+    const [cono, niebla] = r!.elementos;
+    expect(cono!.ahorroP50Ms).toBeCloseTo(0.3, 9);
+    expect(cono!.dispersionMs).toBeCloseTo(0, 9);
+    expect(cono!.sobreElRuido).toBe(true);
+    expect(Math.abs(niebla!.ahorroP50Ms)).toBeLessThanOrEqual(0.02 + 1e-9);
+    expect(niebla!.sobreElRuido).toBe(false);
+    // Sólo suman los ahorros positivos sobre el ruido, y caben en la base.
+    expect(r!.sumaAhorrosMs).toBeCloseTo(0.3, 9);
+    expect(r!.coherente).toBe(true);
+    expect(repartoAblacion(null)).toBeNull();
+  });
+
+  it("medicion.json pide la ablación de los cinco elementos", () => {
+    expect(medicionJson.ablacion.elementos).toEqual(["cono", "halo", "niebla", "particulas", "lineaContacto"]);
   });
 });

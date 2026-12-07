@@ -24,6 +24,8 @@ export interface MedicionConfig {
   factorSueloConsulta: number;
   /** Clave de localStorage de medicion.html (RD-110). */
   claveGuardado: string;
+  /** Reparto por ablación (RD-201): bloques alternos encendido/apagado y elementos, en orden. */
+  ablacion: { fotogramasPorBloque: number; descartarPorBloque: number; alternancias: number; elementos: ElementoAblacion[] };
   ventanaPeorSegundoMs: number;
   proyeccionesCanvas: { w: number; h: number; dpr: number }[];
   definiciones: Record<string, string>;
@@ -57,6 +59,9 @@ export function parseMedicionConfig(raw: unknown): MedicionConfig {
   if (!isPos(o["factorIntervaloLargo"]) || (o["factorIntervaloLargo"] as number) <= 1) e.push("factorIntervaloLargo: número > 1");
   if (!isPos(o["factorSueloConsulta"]) || (o["factorSueloConsulta"] as number) < 1) e.push("factorSueloConsulta: número ≥ 1");
   if (typeof o["claveGuardado"] !== "string" || !o["claveGuardado"]) e.push("claveGuardado: falta");
+  const ab = o["ablacion"];
+  if (!isObj(ab) || !Number.isInteger(ab["fotogramasPorBloque"]) || !Number.isInteger(ab["descartarPorBloque"]) || !Number.isInteger(ab["alternancias"]) || !((ab["fotogramasPorBloque"] as number) > (ab["descartarPorBloque"] as number)) || !((ab["descartarPorBloque"] as number) >= 0) || !((ab["alternancias"] as number) >= 1) || !Array.isArray(ab["elementos"]) || ab["elementos"].some((x) => !(ELEMENTOS_ABLACION as readonly unknown[]).includes(x)) || new Set(ab["elementos"]).size !== ab["elementos"].length)
+    e.push(`ablacion: { fotogramasPorBloque > descartarPorBloque ≥ 0, alternancias ≥ 1 (enteros), elementos: lista sin repetir de ${ELEMENTOS_ABLACION.join(", ")} }`);
   if (typeof o["calentamientoS"] !== "number" || !(o["calentamientoS"] >= 0)) e.push("calentamientoS: número ≥ 0");
   const proy = o["proyeccionesCanvas"];
   if (!Array.isArray(proy) || proy.some((p) => !isObj(p) || !isPos(p["w"]) || !isPos(p["h"]) || !isPos(p["dpr"]))) e.push("proyeccionesCanvas: lista de { w, h, dpr } > 0");
@@ -360,7 +365,21 @@ export interface FrameRaw {
   fogFrames: number;
 }
 
+/** Elementos que la medida por ablación apaga de uno en uno (RD-201). */
+export const ELEMENTOS_ABLACION = ["cono", "halo", "niebla", "particulas", "lineaContacto"] as const;
+export type ElementoAblacion = (typeof ELEMENTOS_ABLACION)[number];
+
+/** GPU por fotograma en bloques alternos, por elemento: base[k] (encendido) y off[k] (apagado). */
+export interface AblacionRaw {
+  fotogramasPorBloque: number;
+  descartarPorBloque: number;
+  alternancias: number;
+  elementos: { elemento: ElementoAblacion; base: number[][]; off: number[][] }[];
+}
+
 export interface PerfRaw {
+  /** Medida por ablación (RD-201); null si no se pidió o no hay consultas de tiempo. */
+  ablacion?: AblacionRaw | null;
   calidad: string;
   segundos: number;
   renderer: string;
@@ -379,7 +398,33 @@ export interface PerfRaw {
 
 export type GpuSummary = Summary | { disponible: false; motivo: string };
 
-export type EstadoGpuPasada = "medida" | "bajoElRuido" | "sinDato";
+export type EstadoGpuPasada = "medida" | "bajoElRuido" | "sinDato" | "incoherente";
+
+export interface AblacionElemento {
+  elemento: ElementoAblacion;
+  /** Mediana de los p50 de los bloques con el elemento encendido y apagado. */
+  baseP50Ms: number;
+  gpuP50Ms: number;
+  /** Mediana de las diferencias por pareja de bloques (encendido − apagado): lo que cuesta el elemento. */
+  ahorroP50Ms: number;
+  /** Recorrido intercuartílico de esas diferencias: el ruido de la medida. */
+  dispersionMs: number;
+  /** |ahorro| > dispersión: el coste se distingue del ruido. */
+  sobreElRuido: boolean;
+  pares: number;
+}
+
+export interface AblacionReport {
+  fotogramasPorBloque: number;
+  alternancias: number;
+  elementos: AblacionElemento[];
+  /** Suma de los ahorros positivos que están sobre el ruido. */
+  sumaAhorrosMs: number;
+  /** Mediana de las bases de todos los elementos. */
+  baseP50Ms: number;
+  /** La suma de ahorros no pasa de la base: si pasa, los elementos no son independientes o hay ruido. */
+  coherente: boolean;
+}
 
 export interface PassReport {
   nombre: string;
@@ -428,6 +473,8 @@ export interface LevelReport {
   llamadasDeDibujo: { mediana: number; maximo: number };
   maxUnidadesDeTextura: number;
   pasadas: PassReport[];
+  /** Reparto por ablación (RD-201); null si no se midió. */
+  ablacion: AblacionReport | null;
   memoria: MemoryReport;
   escena: EscenaReport;
   vecesOculta: number;
@@ -461,6 +508,57 @@ export function gpuPasada(gpuMs: readonly number[], sueloP50: number | null, con
   return { gpuMs: s, gpuNetoP50Ms: s.p50 - k * sueloP50, gpuEstado: "medida" };
 }
 
+/**
+ * RD-201: lo publicado por pasada no puede sumar más que el fotograma. Si la suma de los netos de
+ * las pasadas «medida» pasa del p50 de GPU del fotograma entero, ninguna se publica: se marcan
+ * «incoherente» y sin cifra.
+ */
+export function coherenciaPasadas(pasadas: PassReport[], fotogramaP50: number | null): PassReport[] {
+  if (fotogramaP50 === null || !Number.isFinite(fotogramaP50)) return pasadas;
+  const suma = pasadas.reduce((s, p) => s + (p.gpuEstado === "medida" && p.gpuNetoP50Ms !== null ? p.gpuNetoP50Ms : 0), 0);
+  if (suma <= fotogramaP50) return pasadas;
+  return pasadas.map((p) => (p.gpuEstado === "medida" ? { ...p, gpuMs: null, gpuNetoP50Ms: null, gpuEstado: "incoherente" } : p));
+}
+
+const quantil = (v: readonly number[], q: number): number => {
+  const a = [...v].sort((x, y) => x - y);
+  const pos = (a.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return (a[lo] as number) + ((a[hi] as number) - (a[lo] as number)) * (pos - lo);
+};
+
+/** Reparto por ablación: por elemento, diferencia por pareja de bloques encendido/apagado. */
+export function repartoAblacion(a: AblacionRaw | null | undefined): AblacionReport | null {
+  if (!a || !a.elementos.length) return null;
+  const elementos: AblacionElemento[] = [];
+  const bases: number[] = [];
+  for (const e of a.elementos) {
+    const diffs: number[] = [];
+    const pb: number[] = [];
+    const po: number[] = [];
+    for (let k = 0; k < Math.min(e.base.length, e.off.length); k++) {
+      const b = e.base[k] as number[];
+      const o = e.off[k] as number[];
+      if (!b.length || !o.length) continue;
+      const mb = median(b);
+      const mo = median(o);
+      pb.push(mb);
+      po.push(mo);
+      diffs.push(mb - mo);
+    }
+    if (!diffs.length) continue;
+    const ahorro = median(diffs);
+    const disp = quantil(diffs, 0.75) - quantil(diffs, 0.25);
+    bases.push(median(pb));
+    elementos.push({ elemento: e.elemento, baseP50Ms: median(pb), gpuP50Ms: median(po), ahorroP50Ms: ahorro, dispersionMs: disp, sobreElRuido: Math.abs(ahorro) > disp, pares: diffs.length });
+  }
+  if (!elementos.length) return null;
+  const baseP50Ms = median(bases);
+  const sumaAhorrosMs = elementos.reduce((x, e) => x + (e.sobreElRuido ? Math.max(0, e.ahorroP50Ms) : 0), 0);
+  return { fotogramasPorBloque: a.fotogramasPorBloque, alternancias: a.alternancias, elementos, sumaAhorrosMs, baseP50Ms, coherente: sumaAhorrosMs <= baseP50Ms };
+}
+
 const drawStats = (dc: readonly number[]): { mediana: number; maximo: number } => ({ mediana: dc.length ? median(dc) : NaN, maximo: dc.length ? dc.reduce((a, v) => Math.max(a, v), -Infinity) : NaN });
 
 export function aggregateLevel(raw: PerfRaw, u: Umbrales): LevelReport {
@@ -491,11 +589,15 @@ export function aggregateLevel(raw: PerfRaw, u: Umbrales): LevelReport {
     sinVsyncMs: { porFotograma: sum(raw.sinVsync.porFotogramaMs), loteMsPorFotograma: raw.sinVsync.lotePorFotogramaMs, tamanoLote: raw.sinVsync.n },
     llamadasDeDibujo: drawStats(raw.frame.drawCalls),
     maxUnidadesDeTextura: raw.maxUnidadesDeTextura,
-    pasadas: raw.pasadas.map((p) => {
-      const c = sum(p.cpuMs);
-      const k = p.gpuConsultas.length ? median(p.gpuConsultas) : 1;
-      return { nombre: p.nombre, cpuMs: { mean: c.mean, p95: c.p95 }, ...gpuPasada(p.gpuMs, suelo?.p50 ?? null, k, u.factorSueloConsulta, u.umbralFotogramaLargoMs), gpuConsultas: k, llamadasDeDibujo: drawStats(p.drawCalls) };
-    }),
+    pasadas: coherenciaPasadas(
+      raw.pasadas.map((p) => {
+        const c = sum(p.cpuMs);
+        const k = p.gpuConsultas.length ? median(p.gpuConsultas) : 1;
+        return { nombre: p.nombre, cpuMs: { mean: c.mean, p95: c.p95 }, ...gpuPasada(p.gpuMs, suelo?.p50 ?? null, k, u.factorSueloConsulta, u.umbralFotogramaLargoMs), gpuConsultas: k, llamadasDeDibujo: drawStats(p.drawCalls) };
+      }),
+      raw.frame.gpuMs.length ? sum(raw.frame.gpuMs).p50 : null,
+    ),
+    ablacion: repartoAblacion(raw.ablacion),
     memoria: memoryReport(raw.memoria),
     escena: { cuadrosDeParticula: pq.length ? drawStats(pq) : null, fotogramasConNiebla: raw.frame.fogFrames, niebla: raw.frame.fogFrames > 0 },
     vecesOculta: raw.vecesOculta,

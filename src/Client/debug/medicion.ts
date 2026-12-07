@@ -292,7 +292,7 @@ async function start(): Promise<void> {
     if (expuesto.error) panel.append(el("div", t("error", { mensaje: expuesto.error }), "aviso"));
     panel.append(
       el("h1", t("titulo")),
-      el("div", t("descripcion", { medidas: total, segundos, pisos: pisos.join(", "), calidades: calidades.join(", "), minutos: Math.ceil((total * (segundos + cfg.calentamientoS + 2)) / 60) })),
+      el("div", t("descripcion", { medidas: total, segundos, pisos: pisos.join(", "), calidades: calidades.join(", "), minutos: Math.ceil((total * (segundos + cfg.calentamientoS + 2 + (cfg.ablacion.elementos.length * 2 * cfg.ablacion.alternancias * cfg.ablacion.fotogramasPorBloque) / 60)) / 60) })),
       el("div", t("instrucciones")),
       el("div", t("noDecide"), "aviso"),
     );
@@ -427,6 +427,7 @@ async function start(): Promise<void> {
           segundos,
           calentamientoS: cfg.calentamientoS,
           fotogramasSinVsync: sinVsync,
+          ablacion: cfg.ablacion,
           onProgress: (s) => {
             line2.textContent = t("progresoTiempo", { s: Math.round(s), total: segundos });
           },

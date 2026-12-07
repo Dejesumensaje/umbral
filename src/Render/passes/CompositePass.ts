@@ -29,6 +29,8 @@ export class CompositePass {
   private walls: Texture = Texture.WHITE;
   /** Último estado de la capa emisiva (para describe()). */
   outlineVisible = false;
+  /** Medida por ablación (RD-201): sin canto de contacto. Lo pone Pipeline; el juego, nunca. */
+  sinLineaContacto = false;
   /** Píxeles de la lente dibujados en el último fotograma (para describe()). */
   lensPixels = 0;
   /** Píxeles con el color de la lente por celda de Daniel (coordenadas de celda). */
@@ -153,7 +155,7 @@ export class CompositePass {
     const cl = colorRgb01(leg.contactLine.color);
     (u["uContact"] as Float32Array).set([cl[0], cl[1], cl[2], leg.contactLine.alpha]);
     const ll = leg.contactLine.light;
-    if (ll) {
+    if (ll && !this.sinLineaContacto) {
       (u["uLineLight"] as Float32Array).set([ll.targetRatio, ll.brightness, ll.maxLuminance, contactCrossoverFloor(ll, contourDarkLuminance(leg.contactLine.color))]);
       (u["uLineGate"] as Float32Array).set([Math.round(frame.player.x), Math.round(frame.player.y), ll.radiusPx, ll.fadePx]);
       (u["uCanto"] as Float32Array).set([contourMaxLuminance(ll.contourColors), ll.materialSamplePx, ll.onlyFacingDaniel ? 1 : 0, ll.materialSaturation]);

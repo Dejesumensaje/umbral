@@ -50,6 +50,11 @@ export class Pipeline {
   private presentRect: PresentRect;
   /** Rectángulo a escala entera (calidad baja). */
   private presentRectInt: PresentRect;
+  /**
+   * Medida por ablación (RD-201): apaga un elemento para medir cuánto cuesta el fotograma sin él.
+   * Sólo lo toca la sonda de rendimiento (debug/perfProbe.ts); el juego nunca.
+   */
+  readonly ablacion = { niebla: false, particulas: false, lineaContacto: false };
   /** Recuento del último frame, para medir alta frente a baja. */
   readonly lastFrame = { passes: 0, lightFragments: 0, fog: false, particleQuads: 0, presentPixels: 0 };
   private lastLightRT: RenderTexture;
@@ -137,6 +142,7 @@ export class Pipeline {
       this.lastLightRT = lightRT;
     }
     const self = this.light.selfLight(frame, daniel.x, daniel.y + this.cfg.light.baseSampleOffsetPx);
+    this.composite.sinLineaContacto = this.ablacion.lineaContacto;
     this.composite.render(frame, atmos, this.margin, daniel, self);
     const low = frame.settings.quality === "baja";
     const stats = this.lastFrame;
@@ -150,15 +156,17 @@ export class Pipeline {
     const sys = frame.particles;
     if (sys && !frame.flat) {
       const pf = { originX: frame.cam.intX - this.margin, originY: frame.cam.intY - this.margin, claros: this.claros(frame, view) };
-      if (!low) {
+      if (!low && !this.ablacion.niebla) {
         this.fog.render(this.composite.sceneRT, sys, pf);
         stats.fog = this.fog.drawn;
         if (this.fog.drawn) stats.passes++;
       }
-      this.particles.render(this.composite.sceneRT, sys, pf);
-      const q = this.particles.stats;
-      stats.particleQuads = q.iluminada + q.emisiva;
-      if (stats.particleQuads > 0) stats.passes++;
+      if (!this.ablacion.particulas) {
+        this.particles.render(this.composite.sceneRT, sys, pf);
+        const q = this.particles.stats;
+        stats.particleQuads = q.iluminada + q.emisiva;
+        if (stats.particleQuads > 0) stats.passes++;
+      }
     }
     this.composite.renderOverlay();
     stats.passes++;
