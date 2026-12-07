@@ -65,6 +65,7 @@ export class CompositePass {
       uHighTint: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
       uSaturation: { value: 1, type: "f32" },
       uHighSaturation: { value: 1, type: "f32" },
+      uShoulder: { value: new Float32Array(2), type: "vec2<f32>" },
       uHighlightCap: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
       uGradeHighLuma: { value: 1, type: "f32" },
       uGrainAmount: { value: 0, type: "f32" },
@@ -193,6 +194,7 @@ export class CompositePass {
     (u["uHighTint"] as Float32Array).set(g.highlightTint);
     u["uSaturation"] = g.saturation;
     u["uHighSaturation"] = g.highlightSaturation ?? g.saturation;
+    (u["uShoulder"] as Float32Array).set([L.highlightShoulder.knee, L.highlightShoulder.width]);
     (u["uHighlightCap"] as Float32Array).set(colorRgb01(L.highlightCap));
     u["uGradeHighLuma"] = L.gradeHighlightLuma;
     const vu = this.vignetteUniforms.uniforms as Record<string, unknown>;

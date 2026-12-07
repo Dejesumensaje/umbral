@@ -76,6 +76,11 @@ export interface LightConfig {
   baseSampleOffsetPx: number;
   /** El lightRT guarda luz / headroom para poder superar 1 sin saturar el tono. */
   lightHeadroom: number;
+  /**
+   * Hombro suave por canal de albedo × luz (ES-202), antes del tope: por encima de `knee`,
+   * c′ = knee + width·(1 − e^(−(c − knee)/width)). `width` 0 lo desactiva.
+   */
+  highlightShoulder: { knee: number; width: number };
   /** Tope por canal de cualquier superficie iluminada (ID de paleta o #RRGGBB): núcleo de lámpara. */
   highlightCap: string;
   /** Luminancia a partir de la cual la gradación usa el tinte y la saturación de luces altas. */

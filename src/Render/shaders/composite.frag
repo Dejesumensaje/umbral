@@ -37,6 +37,8 @@ uniform vec3 uHighTint;
 uniform float uSaturation;
 uniform float uHighSaturation;
 uniform vec3 uHighlightCap;
+// Hombro de luces altas (ES-202): x rodilla, y ancho (0 = sin hombro).
+uniform vec2 uShoulder;
 uniform float uGradeHighLuma;
 uniform float uGrainAmount;
 uniform float uGrainSeed;
@@ -158,6 +160,13 @@ vec3 shade(vec3 albedo, vec3 L) {
   // color entero por el canal que más se excede, no canal a canal: así el ámbar no vira a
   // limón ni a blanco al saturar, y una luz fría no vira a verde al recortarle sólo el azul.
   vec3 c = albedo * L;
+  // Hombro suave por canal (ES-202): por encima de la rodilla cada canal se comprime hacia
+  // rodilla + ancho en vez de llegar al tope; los albedos claros bajo el cono conservan su
+  // diferencia (si no, todos acaban en el mismo color del tope y el material se borra).
+  if (uShoulder.y > 0.0) {
+    vec3 sh = uShoulder.x + uShoulder.y * (1.0 - exp(-(c - uShoulder.x) / uShoulder.y));
+    c = mix(c, sh, step(uShoulder.x, c));
+  }
   vec3 over = c / uHighlightCap;
   c /= max(1.0, max(over.r, max(over.g, over.b)));
 
