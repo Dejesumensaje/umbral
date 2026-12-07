@@ -1,0 +1,399 @@
+{
+ "_nota": "Escenarios de captura (R-03). Posiciones en tiles. Se cargan con window.__capture.load(id) en ?debug&capture=1. `npm run capture` fotografía todos salvo los marcados con \"foto\": false (recorridos y hojas). high-contrast y high-contrast-pulso-bajo son las fases alta y baja del pulso de los corchetes (timeS + 1 s de calentamiento).",
+ "defaults": {
+  "room": "muestra-lobby",
+  "warmupSteps": 30,
+  "timeS": 0,
+  "floorGrade": 1,
+  "player": {
+   "x": 8.0,
+   "y": 11.5,
+   "facing": "N"
+  },
+  "lampOn": false,
+  "halo": true,
+  "lights": {},
+  "settings": {
+   "reduceFlicker": false,
+   "highContrastInteractables": false,
+   "quality": "alta"
+  },
+  "seekFlicker": null,
+  "flat": false,
+  "followPath": false,
+  "flickerVeto": false
+ },
+ "escenarios": {
+  "ambient-only": {
+   "halo": false,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 12.0,
+    "y": 7.0,
+    "facing": "S"
+   }
+  },
+  "halo": {
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 11.0,
+    "y": 7.5,
+    "facing": "S"
+   }
+  },
+  "lamp-cone-N": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 12.0,
+    "y": 5.6,
+    "facing": "N"
+   }
+  },
+  "lamp-cone-E": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 11.0,
+    "y": 5.6,
+    "facing": "E"
+   }
+  },
+  "lamp-cone-S": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 9.5,
+    "y": 3.2,
+    "facing": "S"
+   }
+  },
+  "lamp-cone-W": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 13.0,
+    "y": 10.6,
+    "facing": "W"
+   }
+  },
+  "emergency-flicker": {
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 12.0,
+    "y": 4.2,
+    "facing": "N"
+   },
+   "seekFlicker": {
+    "light": "emergencia-norte",
+    "state": "low"
+   }
+  },
+  "emergency-flicker-reduced": {
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 12.0,
+    "y": 4.2,
+    "facing": "N"
+   },
+   "seekFlicker": {
+    "light": "emergencia-norte",
+    "state": "low"
+   },
+   "settings": {
+    "reduceFlicker": true
+   }
+  },
+  "perf-peor-caso": {
+   "_nota": "Peor caso de coste (AC-06, RD-2): todas las luces de la sala (lights vacío = todas encendidas), lámpara y halo de Daniel, Daniel recorriendo demoPath, parpadeo sin reducir. La medida (content/capture/medicion.json) lo repite en los 5 pisos y en cada calidad: floorGrade y quality de aquí son sólo el valor de partida. tests/unit/perfReport.test.ts comprueba que sigue siendo el peor caso. RD-104 (ronda 3): particulas «completo» = también los emisores de zona mundo (vapor y goteo del piso 3, fuego y pavesas del 4, nieve del 2), que la sala de muestra no declara aún; sin ellos los pisos 3 y 4 no dibujaban ninguna partícula.",
+   "floorGrade": 5,
+   "lampOn": true,
+   "halo": true,
+   "followPath": true,
+   "lights": {},
+   "settings": {
+    "reduceFlicker": false,
+    "quality": "alta"
+   },
+   "particulas": "completo"
+  },
+  "worst-case-dark": {
+   "floorGrade": 4,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 7.5,
+    "y": 4.2,
+    "facing": "S"
+   }
+  },
+  "worst-case-dark-piso-1": {
+   "floorGrade": 1,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 7.5,
+    "y": 4.2,
+    "facing": "S"
+   }
+  },
+  "high-contrast": {
+   "floorGrade": 1,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 7.5,
+    "y": 4.2,
+    "facing": "S"
+   },
+   "settings": {
+    "highContrastInteractables": true
+   },
+   "timeS": 0.6
+  },
+  "high-contrast-pulso-bajo": {
+   "floorGrade": 1,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 7.5,
+    "y": 4.2,
+    "facing": "S"
+   },
+   "settings": {
+    "highContrastInteractables": true
+   },
+   "timeS": 1.4
+  },
+  "grade-piso-1": {
+   "floorGrade": 1,
+   "lampOn": true,
+   "player": {
+    "x": 8.0,
+    "y": 9.0,
+    "facing": "N"
+   }
+  },
+  "grade-piso-2": {
+   "floorGrade": 2,
+   "lampOn": true,
+   "player": {
+    "x": 8.0,
+    "y": 9.0,
+    "facing": "N"
+   }
+  },
+  "grade-piso-3": {
+   "floorGrade": 3,
+   "lampOn": true,
+   "player": {
+    "x": 8.0,
+    "y": 9.0,
+    "facing": "N"
+   }
+  },
+  "grade-piso-4": {
+   "floorGrade": 4,
+   "lampOn": true,
+   "player": {
+    "x": 8.0,
+    "y": 9.0,
+    "facing": "N"
+   }
+  },
+  "grade-piso-5": {
+   "floorGrade": 5,
+   "lampOn": true,
+   "player": {
+    "x": 8.0,
+    "y": 9.0,
+    "facing": "N"
+   }
+  },
+  "albedo-plano": {
+   "flat": true,
+   "lampOn": false,
+   "player": {
+    "x": 8.0,
+    "y": 9.0,
+    "facing": "S"
+   }
+  },
+  "oclusion-columna": {
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 9.5,
+    "y": 4.7,
+    "facing": "E"
+   }
+  },
+  "walk-E": {
+   "player": {
+    "x": 5.0,
+    "y": 8.5,
+    "facing": "E"
+   },
+   "foto": false
+  },
+  "walk-S": {
+   "player": {
+    "x": 12.0,
+    "y": 3.5,
+    "facing": "S"
+   },
+   "foto": false
+  },
+  "walk-N": {
+   "player": {
+    "x": 12.0,
+    "y": 12.0,
+    "facing": "N"
+   },
+   "foto": false
+  },
+  "camara-seguimiento": {
+   "followPath": true,
+   "warmupSteps": 0,
+   "foto": false
+  },
+  "salida-en-cono": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 8.0,
+    "y": 5.2,
+    "facing": "N"
+   }
+  },
+  "interactuable-en-cono": {
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false,
+    "emergencia-norte": false
+   },
+   "player": {
+    "x": 8.6,
+    "y": 6.2,
+    "facing": "W"
+   }
+  },
+  "emergency-flicker-veto": {
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 12.0,
+    "y": 4.2,
+    "facing": "N"
+   },
+   "seekFlicker": {
+    "light": "emergencia-norte",
+    "state": "low"
+   },
+   "flickerVeto": true
+  },
+  "camara-fraccion": {
+   "_nota": "ES-103 / MV-6 (ronda 3): cámara parada en posición fraccionaria en los dos ejes (fracX ≈ −0,4, fracY ≈ 0,48). La captura mide M2 a ×2, DPR 3 y DPR 2,625.",
+   "lampOn": true,
+   "lights": {
+    "lampara-recepcion": false
+   },
+   "player": {
+    "x": 11.3,
+    "y": 7.39,
+    "facing": "E"
+   }
+  }
+ },
+ "demoPath": {
+  "_nota": "Recorrido de demostración fuera del modo captura (no es movimiento de juego; eso es R-02).",
+  "waypoints": [
+   [
+    8.0,
+    11.5
+   ],
+   [
+    8.0,
+    8.5
+   ],
+   [
+    16.0,
+    8.5
+   ],
+   [
+    20.0,
+    8.5
+   ],
+   [
+    20.0,
+    6.0
+   ],
+   [
+    20.0,
+    8.5
+   ],
+   [
+    12.0,
+    8.5
+   ],
+   [
+    12.0,
+    3.6
+   ],
+   [
+    7.0,
+    3.6
+   ],
+   [
+    7.0,
+    8.5
+   ],
+   [
+    8.0,
+    8.5
+   ],
+   [
+    8.0,
+    11.5
+   ]
+  ],
+  "pauseS": 0.6,
+  "loop": true
+ },
+ "walkSheet": {
+  "frames": 16,
+  "_nota": "Avance por captura = cyclePx / framesPerCycle; cyclePx = 2 × velocidad / cadenceStepsPerS (player.json, animacion-daniel.json)."
+ }
+}

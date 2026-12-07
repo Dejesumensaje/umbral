@@ -1,7 +1,15 @@
 {
   "$schema": "./display.schema.json",
+  "_nota": "wallFaceHeightPx/wallCapHeightPx: medido del kit v1 (remate 8 + cara 56 = 64, dos filas sólidas); VS-19 pendiente de reconciliar con visual-style (16 + 48).",
   "logicalHeight": 360,
   "minLogicalWidth": 640,
   "maxLogicalWidth": 800,
-  "maxIntegerScaleLoss": 0.08
+  "maxIntegerScaleLoss": 0.08,
+  "tileSize": 32,
+  "rtMarginPx": 1,
+  "lightBottomMarginPx": 72,
+  "wallFaceHeightPx": 56,
+  "wallCapHeightPx": 8,
+  "floorBlockTiles": 2,
+  "northWallBlockTiles": 2
 }

@@ -1,6 +1,6 @@
 # Estilo visual — Umbral
 
-> **Estado:** v0.3 (2026-12-05). Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
+> **Estado:** v0.6 (2026-12-06; §6.1 fija como norma la lectura en oscuridad y el método de medida de la ronda 3). Base v0.5 (2026-12-05; corrige el muro norte de §3: remate de 8 px + cara de 56 px en `N6`, medido en la ronda 1). Base v0.4: añade rampas de albedo §5.1 ter y muro norte de 48 px (corregido en v0.5). Base v0.3: Fusiona la v0.2 de Mario con el análisis medido de las láminas ([research/laminas-analisis.md](research/laminas-analisis.md)). **Cambia la escala: tile de 32 px y 640 × 360 lógicos** (antes 16 px y 320 × 180); el motivo y lo que se pierde están en [§1](#1-escala-del-mundo-v03-tile-de-32-px-confirmado-por-visual) y la decisión queda abierta como VS-16 hasta que la confirmen los dos. Paleta base, contraste y áreas seguras de la v0.2 se conservan.
 > **Dueño:** William (Visual). **Revisa:** Mario (viabilidad técnica: escalado, coste de render, que las medidas sirvan a R-01 y R-02).
 > **Fuente de verdad:** este documento manda sobre medidas visuales. El GDD manda sobre reglas de juego; si chocan, va a [§10](#10-preguntas-abiertas). Las imágenes de `references/` son contexto de lectura, no reglas ni assets.
 > Los valores de luz (intensidades, radios, tiempos de parpadeo) no van aquí: van en `content/balance/light.json` (M1.4). Aquí sólo la intención y los mínimos de legibilidad que esos valores deben cumplir.
@@ -78,10 +78,14 @@ Cada figura se reconoce por su forma en negro sobre gris, sin color.
 
 | Muro | Dibujo | Colisión |
 |---|---|---|
-| Norte (al fondo) | Cara frontal de 32 px (`N3`) + tapa de 16 px (`N6`) | El tile de la cara |
-| Laterales y sur | Sólo tapa, 16 px de grosor visual | Tile completo |
+| Norte (al fondo) | **Remate de 8 px** (filas 0–6 de remate claro `C3`/`C4`/`N6` + fila 7 de contacto oscuro) + **cara frontal de 56 px** (`N6`, como en la referencia de albedo): 64 px, dos tiles. Puertas y ventanas de 32 × 48 dentro de la cara | Las dos filas de tile que ocupa |
+| Laterales y sur | Sólo tapa (`muro_tapa`), 16 px de grosor visual. El remate del muro norte continúa por estas tapas: la sala se cierra con la misma pieza | Tile completo |
 
 La tapa de un muro sur se dibuja por encima de Daniel cuando él está detrás; entonces aplica la regla de oclusión de arriba.
+
+**Origen de la medida (v0.5).** El crítico de Estilo midió las referencias fijadas en la ronda 1: [docs/qa/rondas/ronda-1/estilo.md](../qa/rondas/ronda-1/estilo.md), «Pregunta 3: remate del muro norte (8 + 56 frente a 16 + 48)» y hallazgo ES-8. Ninguna referencia llega a un remate de 16 px. La guía se corrige al kit, no al revés. Antes decía cara de 48 px en `N3` y tapa de 16 px en `N6`.
+
+**Sin alinear todavía con esta corrección:** los roles de `N3` y `N6` en [§5.1](#51-paleta-base-25-colores), la fila de colisiones de [§6](#6-luz-y-legibilidad-intención), el par `N6` sobre `N3` de [§7.2](#72-pares-medidos) y el texto de [VS-19](#10-preguntas-abiertas) siguen describiendo 48 + 16 con cara `N3`.
 
 ### Reglas de píxel (v0.3)
 
@@ -153,6 +157,23 @@ El análisis de las láminas midió 55 colores en ocho rampas (hormigón, marron
 
 En la ronda 1 las dos fuentes se reconcilian en un único `assets/palette.json` (base + rampas, con ID). Desde entonces el verificador exige que el 100 % de los píxeles opacos de cada asset pertenezca a él (spec R-03, AC-08). La conformidad se mide en los assets, no en la imagen final: la luz del motor mezcla colores a propósito.
 
+
+### 5.1 ter Rampas de albedo (v0.4)
+
+La paleta base no alcanza para pintar materiales con luz plana: al cuantizar, la tapicería roja caía en ámbar y las juntas de baldosa en naranja. Estas rampas se midieron (k-medias en OKLab) sobre las hojas de luz plana del kit del piso 1 y entran en `assets/palette.json` como colores de asset. No son semánticas: ninguna sustituye a un color reservado.
+
+| ID | Hex | Uso |
+|---|---|---|
+| `T1`–`T4` | `#41222A` `#5A3035` `#794447` `#8E5753` | Tapicería (sofás y sillones) |
+| `P1`–`P2` | `#555830` `#818542` | Hojas de planta |
+| `C1`–`C4` | `#726F67` `#A19786` `#ADA498` `#D6CBB7` | Hormigón medio, baldosa clara, remate, papel |
+| `M4`–`M5` | `#916544` `#A07947` | Madera clara, cartón |
+| `B1`–`B2` | `#4F3E32` `#7F624F` | Ladrillo |
+| `K1` | `#3C4650` | Moqueta y cristal fríos |
+| `D5`–`D6` | `#DF9362` `#68553F` | Piel en luz; mochila y cuero |
+
+Los assets normales se cuantizan contra la paleta **sin** los reservados (`W4`, `R2`, `G2`, `S1`, `S2`, `A1`), para que un prop no pueda caer por accidente en un color semántico.
+
 ### 5.2 Acento por piso (borrador)
 
 Cada piso añade 3–4 colores propios a la base y puede teñir la rampa de neutros, sin pasar de **24 colores de entorno por piso** más los colores comunes (Daniel, reservados y UI). La paleta completa de cada piso se cierra con su receipt (R-06, R-07, R-08); los pares de [§7.2](#72-pares-medidos) deben seguir cumpliendo tras el tinte.
@@ -187,7 +208,7 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 | Siempre distinguible | Cómo se garantiza |
 |---|---|
 | Daniel | El halo deja a plena luz el suelo bajo sus pies, así su contorno `N0` destaca sobre `N5` (3,1:1). Además lleva tres puntos claros: cara `D3`, manos y lente de la lámpara `W3`. Contorno `N7` cuando algo lo tapa ([§3](#reglas-de-silueta)) |
-| Colisiones a ≤ 3 tiles (96 px lógicos, R-03 AC-01) | El halo cubre al menos 3 tiles con luz suficiente para que se lean la tapa de muro (`N6`), su cara (`N3`) y la línea de contacto `N0` con el suelo. Ver muro en [§7.2](#72-pares-medidos) |
+| Colisiones a ≤ 3 tiles (96 px lógicos, R-03 AC-01) | Por sus **bordes**, no por luz en el suelo: contorno `N0` frente al suelo y canto claro dentro del objeto en el lado que mira a Daniel. Norma y método en [§6.1](#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3). Ver muro en [§7.2](#72-pares-medidos) |
 | Interactuable seleccionado | Marca emisiva por encima de la luz: anillo `W4` de 1 px pegado al contorno `N0` y una marca de selección (corchetes en las esquinas) |
 | Salida (escalera, puerta de piso) | Señal emisiva `G2` con pictograma: flecha si está abierta, barras o candado si no. Se distingue por la forma, no por verde frente a rojo |
 | Peligro inmediato | Vigía: visor emisivo `R2` y cono con borde discontinuo. Sombra: contorno `S2` dentro del halo. Fuego: llama animada y su propio resplandor |
@@ -197,7 +218,7 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 - **Contraste reforzado** (ajuste `highContrastInteractables`, R-03 AC-05): el anillo de selección pasa a triple, `N0`–`W4`–`N0`; los corchetes se ven siempre en el seleccionado; los interactuables no seleccionados dentro de rango reciben su anillo `W4` de 1 px; y el seleccionado pulsa despacio (periodo ≥ 1,5 s; el valor exacto va a `content/balance/ui.json`). Con `Reducir parpadeo`, el pulso se sustituye por anillo fijo: la información ya la llevan forma y contorno.
 - **Cono de la lámpara:** tinte `W3`. Revela marcas, no cambia los colores reservados.
 
-**Objetivos medidos en las láminas (v0.3).** Orientan los valores de `light.json`; no sustituyen a los mínimos de arriba.
+**Objetivos medidos en las láminas (v0.3).** Orientan los valores de `light.json`; no sustituyen a los mínimos de arriba. Donde choquen con [§6.1](#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3), manda §6.1.
 
 | Dato | Valor medido |
 |---|---|
@@ -207,6 +228,19 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 | Sombra | Nunca negro neutro: tiende al azul (`#0f1019`) |
 
 La caída de la luz se resuelve en 4–5 bandas con tramado ordenado, no en degradado continuo, para que el borde de la luz sea coherente con el arte.
+
+### 6.1 Norma de lectura en oscuridad (fijada tras la ronda 3)
+
+Decisión de Mario tras la [ronda 3](../qa/rondas/ronda-3/diagnostico.md): el planteamiento y el método de medida de esa ronda quedan **fijados como norma**. Las rondas siguientes sólo ajustan parámetros de `content/balance/light.json`; no cambian el planteamiento ni el método.
+
+| Norma | Qué exige | Cómo se mide |
+|---|---|---|
+| **Obstáculos legibles por bordes** | El suelo no se ilumina para leer los obstáculos. Cada muro o prop con huella se separa del suelo por su contorno `N0` y, en el lado que mira a Daniel, por un canto claro de 1 px **dentro** del objeto, en el tono más claro de la rampa de su material (`C3`/`C4` hormigón, `M5` madera, `T4` tapicería; en el muro norte, la fila inferior de su cara). Nunca sobre el suelo ni en `N8`: el contorno claro por fuera queda reservado al anillo `W4` del seleccionado (ES-201) | En gris, ningún píxel de suelo junto a un obstáculo sube por efecto del borde; el canto más claro se separa de `W4` |
+| **Contraste ≥ 3:1 a ≤ 3 tiles** | El peor obstáculo a ≤ 3 tiles (96 px lógicos) de los pies de Daniel da ≥ 3:1 frente al suelo, después de aplicar la luz | Franja interior del obstáculo frente a franja de suelo contigua, **por lado**; cuenta el peor lado. A brillo pleno. El dato al 50 % se informa como luminancia lineal × 0,5 (la prueba perceptiva de AC-01 sigue siendo en el móvil, [§7.4](#74-cómo-se-mide-qa)) |
+| **Charco de luz alrededor de Daniel** | Luz de lectura limitada: meseta junto a Daniel y caída en 4–5 bandas tramadas; no inunda la sala. El suelo pegado a Daniel queda lo bastante claro para su silueta (§6, fila Daniel) | Radios en `light.json` (`playerBeacon`, `playerCoreBeacon`). Valores de la ronda 3: meseta 48 px y borde a 100 px; núcleo de 40 px |
+| **≈ 90 % del cuadro en oscuridad** | En la escena más oscura, la mayor parte del cuadro es oscuridad con focos, no sala iluminada | M4 de la [rúbrica](../qa/rondas/RUBRICA.md): % de píxeles del cuadro completo con luminancia relativa < 0,05 en `worst-case-dark-piso-1`. Objetivo 90 %, margen ±5 pt. Se informa junto a la parte del cuadro con L > 0,1 (ronda 3: 89,9 % y 6,6 %) |
+
+Los contrastes se miden con el método de los críticos de la ronda 3: silueta segmentada frente a una banda de 2–6 px para Daniel; anillo y señal de salida como líneas frente a sus píxeles contiguos.
 
 ## 7. Contraste mínimo
 
@@ -332,10 +366,22 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | VS-16 | **Resuelta (2026-12-05): tile de 32 px, 640 × 360 lógicos.** Lo decide William como responsable de Visual. Queda la validación técnica de Mario (escalado y coste de render) en la [PR #2](https://github.com/Dejesumensaje/umbral/pull/2); si su medición en el dispositivo Primario no llega a 55 fps, se reabre. | William (decidido) · Mario (valida) | R-03 |
 | VS-17 | **Escala fraccionaria.** La v0.2 prohibía escalar el mundo por un factor no entero. La v0.3 lo permite con *sharp-bilinear* cuando el entero pierde más de un 8 %. Validar en el móvil real que no se percibe temblor ni píxeles desiguales. | Mario | R-01 / R-03 |
 | VS-18 | **Umbral de «pierde ≤ 8 %».** Es una propuesta; va a `content/balance/display.json`. | Mario | R-01 |
+| VS-19 | **Resuelta (2026-12-05): cara del muro norte de 48 px + tapa de 16 px (dos tiles).** Antes 32 px: con Daniel en celda de 32 × 48 las puertas quedaban más bajas que él. Cuesta una fila de suelo por cada muro norte. Los dos valores van en `content/balance/display.json`. | William (decidido) | R-03 (ronda 1) |
 
 > Los nombres de la columna «Quién decide» en VS-01…VS-14 son los de la v0.2, escritos con la asignación anterior. Con el plan v2 ([PR #1](https://github.com/Dejesumensaje/umbral/pull/1)), lo visual lo decide William y lo técnico Mario.
 
 ## 11. Cambios
+
+### v0.6 respecto a v0.5
+
+- **§6.1, nueva:** norma de lectura en oscuridad, fijada por Mario tras la ronda 3. Obstáculos por bordes (contorno `N0` y canto claro dentro del objeto), ≥ 3:1 a ≤ 3 tiles por lado, charco de luz alrededor de Daniel y ≈ 90 % del cuadro en oscuridad (M4). Las rondas siguientes sólo ajustan parámetros.
+- **§6, fila «Colisiones a ≤ 3 tiles»:** deja de pedir que el halo ilumine 3 tiles de suelo; remite a §6.1. Los objetivos de las láminas ceden ante §6.1 donde choquen.
+
+### v0.5 respecto a v0.4
+
+- **§3, muro norte:** remate de 8 px (filas 0–6 de remate claro `C3`/`C4`/`N6` + fila 7 de contacto oscuro) y cara de 56 px en `N6`. Antes: cara de 48 px en `N3` y tapa de 16 px en `N6`. Medido por el crítico de Estilo en las referencias fijadas ([ronda 1](../qa/rondas/ronda-1/estilo.md), pregunta 3); la guía se corrige al kit.
+- **§3, laterales y sur:** el remate continúa por `muro_tapa` para cerrar la sala con la misma pieza (ES-8).
+- **Sin cambios:** escala, paleta, contraste y preguntas abiertas. §5.1, §6, §7.2 y VS-19 quedan por alinear con la medida nueva.
 
 ### v0.3 respecto a v0.2
 

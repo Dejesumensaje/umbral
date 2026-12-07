@@ -1,0 +1,39 @@
+{
+ "floor": 3,
+ "nombre": "Servicio",
+ "_nota": "ES-106 (ronda 3): sombra neutra y cálida como su referencia (piso-3-servicio.jpg, ≈ 29,28,24); el turquesa queda para el agua. Sombra medida en grade-piso-3: ≈ 44,42,34 (más clara que la referencia, para separar el piso del 2 y del 4 con ΔE76 ≥ 11).",
+ "ambient": {
+  "color": "#1C1C17",
+  "intensity": 0.32
+ },
+ "legibilityColor": "#B2A992",
+ "grade": {
+  "lift": [
+   0.034,
+   0.034,
+   0.028
+  ],
+  "gain": [
+   1,
+   0.99,
+   0.95
+  ],
+  "shadowTint": [
+   0.98,
+   1.02,
+   0.92
+  ],
+  "highlightTint": [
+   1,
+   1,
+   1
+  ],
+  "saturation": 0.55,
+  "highlightSaturation": 0.92
+ },
+ "fog": {
+  "color": "#C9D3D6",
+  "density": 0
+ },
+ "particles": "vapor"
+}

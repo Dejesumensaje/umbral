@@ -1,0 +1,39 @@
+{
+ "floor": 4,
+ "nombre": "Planta quemada",
+ "ambient": {
+  "color": "#140C0A",
+  "intensity": 0.14
+ },
+ "legibilityColor": "#A8B0B4",
+ "grade": {
+  "lift": [
+   0.05,
+   0.014,
+   0.01
+  ],
+  "gain": [
+   1,
+   0.97,
+   0.92
+  ],
+  "shadowTint": [
+   0.827,
+   1.077,
+   1.156
+  ],
+  "highlightTint": [
+   1,
+   1,
+   1
+  ],
+  "saturation": 0.9,
+  "highlightSaturation": 1
+ },
+ "fog": {
+  "color": "#4F4747",
+  "density": 0
+ },
+ "particles": "brasas",
+ "_nota": "Ronda 3: saturación 0,7 → 0,9 para mantener ΔE76 ≥ 11 frente al piso 3 neutro-cálido (ES-106). ES-204 (ronda 3): shadowTint 1,1/0,92/0,85 → 0,827/1,077/1,156: sombra de (31,14,10) a (27,15,12), a ΔE76 4,3 de la referencia (21,18,16) (antes 7,5), con la misma luminancia. Es el 45 % del camino: más allá, el par 2–4 baja de ΔE76 11 (11,30 aquí; 10,8 a mitad de camino)."
+}
