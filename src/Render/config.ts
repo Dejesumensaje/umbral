@@ -144,7 +144,10 @@ export interface DanielConfig extends DanielAnimParams {
   atlas: string;
   spriteSize: [number, number];
   anchor: [number, number];
+  /** Velocidad al andar en px lógicos/s (player.json › speedTilesPerSecond × tileSize). */
   walkSpeedPxPerS: number;
+  /** Pasos por segundo; `cyclePx` se deriva de ella y de la velocidad. */
+  cadenceStepsPerS: number;
   rigSustituto: RigParams;
 }
 

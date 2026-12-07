@@ -4,6 +4,7 @@ import cameraJson from "../../content/balance/camera.json";
 import display from "../../content/balance/display.json";
 import lightJson from "../../content/balance/light.json";
 import rigJson from "../../content/balance/animacion-daniel.json";
+import playerJson from "../../content/balance/player.json";
 import simulation from "../../content/balance/simulation.json";
 import uiJson from "../../content/balance/ui.json";
 import scenariosJson from "../../content/capture/escenarios.json";
@@ -16,6 +17,7 @@ import lobbyJson from "../../content/rooms/muestra-lobby.json";
 import { parseRoom, type Room } from "../Game/Content/room.ts";
 import { lerpCamera, splitCamera } from "../Game/Presentation/camera.ts";
 import { initDemo, stepDemo, type DemoCommand, type DemoContext, type DemoState } from "../Game/Presentation/demo.ts";
+import { cyclePxFromCadence } from "../Game/Presentation/danielAnim.ts";
 import type { PathSpec } from "../Game/Presentation/scriptedPath.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../Game/Settings.ts";
 import { NO_FLICKER_VETO, stepFlickerVeto, type FlickerVeto } from "../Game/Systems/flicker.ts";
@@ -34,11 +36,18 @@ import { worldRects } from "./worldRect.ts";
 
 export const ROOMS: Record<string, unknown> = { "muestra-lobby": lobbyJson };
 
+/** Daniel: velocidad de player.json (tiles/s → px) y avance por ciclo derivado de la cadencia. */
+function danielConfig(): DanielConfig {
+  const walkSpeedPxPerS = playerJson.speedTilesPerSecond * display.tileSize;
+  const base = rigJson as unknown as Omit<DanielConfig, "walkSpeedPxPerS" | "cyclePx">;
+  return { ...base, walkSpeedPxPerS, cyclePx: cyclePxFromCadence(walkSpeedPxPerS, base.cadenceStepsPerS) };
+}
+
 export const renderConfig: RenderConfig = {
   display,
   light: lightJson as unknown as LightConfig,
   ui: uiJson as unknown as UiConfig,
-  daniel: rigJson as unknown as DanielConfig,
+  daniel: danielConfig(),
   atmospheres: [piso1, piso2, piso3, piso4, piso5] as unknown as Atmosphere[],
 };
 
@@ -75,7 +84,7 @@ export function demoPath(tile: number): PathSpec {
   const p = scenariosJson.demoPath;
   return {
     waypoints: p.waypoints.map(([x, y]) => ({ x: (x as number) * tile, y: (y as number) * tile })),
-    speedPxPerS: rigJson.walkSpeedPxPerS,
+    speedPxPerS: renderConfig.daniel.walkSpeedPxPerS,
     pauseS: p.pauseS,
     loop: p.loop,
   };

@@ -394,6 +394,6 @@
  },
  "walkSheet": {
   "frames": 16,
-  "_nota": "Avance por captura = cyclePx / framesPerCycle (animacion-daniel.json)."
+  "_nota": "Avance por captura = cyclePx / framesPerCycle; cyclePx = 2 × velocidad / cadenceStepsPerS (player.json, animacion-daniel.json)."
  }
 }

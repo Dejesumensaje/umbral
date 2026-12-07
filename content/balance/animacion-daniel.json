@@ -1,14 +1,13 @@
 {
-  "_nota": "Daniel desde el atlas `daniel` (R-03 ronda 2). 8 celdas por ciclo de dos pasos; fase por distancia andada desde la última parada (la celda 0 es el contacto del pie adelantado). cyclePx 21: las celdas nuevas retroceden el pie de apoyo 2,58 px por celda al este (medido: E 20,7; lámpara E 21,3), deslizamiento medio 0,58 px. cyclePxBy.walk.N 15: medido 14,7. S (5,3), lámpara S (6,7) y lámpara N (5,3) NO se ponen: darían una cadencia absurda; usan el valor general y su deslizamiento de ~2 px queda como hallazgo abierto. walkSpeedPxPerS no se toca (MV-3, decisión de las personas). `walkLamp` e `idle.E/W` (`daniel_reposo_e`) se usan sólo si el atlas trae esas celdas; si no, caminar sin lámpara e `idleFallback`. `rigSustituto` sólo se usa si el atlas no carga.",
+  "_nota": "Daniel desde el atlas `daniel` (R-03). 8 celdas por ciclo de dos pasos; fase por distancia andada desde la última parada (la celda 0 es el contacto del pie adelantado). La velocidad vive en `player.json` (4 tiles/s, decisión de Mario 2026-12-06) y aquí la cadencia: el avance por ciclo se DERIVA, cyclePx = 2 × velocidad (px/s) / cadenceStepsPerS, igual en todas las direcciones. A esa velocidad ninguna cadencia creíble evita que el pie patine (sin patinar harían falta 12 pasos/s al E, 17 al N y 48 al S con las piernas actuales): se acepta como estilización (decisión de Mario) y M10 pasa a informativa. `walkLamp` e `idle.E/W` (`daniel_reposo_e`) se usan sólo si el atlas trae esas celdas; si no, caminar sin lámpara e `idleFallback`. `rigSustituto` sólo se usa si el atlas no carga.",
   "atlas": "daniel",
   "spriteSize": [32, 48],
   "anchor": [16, 46],
-  "cyclePx": 21,
-  "cyclePxBy": { "walk": { "N": 15 }, "walkLamp": { "N": 15 } },
   "startCell": { "E": 2, "W": 2 },
-  "_ronda3": "MV-101 (ronda 3): cyclePxBy.walkLamp.N 15, coherente con caminar sin lámpara al N (el kit 207281d copia las piernas de daniel_caminar_n_* en daniel_caminar_lampara_n_*). MV-103: startCell = celda con la que arranca cada dirección al echar a andar (E/O 2, la de paso, cuyas piernas se parecen al reposo: sin pop); N y S siguen en 0. walkSpeedPxPerS y cyclePx no se tocan (MV-3, decisión de las personas).",
+  "_ronda3": "MV-103 (ronda 3): startCell = celda con la que arranca cada dirección al echar a andar (E/O 2, la de paso, cuyas piernas se parecen al reposo: sin pop); N y S siguen en 0. Tras la ronda 3 se retiran cyclePx/cyclePxBy fijos y walkSpeedPxPerS (80): una sola cadencia y el avance sale de la velocidad.",
+  "cadenceStepsPerS": 2,
+  "_cadencia": "PROVISIONAL, pendiente de William: 2 pasos/s es el tope del clip de referencia de caminar (0,50–0,77 s/paso, crítico de Movimiento, ronda 3), el único valor medido. Se ajusta por sensación con William. Con 4 tiles/s y tile 32 da cyclePx 128 (16 px por celda).",
   "framesPerCycle": 8,
-  "walkSpeedPxPerS": 80,
   "frames": {
     "walk": { "E": "daniel_caminar_e_{i}", "S": "daniel_caminar_s_{i}", "N": "daniel_caminar_n_{i}", "W": "daniel_caminar_e_{i}" },
     "walkFlipX": { "E": false, "S": false, "N": false, "W": true },
@@ -20,7 +19,7 @@
     "idleLamp": { "S": "daniel_lampara_s", "N": "daniel_lampara_n", "E": "daniel_lampara_e", "W": "daniel_lampara_o" },
     "idleLampFlipX": { "E": false, "S": false, "N": false, "W": false }
   },
-  "huecosDelKit": ["mientras el atlas no traiga daniel_reposo_e: reposo lateral = daniel_caminar_e_3", "mientras no traiga daniel_caminar_lampara_*: caminar con lámpara = caminar sin lámpara", "S y lámpara N/S: el pie de apoyo patina ~2 px por celda con el cyclePx general"],
+  "huecosDelKit": ["mientras el atlas no traiga daniel_reposo_e: reposo lateral = daniel_caminar_e_3", "mientras no traiga daniel_caminar_lampara_*: caminar con lámpara = caminar sin lámpara"],
   "rigSustituto": {
     "strideLengthPx": 47,
     "bobPx": 1,

@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import danielAtlas from "../../../assets/atlas/daniel.json";
+import display from "../../../content/balance/display.json";
+import playerJson from "../../../content/balance/player.json";
 import rigJson from "../../../content/balance/animacion-daniel.json";
-import { cyclePhase, cyclePxFor, danielFrame, danielFrameNames, walkFrameIndex, type DanielAnimParams } from "../../../src/Game/Presentation/danielAnim.ts";
+import { cyclePhase, cyclePxFor, cyclePxFromCadence, danielFrame, danielFrameNames, walkFrameIndex, type DanielAnimParams } from "../../../src/Game/Presentation/danielAnim.ts";
 import { pose, rigBounds, walkPhase, type RigParams } from "../../../src/Game/Presentation/rig.ts";
 import { samplePath } from "../../../src/Game/Presentation/scriptedPath.ts";
 
 const rig = rigJson.rigSustituto as unknown as RigParams;
-const animJson = rigJson as unknown as DanielAnimParams;
+const speedPxPerS = playerJson.speedTilesPerSecond * display.tileSize;
+/** Avance por ciclo derivado de la cadencia, como lo monta app.ts. */
+const cyclePx = cyclePxFromCadence(speedPxPerS, rigJson.cadenceStepsPerS);
+const animJson = { ...rigJson, cyclePx } as unknown as DanielAnimParams;
 /** Sin `startCell`: la celda del ciclo es la de la fase (tests de selección de celda). */
 const anim: DanielAnimParams = { ...animJson, startCell: {} };
 const [sw, sh] = rigJson.spriteSize as [number, number];
@@ -53,7 +58,7 @@ describe("Daniel desde el atlas", () => {
       for (const moving of [true, false]) {
         for (const lamp of [true, false]) {
           for (let i = 0; i < 8; i++) {
-            const f = danielFrame(facing, moving, (i * rigJson.cyclePx) / 8 + 0.01, lamp, anim, has);
+            const f = danielFrame(facing, moving, (i * cyclePx) / 8 + 0.01, lamp, anim, has);
             expect(has(f.name), `${facing} ${moving} ${lamp} ${i} → ${f.name}`).toBe(true);
           }
         }
@@ -66,25 +71,23 @@ describe("Daniel desde el atlas", () => {
     expect(Math.round(f.anchor.y * f.sourceSize.h)).toBe(rigJson.anchor[1]);
   });
   it("8 celdas por ciclo: la celda sale de la distancia, no del tiempo", () => {
-    const step = rigJson.cyclePx / rigJson.framesPerCycle;
+    const step = cyclePx / rigJson.framesPerCycle;
     for (let i = 0; i < 16; i++) expect(walkFrameIndex(i * step + 0.01, anim)).toBe(i % 8);
-    expect(cyclePhase(rigJson.cyclePx, rigJson.cyclePx)).toBe(0);
+    expect(cyclePhase(cyclePx, cyclePx)).toBe(0);
     expect(danielFrame("E", true, 3 * step + 0.1, false, anim)).toEqual({ name: "daniel_caminar_e_3", flipX: false, index: 3 });
   });
-  it("cyclePx por dirección con caída al general (21; N 15 con y sin lámpara, MV-101; S sin valor propio)", () => {
-    expect(rigJson.cyclePx).toBe(21);
-    expect(cyclePxFor("E", false, anim)).toBe(21);
-    expect(cyclePxFor("W", false, anim)).toBe(21);
-    expect(cyclePxFor("N", false, anim)).toBe(15);
-    expect(cyclePxFor("S", false, anim)).toBe(21);
-    expect(cyclePxFor("N", true, anim)).toBe(15);
-    for (const f of ["E", "S", "W"] as const) expect(cyclePxFor(f, true, anim)).toBe(21);
-    // Al norte el ciclo es más corto: a 15 px ya ha dado la vuelta.
-    expect(danielFrame("N", true, 15.01, false, anim).index).toBe(0);
-    expect(danielFrame("E", true, 15.01, false, anim).index).toBe(5);
+  it("cyclePx = 2 · velocidad / cadencia, igual en todas las direcciones (una sola cadencia)", () => {
+    expect(cyclePxFromCadence(128, 2)).toBe(128);
+    expect(cyclePxFromCadence(80, 4)).toBe(40);
+    expect(() => cyclePxFromCadence(128, 0)).toThrow();
+    expect(() => cyclePxFromCadence(0, 2)).toThrow();
+    expect(cyclePx).toBeCloseTo((2 * speedPxPerS) / rigJson.cadenceStepsPerS, 9);
+    expect("cyclePx" in rigJson || "cyclePxBy" in rigJson).toBe(false);
+    for (const f of ["N", "E", "S", "W"] as const) for (const lamp of [false, true]) expect(cyclePxFor(f, lamp, anim)).toBe(cyclePx);
+    // Un valor propio por dirección sigue siendo posible si un día se pone.
     const propio = { ...anim, cyclePxBy: { walkLamp: { E: 42 } } };
     expect(cyclePxFor("E", true, propio)).toBe(42);
-    expect(cyclePxFor("E", false, propio)).toBe(21);
+    expect(cyclePxFor("E", false, propio)).toBe(cyclePx);
   });
   it("MV-103: al arrancar al E y al O el ciclo empieza en la celda de paso (startCell 2); N y S en 0", () => {
     expect(animJson.startCell).toEqual({ E: 2, W: 2 });
@@ -97,8 +100,10 @@ describe("Daniel desde el atlas", () => {
     const step = animJson.cyclePx / animJson.framesPerCycle;
     for (let i = 0; i < 16; i++) expect(danielFrame("E", true, i * step + 0.01, false, animJson).index).toBe((i + 2) % 8);
   });
-  it("la velocidad de Daniel no cambia con la animación (MV-3 pendiente de las personas)", () => {
-    expect(rigJson.walkSpeedPxPerS).toBe(80);
+  it("velocidad de Daniel: 4 tiles/s de player.json (decisión de Mario, MV-3 cerrada)", () => {
+    expect(playerJson.speedTilesPerSecond).toBe(4);
+    expect(speedPxPerS).toBe(4 * display.tileSize);
+    expect("walkSpeedPxPerS" in rigJson).toBe(false);
   });
   it("oeste = este en espejo; reposo con y sin lámpara", () => {
     expect(danielFrame("W", true, 0, false, anim)).toMatchObject({ name: "daniel_caminar_e_0", flipX: true });

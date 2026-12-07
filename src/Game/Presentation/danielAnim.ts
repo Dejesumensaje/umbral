@@ -51,6 +51,15 @@ export function walkFrameIndex(distancePx: number, p: Pick<DanielAnimParams, "cy
   return Math.min(p.framesPerCycle - 1, Math.floor(cyclePhase(distancePx, p.cyclePx) * p.framesPerCycle));
 }
 
+/**
+ * Avance por ciclo de dos pasos (px) que da una cadencia a una velocidad: cyclePx = 2 · v / cadencia.
+ * La cadencia se fija por sensación (decisión de Mario tras la ronda 3); el patinaje del pie se acepta.
+ */
+export function cyclePxFromCadence(speedPxPerS: number, cadenceStepsPerS: number): number {
+  if (!(speedPxPerS > 0) || !(cadenceStepsPerS > 0)) throw new Error(`cadencia o velocidad no positivas: ${speedPxPerS} px/s, ${cadenceStepsPerS} pasos/s`);
+  return (2 * speedPxPerS) / cadenceStepsPerS;
+}
+
 /** Avance por ciclo vigente para una dirección y variante (con caída al valor general). */
 export function cyclePxFor(facing: Facing, lamp: boolean, p: DanielAnimParams): number {
   const by = lamp ? p.cyclePxBy?.walkLamp : p.cyclePxBy?.walk;
