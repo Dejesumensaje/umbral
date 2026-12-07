@@ -183,37 +183,37 @@ Informes: [estilo](ronda-3/estilo.md), [diseño y lectura](ronda-3/diseno-lectur
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
 | ES-201 | 3 | Estilo | E1 / E8: la línea de contacto clara se lee como contorno de interfaz (mismo trazo que el anillo en gris) | mayor | ronda-3/estilo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): canto dentro del objeto, tope 0,46, 0 px de halo en el suelo; queda abierta la forma de rectángulo cerrado | G3 de R-03 (William o QA) | `2d2496e` |
-| ES-202 | 3 | Estilo | E6 / E3: el cono satura el rojo en albedos claros (tapas de columna, papeles) | menor | ronda-3/estilo.md › Hallazgos | abierto | Render, ronda 4 (hombro suave por canal) | — |
-| ES-203 | 3 | Estilo | E4 / E8: la lente de la lámpara no es emisiva | menor | ronda-3/estilo.md › Hallazgos | abierto | Render y Kit, ronda 4 | — |
-| ES-204 | 3 | Estilo | E4: sombras de los pisos 1, 4 y 5 más saturadas que sus referencias | menor | ronda-3/estilo.md › Hallazgos | abierto | Render, ronda 4 | — |
+| ES-202 | 3 | Estilo | E6 / E3: el cono satura el rojo en albedos claros (tapas de columna, papeles) | menor | ronda-3/estilo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): hombro por canal; retención 0,49–0,84 (0,49 en `camara-fraccion`, objetivo 0,5). Posible regresión de DL-6: el suelo cercano del cono supera a `W4` en 1.200–2.000 px | Estilo y Diseño (DL-6) | `9558788` |
+| ES-203 | 3 | Estilo | E4 / E8: la lente de la lámpara no es emisiva | menor | ronda-3/estilo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): lente en la capa emisiva (L 0,08 → 0,42). Falta ensanchar a 2 px la lente de las celdas S | Kit (William): lente S | `2f29327` |
+| ES-204 | 3 | Estilo | E4: sombras de los pisos 1, 4 y 5 más saturadas que sus referencias | menor | ronda-3/estilo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): parcial: piso 4 al 45 %, piso 5 al 20 %, piso 1 sin cambio; más rompe ΔE76 ≥ 11 entre pisos | personas (William): referencias 1 y 5 casi iguales | `1ed966d` |
 
 ### Diseño y lectura
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
 | DL-201 | 3 | Diseño y lectura | D3 / D7: la línea de contacto clara llega a la luminancia del anillo de selección | menor | ronda-3/diseno-lectura.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): canto a 1,43:1 de `W4` (1,40 en gris) | G3 de R-03 (William o QA) | `2d2496e` |
-| DL-202 | 3 | Diseño y lectura | D1 / M5: al 50 %, Daniel bajo 3:1 en cuatro escenas (2,65–2,92) | menor | ronda-3/diseno-lectura.md › Hallazgos | abierto | Render, ronda 4 | — |
+| DL-202 | 3 | Diseño y lectura | D1 / M5: al 50 %, Daniel bajo 3:1 en cuatro escenas (2,65–2,92) | menor | ronda-3/diseno-lectura.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): `playerCoreBeacon.minLight` 1,6 (1,4 no llegaba); al 50 % 3,04–3,20 | G3 de R-03 | `a419d6a` |
 
 ### Movimiento
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| MV-201 | 3 | Movimiento | V4: la rampa del veto en modo reducido cae justo en el umbral de cambio brusco (44 %) | menor | ronda-3/movimiento.md › Hallazgos | abierto | Render, ronda 4 (`vetoRampPerS` 0,3; con AC-201) | — |
+| MV-201 | 3 | Movimiento | V4: la rampa del veto en modo reducido cae justo en el umbral de cambio brusco (44 %) | menor | ronda-3/movimiento.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): `vetoRampPerS` 0,3; el test pasa sin relajar el umbral | G3 de R-03 | `1908b68` |
 
 ### Rendimiento
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| RD-201 | 3 | Rendimiento | P1: el reparto por pasada publica cifras mayores que el fotograma | menor | ronda-3/rendimiento.md › Hallazgos | abierto | Medición, ronda 4 (reparto por ablación) | — |
+| RD-201 | 3 | Rendimiento | P1: el reparto por pasada publica cifras mayores que el fotograma | menor | ronda-3/rendimiento.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): reparto por ablación; las pasadas incoherentes no se publican | G3 de R-03 | `1feb760`, `6bacd15` |
 | RD-202 | 3 | Rendimiento | P2 / M13: «largos ≥ 1,5 × mediana» falla a 90/120 Hz | menor | ronda-3/rendimiento.md › Hallazgos | abierto | Medición, ronda 4; M13 en la rúbrica (William) | — |
 | RD-203 | 3 | Rendimiento | P7: `baja` cuesta más que en la ronda 2; con canvas de móvil no ahorra en el piso 1 | menor | ronda-3/rendimiento.md › Hallazgos | abierto | Render, ronda 4 (salida temprana de la línea de contacto) | — |
-| RD-204 | 3 | Rendimiento | `medicion.html` no puede continuar una medida cortada y «Repetir» borra sin confirmar | menor | ronda-3/rendimiento.md › Hallazgos | abierto | Medición, ronda 4 (antes de la prueba de Mario) | — |
+| RD-204 | 3 | Rendimiento | `medicion.html` no puede continuar una medida cortada y «Repetir» borra sin confirmar | menor | ronda-3/rendimiento.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): «Seguir» una medida cortada y «Repetir» con confirmación | G3 de R-03 | `bd094c7` |
 
 ### Accesibilidad y código
 
 | ID | Ronda | Crítico | Métrica / criterio | Severidad | Evidencia | Estado | Destino | Commit |
 |---|---|---|---|---|---|---|---|---|
-| AC-201 | 3 | Accesibilidad y código | A1: la rampa del veto (0,4/s) va en el umbral; el test sólo pasa relajándolo | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | abierto | Render, ronda 4 (con MV-201) | — |
-| AC-202 | 3 | Accesibilidad y código | A8: ningún test cubre el `reduceFlicker` que `App.step` pasa al veto | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | abierto | Render, ronda 4 | — |
-| AC-203 | 3 | Accesibilidad y código | A8 / A1: la captura no tiene serie con veto y sale con código 0 si falla un veredicto | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | abierto | Herramientas, ronda 4 | — |
+| AC-201 | 3 | Accesibilidad y código | A1: la rampa del veto (0,4/s) va en el umbral; el test sólo pasa relajándolo | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): con MV-201 | G3 de R-03 | `1908b68` |
+| AC-202 | 3 | Accesibilidad y código | A8: ningún test cubre el `reduceFlicker` que `App.step` pasa al veto | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): test del `reduceFlicker` de `App.step` (mata la mutación M7) | G3 de R-03 | `579cd5a` |
+| AC-203 | 3 | Accesibilidad y código | A8 / A1: la captura no tiene serie con veto y sale con código 0 si falla un veredicto | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | entregado sin ronda de críticos (decisión de Mario): series con veto; código 1 si falla un veredicto | G3 de R-03 | `a868dad` |
 | AC-204 | 3 | Accesibilidad y código | A9: `fuente` de cinco recortes de Daniel apunta fuera del repo | menor | ronda-3/accesibilidad-codigo.md › Hallazgos | abierto | Kit, ronda 4 | — |
