@@ -3,7 +3,7 @@
 > Léelo al empezar cada sesión y tras cada compactación. Se reescribe al cerrar cada ronda.
 > Protocolo: [PLAN §9](../../PLAN.md). Historial: [BITACORA.md](BITACORA.md). Hallazgos: [HALLAZGOS.md](HALLAZGOS.md). Generación: [FAL.md](FAL.md).
 
-**Actualizado:** 2026-12-06 (sesión de Mario) · **Ronda actual:** 3 — correcciones hechas y fusionadas en `feat/R-03-camara-luz` (`8681388`); panel de cinco críticos en curso · Ronda 2: **no pasó** (AC-103, ES-103, DL-101, DL-107; [diagnóstico](ronda-2/diagnostico.md)) · Velocidad de Daniel (MV-3) y sala por piso (DL-107) esperan a William y Mario.
+**Actualizado:** 2026-12-06 (sesión de Mario) · **Ronda actual:** 3 cerrada — **no pasa sólo por DL-107** (sala de muestra por piso, pendiente de William y Mario); cuatro críticos aprueban con hallazgos ([diagnóstico](ronda-3/diagnostico.md)) · Ronda 4 (pulido) propuesta, sin lanzar.
 
 ## Ramas y PR
 
@@ -46,7 +46,17 @@
 | Partículas y niebla | Rama `wip/R-03-particulas`, incompleta |
 | Medición real de rendimiento | Rama `wip/R-03-medicion`, incompleta |
 
-## Ronda 2 — en curso
+## Ronda 3 — cerrada
+
+| Tarea | Estado |
+|---|---|
+| Kit (`207281d`): AC-103, AC-104, MV-102, MV-105; MV-101 y ES-7 parciales | Hecho |
+| Medición (`d0b658f`): RD-102, RD-103, RD-105, RD-109, RD-110; RD-101 parcial | Hecho |
+| Render (`455073d`): rejilla al 100 %, lectura por bordes, luz de lectura reducida, parpadeo visible, veto con rampa, partículas en todos los pisos | Hecho |
+| Fusión (`8681388`), capturas y panel de cinco críticos | Hecho. Bloqueantes corregidos: AC-103, ES-103, DL-101. Abierto: DL-107 (personas). Nuevos: 1 mayor (ES-201, línea de contacto clara) y 14 menores |
+| Ronda 4 (pulido; ver diagnóstico) | Propuesta, sin lanzar |
+
+## Ronda 2 — cerrada (histórico)
 
 | Tarea | Estado |
 |---|---|
