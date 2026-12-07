@@ -51,6 +51,7 @@
     "sinVsyncLimite": "Sin vsync: la cifra es la del lote (tamaño en la tabla). Por fotograma, la sincronización de la GPU domina y la cifra no vale como coste. En el bucle la GPU va a su reloj máximo; a 60 Hz, a uno más bajo.",
     "recuperada": "Recuperada de este navegador: medida empezada el {fecha}.",
     "incompleta": "Incompleta: {k} de {n} medidas. La página se recargó o se cerró antes de acabar.",
+    "continuada": "Continuada tras una recarga: las medidas {desde} a {n} empezaron el {fecha}.",
     "sinPantallaCompleta": "No se pudo poner la pantalla completa: la barra del navegador puede cambiar el tamaño del canvas durante la medida.",
     "panel": "Durante la medida la línea de progreso queda encima del canvas: el navegador compone una capa más que en el juego."
   },
@@ -92,6 +93,10 @@
     "no": "no",
     "guardadoSinAcceso": "Este navegador no deja guardar: si la página se recarga, la medida se pierde.",
     "borrar": "Borrar lo guardado",
-    "borrado": "Borrado"
+    "borrado": "Borrado",
+    "seguir": "Seguir: medida {i} de {n}",
+    "confirmarRepetir": "Repetir borra las {k} medidas guardadas en este navegador. Si las necesitas, copia o descarga antes el JSON.",
+    "borrarYRepetir": "Borrar y repetir",
+    "cancelar": "Cancelar"
   }
 }

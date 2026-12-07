@@ -6,6 +6,8 @@
 // RD-110: cada medida se guarda en localStorage según acaba y se recupera al recargar (si el
 // navegador no deja guardar, la página funciona igual); «Iniciar» pide pantalla completa; al
 // terminar, la tabla va arriba.
+// RD-204: una medida cortada (recarga, pestaña cerrada) se puede seguir: «Seguir» mide sólo lo que
+// falta y lo añade al mismo guardado. «Repetir» pide confirmación antes de borrar lo guardado.
 import { VERSION } from "pixi.js";
 import medicionJson from "../../../content/capture/medicion.json";
 import simulation from "../../../content/balance/simulation.json";
@@ -34,6 +36,10 @@ interface Expuesto {
   guardadas: number;
   /** Lo recuperado al cargar la página; null si no había nada. */
   recuperado: { medidas: number; total: number; terminado: boolean } | null;
+  /** Medida cortada que se puede seguir con «Seguir» (RD-204); null si no hay. */
+  continuable: { hechas: number; total: number } | null;
+  /** La última ejecución siguió una medida cortada en vez de empezar de cero. */
+  continuada: boolean;
   /** Resultado de requestFullscreen en el último «Iniciar»; null si no se pidió. */
   pantallaCompleta: boolean | null;
   puedeGuardar: boolean;
@@ -51,7 +57,7 @@ rotate.textContent = t("gira");
 noWebgl.textContent = t("sinWebgl");
 document.title = t("titulo");
 
-const expuesto: Expuesto = { estado: "cargando", resultado: null, error: null, guardadas: 0, recuperado: null, pantallaCompleta: null, puedeGuardar: false };
+const expuesto: Expuesto = { estado: "cargando", resultado: null, error: null, guardadas: 0, recuperado: null, continuable: null, continuada: false, pantallaCompleta: null, puedeGuardar: false };
 (window as unknown as { __medicion: Expuesto }).__medicion = expuesto;
 
 const params = new URLSearchParams(location.search);
@@ -163,6 +169,9 @@ async function start(): Promise<void> {
   const pisos = listParam<number>("pisos", cfg.pisos, (s) => (cfg.pisos.includes(Number(s)) ? Number(s) : null));
   const calidades = listParam<Calidad>("calidades", cfg.calidades, (s) => (s === "alta" || s === "baja" ? s : null));
   const total = pisos.length * calidades.length;
+  /** Orden de las medidas: por piso y, dentro de cada piso, por calidad. */
+  const plan: { piso: number; calidad: Calidad }[] = pisos.flatMap((piso) => calidades.map((calidad) => ({ piso, calidad })));
+  const clave = (m: { piso: number; calidad: string }): string => `${m.piso}|${m.calidad}`;
 
   let dispositivo = "";
   let primario = false;
@@ -177,6 +186,23 @@ async function start(): Promise<void> {
     expuesto.resultado = report;
   };
 
+  /**
+   * Una medida guardada sin terminar se puede seguir si es del mismo plan (pisos, calidades y
+   * segundos de esta URL) y el navegador deja guardar: si no, sólo cabe repetirla.
+   */
+  const continuable = (g: Guardado | null): Guardado | null => {
+    if (!g || g.terminado || !expuesto.puedeGuardar || g.total !== total || g.meta.segundosPedidos !== segundos) return null;
+    const enPlan = new Set(plan.map(clave));
+    const hechas = new Set(g.medidas.map(clave));
+    if (g.medidas.some((m) => !enPlan.has(clave(m))) || hechas.size !== g.medidas.length || hechas.size >= total) return null;
+    return g;
+  };
+  let pendiente: Guardado | null = null;
+  const marcarPendiente = (g: Guardado | null): void => {
+    pendiente = continuable(g);
+    expuesto.continuable = pendiente ? { hechas: pendiente.medidas.length, total } : null;
+  };
+
   // Recuperar lo guardado por una ejecución anterior (terminada o cortada por una recarga).
   const previo = parseGuardado(store.read());
   if (previo && previo.medidas.length) {
@@ -185,6 +211,7 @@ async function start(): Promise<void> {
     publish(reportFromGuardado(cfg, previo));
     expuesto.recuperado = { medidas: previo.medidas.length, total: previo.total, terminado: previo.terminado };
     expuesto.guardadas = previo.medidas.length;
+    marcarPendiente(previo);
   }
 
   const metaNow = (avisos: NonNullable<ReportMeta["avisos"]>): ReportMeta => ({
@@ -199,16 +226,39 @@ async function start(): Promise<void> {
     avisos,
   });
 
-  const goButton = (again: boolean): HTMLButtonElement => {
+  // run() pide la pantalla completa antes de su primer await: los botones lo llaman dentro del gesto.
+  const goButton = (again: boolean): HTMLElement => {
+    const box = el("div", undefined, "acciones");
     const go = el("button", again ? t("repetir") : t("iniciar"));
     go.id = "go";
-    // run() pide la pantalla completa antes de su primer await: sigue dentro del gesto.
-    go.onclick = () => void run();
-    return go;
+    go.onclick = () => {
+      // RD-204: con medidas guardadas, «Repetir» las borraría: primero se confirma.
+      if (expuesto.guardadas === 0) {
+        void run(false);
+        return;
+      }
+      const aviso = el("div", t("confirmarRepetir", { k: expuesto.guardadas }), "aviso");
+      const si = el("button", t("borrarYRepetir"));
+      si.id = "go-confirmar";
+      si.onclick = () => void run(false);
+      const no = el("button", t("cancelar"));
+      no.id = "go-cancelar";
+      no.onclick = () => box.replaceChildren(go);
+      box.replaceChildren(aviso, si, no);
+    };
+    box.append(go);
+    return box;
   };
 
   const exportActions = (): HTMLElement => {
     const row = el("div", undefined, "acciones");
+    if (pendiente) {
+      // Arriba, junto a la tabla: es lo primero que hay que poder pulsar tras una recarga (RD-204).
+      const seguir = el("button", t("seguir", { i: pendiente.medidas.length + 1, n: total }));
+      seguir.id = "seguir";
+      seguir.onclick = () => void run(true);
+      row.append(seguir);
+    }
     const copy = el("button", t("copiar"));
     copy.id = "copy";
     copy.onclick = () => void copyJson(copy);
@@ -224,6 +274,8 @@ async function start(): Promise<void> {
         store.clear();
         expuesto.guardadas = 0;
         expuesto.recuperado = null;
+        marcarPendiente(null);
+        document.getElementById("seguir")?.remove();
         del.textContent = t("borrado");
         del.disabled = true;
       };
@@ -264,9 +316,7 @@ async function start(): Promise<void> {
       primario = check.checked;
     };
     lab2.append(check, document.createTextNode(` ${t("etiquetaPrimario")}`));
-    const row = el("div", undefined, "acciones");
-    row.append(goButton(expuesto.resultado !== null));
-    panel.append(lab, lab2, row);
+    panel.append(lab, lab2, goButton(expuesto.resultado !== null));
     panel.scrollTop = 0;
   };
 
@@ -328,14 +378,18 @@ async function start(): Promise<void> {
     }
   };
 
-  const run = async (): Promise<void> => {
+  /** Mide el plan. Con `seguir`, sólo lo que falta de la medida cortada, en el mismo guardado. */
+  const run = async (seguir: boolean): Promise<void> => {
     // Antes de cualquier await, para seguir dentro del gesto de «Iniciar».
     const fullscreen = pedirPantallaCompleta();
+    const base = seguir ? pendiente : null;
     expuesto.estado = "midiendo";
     expuesto.resultado = null;
     expuesto.error = null;
     expuesto.recuperado = null;
-    expuesto.guardadas = 0;
+    expuesto.continuada = base !== null;
+    expuesto.guardadas = base ? base.medidas.length : 0;
+    marcarPendiente(null);
     let lock: { release: () => Promise<void> } | null = null;
     try {
       lock = (await (navigator as unknown as { wakeLock?: { request: (k: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request("screen")) ?? null;
@@ -343,11 +397,14 @@ async function start(): Promise<void> {
       lock = null;
     }
     expuesto.pantallaCompleta = await fullscreen;
-    const avisos: NonNullable<ReportMeta["avisos"]> = [{ clave: "panel" }];
-    if (!expuesto.pantallaCompleta) avisos.push({ clave: "sinPantallaCompleta" });
-    const g: Guardado = { version: 1, inicio: new Date().toISOString(), total, terminado: false, meta: metaNow(avisos), medidas: [] };
-    // Una ejecución nueva sustituye a la guardada.
-    store.clear();
+    // Al seguir, se conservan los avisos de la primera parte y se añade el de continuada.
+    const avisos: NonNullable<ReportMeta["avisos"]> = base ? [...(base.meta.avisos ?? [])] : [{ clave: "panel" }];
+    if (!expuesto.pantallaCompleta && !avisos.some((a) => a.clave === "sinPantallaCompleta")) avisos.push({ clave: "sinPantallaCompleta" });
+    if (base) avisos.push({ clave: "continuada", vars: { desde: base.medidas.length + 1, n: total, fecha: new Date().toISOString() } });
+    const g: Guardado = base ?? { version: 1, inicio: new Date().toISOString(), total, terminado: false, meta: metaNow(avisos), medidas: [] };
+    const hechas = new Set(g.medidas.map(clave));
+    // Una ejecución nueva sustituye a la guardada; al seguir, se escribe encima de la misma.
+    if (!base) store.clear();
     const save = (): void => {
       g.meta = metaNow(avisos);
       if (store.write(JSON.stringify(g))) expuesto.guardadas = g.medidas.length;
@@ -358,26 +415,28 @@ async function start(): Promise<void> {
     panel.replaceChildren(line1, line2);
     try {
       let i = 0;
-      for (const piso of pisos) {
-        for (const calidad of calidades) {
-          i++;
-          cap.load(cfg.escenario);
-          cap.set({ floorGrade: piso });
-          line1.textContent = t("progreso", { piso, calidad, i, n: total });
-          line2.textContent = t("progresoTiempo", { s: 0, total: segundos });
-          const raw = await cap.perf({
-            calidad,
-            segundos,
-            calentamientoS: cfg.calentamientoS,
-            fotogramasSinVsync: sinVsync,
-            onProgress: (s) => {
-              line2.textContent = t("progresoTiempo", { s: Math.round(s), total: segundos });
-            },
-          });
-          g.medidas.push({ piso, ...aggregateLevel(raw, cfg) });
-          save();
-        }
+      for (const { piso, calidad } of plan) {
+        i++;
+        if (hechas.has(clave({ piso, calidad }))) continue;
+        cap.load(cfg.escenario);
+        cap.set({ floorGrade: piso });
+        line1.textContent = t("progreso", { piso, calidad, i, n: total });
+        line2.textContent = t("progresoTiempo", { s: 0, total: segundos });
+        const raw = await cap.perf({
+          calidad,
+          segundos,
+          calentamientoS: cfg.calentamientoS,
+          fotogramasSinVsync: sinVsync,
+          onProgress: (s) => {
+            line2.textContent = t("progresoTiempo", { s: Math.round(s), total: segundos });
+          },
+        });
+        g.medidas.push({ piso, ...aggregateLevel(raw, cfg) });
+        save();
       }
+      // Tabla y JSON en el orden del plan, aunque parte de las medidas venga de antes de recargar.
+      const orden = new Map(plan.map((m, k) => [clave(m), k]));
+      g.medidas.sort((a, b) => (orden.get(clave(a)) ?? 0) - (orden.get(clave(b)) ?? 0));
       g.terminado = true;
       save();
       publish(buildReport(cfg, g.meta, g.medidas));
@@ -387,6 +446,8 @@ async function start(): Promise<void> {
       expuesto.error = e instanceof Error ? e.message : String(e);
       expuesto.estado = "error";
       if (g.medidas.length) publish(buildReport(cfg, { ...g.meta, avisos: [...avisos, { clave: "incompleta", vars: { k: g.medidas.length, n: total } }] }, g.medidas));
+      // Lo medido sigue guardado: se puede seguir desde ahí.
+      marcarPendiente(g);
     } finally {
       await lock?.release().catch(() => undefined);
     }
@@ -395,7 +456,7 @@ async function start(): Promise<void> {
 
   expuesto.estado = "listo";
   showIdle();
-  if (params.get("auto") === "1") void run();
+  if (params.get("auto") === "1") void run(false);
 }
 
 start().catch((e: unknown) => {

@@ -2,6 +2,8 @@
 // espera el resultado y falla si hay errores de consola o si faltan las cifras o la exportación.
 // RD-110: comprueba también que la tabla queda arriba y visible, que lo medido se recupera tras
 // recargar (terminado y cortado a mitad) y que sin localStorage la página sigue midiendo.
+// RD-204: «Repetir» con medidas guardadas pide confirmación y no borra hasta confirmar; una medida
+// cortada se sigue con «Seguir» (visible sin desplazar) y acaba con todas las medidas.
 // No mide nada válido (duraciones cortas): sólo comprueba que la página funciona.
 // Uso: node scripts/capture/medicion-check.ts [--url URL_BASE | (usa vite preview sobre dist/)] [--perfil ci|gpu]
 //   [--s 3] [--n 30] [--pisos 1,5] [--calidades alta,baja] [--viewport 844x390@3] [--out artifacts/medicion-check]
@@ -57,6 +59,8 @@ interface Estado {
   error: string | null;
   guardadas: number;
   recuperado: { medidas: number; total: number; terminado: boolean } | null;
+  continuable: { hechas: number; total: number } | null;
+  continuada: boolean;
   pantallaCompleta: boolean | null;
   puedeGuardar: boolean;
   resultado: { medidas: MedidaVista[]; renderer: { cadena: string }; validez: { decideAC06: boolean }; avisos: string[] } | null;
@@ -176,10 +180,22 @@ async function main(): Promise<void> {
         console.log(`recarga tras terminar: recuperadas ${rec.recuperado.medidas} de ${rec.recuperado.total}`);
       }
 
+      const clave = (JSON.parse(readFileSync(resolve("content/capture/medicion.json"), "utf8")) as { claveGuardado: string }).claveGuardado;
+      // RD-204: «Repetir» con medidas guardadas no borra nada hasta confirmar; «Cancelar» lo deja igual.
+      await page.tap("#go");
+      await page.waitForTimeout(200);
+      if ((await page.locator("#go-confirmar").count()) !== 1) problemas.push("«Repetir» con medidas guardadas no pidió confirmación");
+      const trasRepetir = await page.evaluate((k) => localStorage.getItem(k), clave);
+      if (!trasRepetir?.includes('"medidas"') || (await estado()).estado !== "listo") problemas.push("«Repetir» borró o empezó a medir sin confirmar");
+      await page.screenshot({ path: join(outDir, "4b-confirmar-repetir.png") });
+      await page.tap("#go-cancelar");
+      if ((await page.locator("#go-confirmar").count()) !== 0 || (await page.locator("#go").count()) !== 1) problemas.push("«Cancelar» no devolvió el botón «Repetir»");
+
       // Recarga a mitad: lo medido hasta entonces se recupera como incompleto.
       if (expectedRuns > 1) {
         await page.tap("#go");
-        await page.waitForFunction(() => (window as unknown as Win).__medicion.guardadas >= 1, undefined, { timeout: (s + 30) * 1000 });
+        await page.tap("#go-confirmar");
+        await page.waitForFunction(() => (window as unknown as Win).__medicion.estado === "midiendo" && (window as unknown as Win).__medicion.guardadas >= 1, undefined, { timeout: (s + 30) * 1000 });
         await page.reload();
         await waitListo();
         const mid = await estado();
@@ -190,9 +206,26 @@ async function main(): Promise<void> {
           if (!mid.resultado?.avisos.some((a) => a.includes(`${mid.recuperado?.medidas} de ${expectedRuns}`))) problemas.push("recarga a mitad: falta el aviso de incompleta");
           console.log(`recarga a mitad: recuperadas ${mid.recuperado.medidas} de ${mid.recuperado.total} (incompleta)`);
         }
+        // RD-204: «Seguir» se ve sin desplazar, mide sólo lo que falta y deja la medida completa.
+        if (!mid.continuable || mid.continuable.hechas !== mid.recuperado?.medidas) problemas.push(`recarga a mitad: continuable = ${JSON.stringify(mid.continuable)}`);
+        const sb = await page.locator("#seguir").boundingBox();
+        if (!sb || sb.y < 0 || sb.y + sb.height > Number(vp[2])) problemas.push(`«Seguir» no se ve sin desplazar (${sb ? `y = ${Math.round(sb.y)}` : "sin botón"})`);
+        else {
+          const hechas = mid.recuperado?.medidas ?? 0;
+          const inicio = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), clave)) ?? "{}").inicio as string | undefined;
+          await page.tap("#seguir");
+          await page.waitForFunction(() => ["terminado", "error"].includes((window as unknown as Win).__medicion.estado), undefined, { timeout: ((expectedRuns - hechas) * (s + 15) + 30) * 1000 });
+          const fin = await estado();
+          await page.screenshot({ path: join(outDir, "5b-seguida.png") });
+          const g = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), clave)) ?? "{}") as { inicio?: string; terminado?: boolean; medidas?: { piso: number; calidad: string }[] };
+          if (fin.estado !== "terminado" || !fin.continuada || fin.resultado?.medidas.length !== expectedRuns) problemas.push(`«Seguir»: estado ${fin.estado}, continuada ${String(fin.continuada)}, medidas ${fin.resultado?.medidas.length}`);
+          else if (!fin.resultado.avisos.some((a) => a.startsWith("Continuada"))) problemas.push("«Seguir»: falta el aviso de continuada");
+          if (g.inicio !== inicio || !g.terminado || g.medidas?.length !== expectedRuns || new Set(g.medidas?.map((m) => `${m.piso}|${m.calidad}`)).size !== expectedRuns) problemas.push(`«Seguir»: el guardado no es el mismo completado (${JSON.stringify({ inicio: g.inicio, terminado: g.terminado, medidas: g.medidas?.length })})`);
+          else console.log(`«Seguir»: ${hechas} recuperadas + ${expectedRuns - hechas} nuevas en el mismo guardado`);
+          await tablaArriba("seguida", expectedRuns);
+        }
         // «Borrar lo guardado» vacía el almacenamiento.
         await page.tap("#borrar");
-        const clave = (JSON.parse(readFileSync(resolve("content/capture/medicion.json"), "utf8")) as { claveGuardado: string }).claveGuardado;
         const left = await page.evaluate((k) => localStorage.getItem(k), clave);
         if (left !== null) problemas.push("«Borrar lo guardado» no borró");
       }
