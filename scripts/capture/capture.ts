@@ -278,15 +278,25 @@ function variacion(s: FlickerSample[]): { min: number; max: number; variacionPct
   return { min: +min.toFixed(4), max: +max.toFixed(4), variacionPct: +((100 * (max - min)) / Math.max(max, 1e-6)).toFixed(1) };
 }
 
+/** Veredictos fallidos de la captura: si hay alguno, sale con código ≠ 0 (AC-203). */
+const veredictosFallidos: string[] = [];
+
 async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
   const secs = flagNum(c.args, "parpadeo-s", 20);
   const delta = flagNum(c.args, "delta", 0.02);
   const out: Json = {};
-  const casos: { clave: string; esc: string; reduce: boolean }[] = [
+  const casos: { clave: string; esc: string; reduce: boolean; veto?: boolean }[] = [
     { clave: "emergency-flicker", esc: "emergency-flicker", reduce: false },
     { clave: "emergency-flicker+reduceFlicker", esc: "emergency-flicker", reduce: true },
     { clave: "emergency-flicker-reduced", esc: "emergency-flicker-reduced", reduce: true },
+    // AC-203: con el veto pedido todo el tiempo (transición de sala), la luz no parpadea.
+    { clave: "emergency-flicker-veto", esc: "emergency-flicker-veto", reduce: false, veto: true },
+    { clave: "emergency-flicker-veto+reduceFlicker", esc: "emergency-flicker-veto", reduce: true, veto: true },
   ];
+  // Con Reducir parpadeo el veto sube la luz a su base por una rampa (MV-106): ese tramo inicial
+  // no cuenta como episodio, pero sí como posible transición brusca.
+  const flick = (JSON.parse(readFileSync(resolve("content/balance/light.json"), "utf8")) as { flicker: { reduced: { depth: number; vetoRampPerS: number } } }).flicker.reduced;
+  const rampaS = flick.depth / flick.vetoRampPerS;
   const extra = flagStr(c.args, "parpadeo-extra");
   if (extra) for (const e of extra.split(",")) casos.push({ clave: e, esc: e, reduce: false }, { clave: `${e}+reduceFlicker`, esc: e, reduce: true });
   let peorEpisodio = 0;
@@ -302,8 +312,15 @@ async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
       const zonaBrusco = luz.length ? analyzeFlicker(luz, { delta, duracionMaxTransicion: 0.2 }) : null;
       const cercaR = cerca.length ? analyzeFlicker(cerca, { delta }) : null;
       const veredicto = judgeFlicker(cs.reduce ? (zonaBrusco ?? brusco) : (zona ?? estricto), { reducido: cs.reduce });
+      if (cs.veto) {
+        // Veto: 0 episodios en la región de la luz (tras la rampa, en reducido) y 0 transiciones bruscas.
+        const tras = cs.reduce ? luz.filter((x) => x.t > rampaS + 0.1) : luz;
+        const zv = tras.length ? analyzeFlicker(tras, { delta }) : null;
+        veredicto.ok = !!zv && zv.episodios.length === 0 && (zonaBrusco?.transiciones.length ?? 0) === 0;
+        veredicto.motivos = veredicto.ok ? [] : [zv ? `con el veto, la región de la luz registra ${zv.episodios.length} episodio(s) y ${zonaBrusco?.transiciones.length ?? 0} transición(es) brusca(s)` : "sin región de la luz (describe().luces)"];
+      }
       // Fallo cerrado: sin Reducir parpadeo la escena tiene episodios; si la medida no ve ninguno, no mide.
-      if (!cs.reduce && (!zona || zona.episodios.length === 0)) {
+      if (!cs.reduce && !cs.veto && (!zona || zona.episodios.length === 0)) {
         veredicto.ok = false;
         veredicto.motivos.push(zona ? "la región de la luz no registra ningún episodio: la medida no ve el parpadeo" : "sin región de la luz (describe().luces)");
       }
@@ -316,6 +333,7 @@ async function modoParpadeo(c: Ctx, res: Json): Promise<void> {
         cercaDaniel: cercaR ? { episodios: cercaR.episodios.length, episodioMaxS: cercaR.episodioMaxS, destellosPorSegundoMax: cercaR.destellosPorSegundoMax, ...variacion(cerca) } : null,
         veredicto,
       };
+      if (!veredicto.ok) veredictosFallidos.push(`parpadeo/${cs.clave}: ${veredicto.motivos.join("; ")}`);
       if (!cs.reduce) {
         peorEpisodio = Math.max(peorEpisodio, estricto.episodioMaxS, estricto.peorBloque?.episodioMaxS ?? 0, zona?.episodioMaxS ?? 0, cercaR?.episodioMaxS ?? 0);
         peorDestellos = Math.max(peorDestellos, estricto.destellosPorSegundoMax, estricto.peorBloque?.destellosPorSegundoMax ?? 0, zona?.destellosPorSegundoMax ?? 0, cercaR?.destellosPorSegundoMax ?? 0);
@@ -574,6 +592,10 @@ async function main(): Promise<void> {
     preview?.kill();
   }
   console.log(`captura completa -> ${join(outDir, "metricas.json")} (no disponible: ${noDisp.length})`);
+  if (veredictosFallidos.length) {
+    console.error(`veredictos fallidos (${veredictosFallidos.length}):\n- ${veredictosFallidos.join("\n- ")}`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((e: unknown) => {
