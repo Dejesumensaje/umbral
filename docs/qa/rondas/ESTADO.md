@@ -26,12 +26,10 @@
 | `visual/R-03-kit-piso-1` | Dirección de arte, estilo v0.5, kit v1, v2 y ronda 2 (Daniel desde clips v4, props redibujados), registro de rondas, cinco informes de la ronda 1, diagnóstico | #5 borrador | En curso |
 | `feat/R-03-camara-luz` | Render WebGL, **rebasado sobre `main`** (2026-12-06): render, kit, partículas y medición en historia lineal, integración con R-01, ADR-003, velocidad y cadencia, canto de contacto, hallazgos menores de la ronda 3 | #9 borrador | Cabeza `d24716c`; 319 tests, build y `assets:check` OK |
 | `docs/R-03-dl-107-sala-por-piso` | Propuesta DL-107 sobre la spec de R-03 | #10 borrador | **No fusionar sin William** |
-| `wip/R-03-particulas` | Fusionada en `feat/R-03-camara-luz` | — | Cerrada (se puede borrar) |
-| `wip/R-03-medicion` | Sonda por pasada, cinco pisos y dos calidades, `medicion.html` (`4b80cb9`); fusionada | — | Cerrada (se puede borrar) |
-| `wip/R-03-medicion-r3` | Medición de la ronda 3 (`d0b658f`) | — | Fusionada en `feat/R-03-camara-luz`; se puede borrar |
+| `wip/R-03-particulas`, `wip/R-03-medicion`, `wip/R-03-medicion-r3` | Su contenido está en la PR #9 (comprobado commit a commit) | — | **Borradas** el 2026-12-07 |
 | `fuentes/R-03-generacion` | Rama huérfana con hojas, clips, medidas y herramientas locales | — | No se fusiona nunca. Ver su `LEEME.md` |
 
-Árboles de la sesión de Mario: `../umbral-wt/{render,kit,particulas,medicion}`. Las fuentes de generación están copiadas en `../umbral-wt/render/artifacts/` con las rutas de `tools/*.mjs` cambiadas a este equipo.
+Árboles de la sesión de Mario: `../umbral-wt/{render,kit,dl107}`. Las fuentes de generación están copiadas en `../umbral-wt/render/artifacts/` con las rutas de `tools/*.mjs` cambiadas a este equipo.
 
 ## Decisiones vigentes
 
