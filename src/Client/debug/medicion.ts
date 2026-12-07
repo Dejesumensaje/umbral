@@ -12,7 +12,8 @@ import simulation from "../../../content/balance/simulation.json";
 import { createRenderer, rendererInfo } from "../../Render/createRenderer.ts";
 import { App, loadAppKit, STEP_S } from "../app.ts";
 import { FixedLoop } from "../loop.ts";
-import { bindViewport } from "../viewportDom.ts";
+import display from "../../../content/balance/display.json";
+import { bindWorldCanvas } from "../layout.ts";
 import { installCaptureHook } from "./captureHook.ts";
 import type { ProbeOptions } from "./perfProbe.ts";
 import { aggregateLevel, buildReport, fill, isSoftware, parseGuardado, parseMedicionConfig, reportFromGuardado, type Calidad, type Guardado, type PerfRaw, type Report, type ReportMeta } from "./perfReport.ts";
@@ -148,8 +149,9 @@ async function start(): Promise<void> {
   const counter = new DrawCallCounter(renderer.gl as WebGL2RenderingContext);
   const loop = new FixedLoop(STEP_S, simulation.maxFrameS, () => {}, () => {});
   installCaptureHook(app, canvas, loop, counter, new FrameStats(), performance.now());
-  bindViewport(canvas, rotate, (dev) => {
-    app.resize(dev);
+  // Mismo ajuste del canvas que el juego (regla de escala de R-01).
+  bindWorldCanvas(canvas, display, (fit) => {
+    app.resize(fit);
     app.render(1);
   });
   const cap = (window as unknown as { __capture: CaptureApi }).__capture;

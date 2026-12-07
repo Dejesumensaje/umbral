@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../../src/Game/Domain/GameState';
+import { clamp, GAME_TITLE } from '../../src/Game/index.ts';
 import { update } from '../../src/Game/update';
 
 describe('núcleo puro: update(state, commands, dt)', () => {
@@ -19,5 +20,12 @@ describe('núcleo puro: update(state, commands, dt)', () => {
   it('rechaza un dt negativo o no finito', () => {
     expect(() => update(createInitialState(), [], -1)).toThrow(RangeError);
     expect(() => update(createInitialState(), [], Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe('núcleo puro: utilidades de R-03', () => {
+  it('título y clamp', () => {
+    expect(GAME_TITLE).toBe('Umbral');
+    expect(clamp(5, 0, 3)).toBe(3);
   });
 });

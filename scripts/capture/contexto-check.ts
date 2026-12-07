@@ -100,7 +100,7 @@ async function main(): Promise<void> {
     const resultados: Record<string, unknown>[] = [];
     for (let ciclo = 1; ciclo <= ciclos; ciclo++) {
       const ev = await page.evaluate(async () => {
-        const canvas = document.getElementById("game") as HTMLCanvasElement;
+        const canvas = document.getElementById("world") as HTMLCanvasElement;
         const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
         const ext = gl?.getExtension("WEBGL_lose_context");
         if (!gl || !ext) return { ok: false, motivo: "sin WEBGL_lose_context" };

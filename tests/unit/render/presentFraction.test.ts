@@ -38,7 +38,8 @@ describe("presentFraction (AC-09)", () => {
   });
 
   it("ES-104: el canvas se reescala por vecino más cercano en el compositor", () => {
-    const html = readFileSync("index.html", "utf8");
-    expect(html).toMatch(/#game\s*\{[^}]*image-rendering:\s*pixelated/);
+    // Desde R-01 el canvas del juego es #world y su estilo vive en src/Client/styles.css.
+    const css = readFileSync("src/Client/styles.css", "utf8");
+    expect(css).toMatch(/#world\s*\{[^}]*image-rendering:\s*pixelated/);
   });
 });

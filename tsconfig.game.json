@@ -15,8 +15,11 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    // pixi.js resuelve a un módulo vacío: un import de Pixi en src/Game falla también en tipos (R-03).
+    "paths": { "pixi.js": ["./src/Game/__no_pixi__.d.ts"], "pixi.js/*": ["./src/Game/__no_pixi__.d.ts"] }
   },
   "include": ["src/Game"]
 }

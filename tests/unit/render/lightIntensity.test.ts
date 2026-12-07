@@ -63,7 +63,7 @@ describe("App: step() → veto → frame() → intensidad (AC-101, sin GPU)", ()
   function app(reduceFlicker: boolean): App {
     const a = Object.create(App.prototype) as App;
     const T = display.tileSize;
-    const view = { width: display.internalWidth, height: display.internalHeight };
+    const view = { width: display.minLogicalWidth, height: display.logicalHeight };
     Object.assign(a, {
       room,
       ctx: { path: { waypoints: [{ x: 0, y: 0 }], speedPxPerS: 1, pauseS: 0, loop: false }, camera: { followRatePerS: 6, maxLagPx: 0 }, view, room: { width: room.width * T, height: room.height * T }, floors: 5 },

@@ -29,7 +29,8 @@ import kitJson from "../../assets/atlas/kit-piso-1.json";
 import kitPng from "../../assets/atlas/kit-piso-1.png?url";
 import danielJson from "../../assets/atlas/daniel.json";
 import danielPng from "../../assets/atlas/daniel.png?url";
-import { fitPixel } from "./viewport.ts";
+import type { ViewportFit } from "./viewport.ts";
+import { worldRects } from "./worldRect.ts";
 
 export const ROOMS: Record<string, unknown> = { "muestra-lobby": lobbyJson };
 
@@ -102,7 +103,7 @@ export class App {
   flickerVeto: FlickerVeto = NO_FLICKER_VETO;
   private pending: DemoCommand[] = [];
   selectedInteractable: string | null = null;
-  device = { width: display.internalWidth, height: display.internalHeight };
+  device = { width: display.minLogicalWidth, height: display.logicalHeight };
 
   /** Sólo albedo (captura `albedo-plano`). */
   flat = false;
@@ -125,7 +126,7 @@ export class App {
     this.ctx = {
       path: demoPath(T),
       camera: cameraJson,
-      view: { width: display.internalWidth, height: display.internalHeight },
+      view: { width: display.minLogicalWidth, height: display.logicalHeight },
       room: { width: this.room.width * T, height: this.room.height * T },
       floors: renderConfig.atmospheres.length,
     };
@@ -183,14 +184,17 @@ export class App {
     this.render(1);
   }
 
-  resize(dev: { width: number; height: number }): void {
-    this.device = dev;
-    this.renderer.resize(dev.width, dev.height);
-    const design = { width: display.internalWidth, height: display.internalHeight };
-    const fit = fitPixel(dev, design, display.integerScaleMaxLoss);
+  /**
+   * Búfer del canvas y rectángulo de presentación según la regla de escala de R-01 (`fitViewport`).
+   * Con búfer vacío (pestaña oculta, ventana minimizada) no hay nada que dibujar.
+   */
+  resize(fit: ViewportFit): void {
+    if (fit.bufferWidth < 1 || fit.bufferHeight < 1) return;
+    this.device = { width: fit.bufferWidth, height: fit.bufferHeight };
+    this.renderer.resize(fit.bufferWidth, fit.bufferHeight);
     // Calidad baja: siempre la mayor escala entera que quepa (sin bilineal); bajo ×1, la normal.
-    const fitInt = fit.scale >= 1 ? fitPixel(dev, design, 1) : fit;
-    this.pipeline.setPresentRect({ x: fit.x, y: fit.y, w: fit.w, h: fit.h, scale: fit.scale }, { x: fitInt.x, y: fitInt.y, w: fitInt.w, h: fitInt.h, scale: fitInt.scale });
+    const { main, integer } = worldRects(fit, display);
+    this.pipeline.setPresentRect(main, integer);
   }
 
   frame(alpha: number): RenderFrame {

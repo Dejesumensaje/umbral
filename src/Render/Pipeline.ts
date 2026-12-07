@@ -64,8 +64,8 @@ export class Pipeline {
     this.kit = kit;
     const d = cfg.display;
     this.margin = d.rtMarginPx;
-    this.rtW = d.internalWidth + 2 * this.margin;
-    this.rtH = d.internalHeight + 2 * this.margin;
+    this.rtW = d.minLogicalWidth + 2 * this.margin;
+    this.rtH = d.logicalHeight + 2 * this.margin;
     this.albedoRT = RenderTexture.create({ width: this.rtW, height: this.rtH, resolution: 1, antialias: false, scaleMode: "nearest" });
     this.albedoRoot.addChild(this.albedoCam);
     this.baseRT = RenderTexture.create({ width: this.rtW, height: this.rtH, resolution: 1, antialias: false, scaleMode: "nearest" });
@@ -73,8 +73,8 @@ export class Pipeline {
     this.light = new LightPass(renderer, cfg, this.rtW, this.rtH);
     this.lastLightRT = this.light.rtHigh;
     this.composite = new CompositePass(renderer, cfg, this.rtW, this.rtH, this.albedoRT, this.baseRT, this.light.rtHigh, this.light.height);
-    this.present = new PresentPass(renderer, this.composite.sceneRT, d.internalWidth, d.internalHeight, this.margin);
-    this.presentRect = { x: 0, y: 0, w: d.internalWidth, h: d.internalHeight, scale: 1 };
+    this.present = new PresentPass(renderer, this.composite.sceneRT, d.minLogicalWidth, d.logicalHeight, this.margin);
+    this.presentRect = { x: 0, y: 0, w: d.minLogicalWidth, h: d.logicalHeight, scale: 1 };
     this.presentRectInt = this.presentRect;
     const pr = PARTICULAS_CFG.render;
     const cap = Math.max(PARTICULAS_CFG.presupuesto.alta, PARTICULAS_CFG.presupuesto.baja);
@@ -105,7 +105,7 @@ export class Pipeline {
     return this.view;
   }
 
-  /** Rectángulo de destino en px físicos del canvas (lo calcula viewport.fitPixel). */
+  /** Rectángulo de destino en px físicos del canvas (lo calcula Client/worldRect.ts con la regla de R-01). */
   setPresentRect(r: PresentRect, integer: PresentRect = r): void {
     this.presentRect = r;
     this.presentRectInt = integer;

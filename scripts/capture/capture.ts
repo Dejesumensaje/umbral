@@ -22,7 +22,8 @@ import { launch, readRendererInfo, assertHardware, type Perfil } from "./launch.
 import { contrastOfRect, contrastOfSilhouette, toRect, type Rect } from "./legibility.ts";
 import { summarizeFrameTimes } from "./lib/stats.ts";
 import { gridIntegrityBest } from "./lib/rejilla.ts";
-import { fitPixel } from "../../src/Client/viewport.ts";
+import { fitViewport, type DisplayConfig } from "../../src/Client/viewport.ts";
+import { worldRects } from "../../src/Client/worldRect.ts";
 import { aggregateLevel, buildReport, parseMedicionConfig, rubricSummary, type Medida, type PerfRaw } from "../../src/Client/debug/perfReport.ts";
 
 /** Por defecto, todos los escenarios de content/capture/escenarios.json salvo los marcados `"foto": false`. */
@@ -147,8 +148,11 @@ async function modoFotos(c: Ctx, escenarios: string[], url: string, browser: imp
       await waitReady(page);
       const c2: Ctx = { ...c, page };
       // M2 (ES-103, ES-104): rejilla en la captura de la página con la escala entera que elige el cliente.
-      const disp = JSON.parse(readFileSync(resolve("content/balance/display.json"), "utf8")) as { internalWidth: number; internalHeight: number; integerScaleMaxLoss: number };
-      const fit = fitPixel({ width: Math.round(vp.w * vp.dpr), height: Math.round(vp.h * vp.dpr) }, { width: disp.internalWidth, height: disp.internalHeight }, disp.integerScaleMaxLoss);
+      const disp = JSON.parse(readFileSync(resolve("content/balance/display.json"), "utf8")) as DisplayConfig;
+      // Regla de R-01: el canvas mide el búfer y va centrado; el render se presenta centrado dentro.
+      const vfit = fitViewport({ cssWidth: vp.w, cssHeight: vp.h, devicePixelRatio: vp.dpr }, disp);
+      const rect = worldRects(vfit, disp).main;
+      const fit = { integer: vfit.integer, scale: vfit.scale, x: vfit.offsetX + rect.x, y: vfit.offsetY + rect.y, w: rect.w, h: rect.h };
       for (const esc of escenarios) {
         await safe(c2, `fotos/${esc}@${vp.w}x${vp.h}`, async () => {
           await loadScenario(c2, esc);

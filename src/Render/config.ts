@@ -7,11 +7,17 @@ import type { Facing } from "../Game/Presentation/scriptedPath.ts";
 import type { ParticleSystem } from "../Game/Systems/particles.ts";
 import type { Settings } from "../Game/Settings.ts";
 
+/**
+ * content/balance/display.json (esquema: display.schema.json). Las cuatro primeras claves son el
+ * contrato de R-01 (regla de escala, src/Client/viewport.ts); el render dibuja siempre
+ * `minLogicalWidth` × `logicalHeight` (spec R-03, seguimiento de la integración con R-01).
+ */
 export interface DisplayConfig {
-  internalWidth: number;
-  internalHeight: number;
+  logicalHeight: number;
+  minLogicalWidth: number;
+  maxLogicalWidth: number;
+  maxIntegerScaleLoss: number;
   tileSize: number;
-  integerScaleMaxLoss: number;
   rtMarginPx: number;
   /** Filas extra del lightRT bajo la vista: los sprites altos del borde inferior muestrean la luz de su base. */
   lightBottomMarginPx: number;

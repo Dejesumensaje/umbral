@@ -11,6 +11,7 @@ import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { flagNum, flagStr, parseArgs } from "../lib/args.ts";
 import { launch, type Perfil } from "./launch.ts";
+import { fitViewport, type DisplayConfig } from "../../src/Client/viewport.ts";
 
 async function freePort(): Promise<number> {
   return new Promise((res, rej) => {
@@ -71,6 +72,10 @@ async function main(): Promise<void> {
   const calidades = flagStr(args, "calidades", "alta,baja") as string;
   const vp = /^(\d+)x(\d+)@([\d.]+)$/.exec(flagStr(args, "viewport", "844x390@3") as string);
   if (!vp) throw new Error("--viewport debe ser ANCHOxALTO@DPR");
+  // La página ajusta el canvas con la regla de escala de R-01 (src/Client/layout.ts): mide el búfer,
+  // no el viewport entero.
+  const display = JSON.parse(readFileSync(resolve("content/balance/display.json"), "utf8")) as DisplayConfig;
+  const anchoBufer = fitViewport({ cssWidth: Number(vp[1]), cssHeight: Number(vp[2]), devicePixelRatio: Number(vp[3]) }, display).bufferWidth;
   const outDir = resolve(flagStr(args, "out", "artifacts/medicion-check") as string);
   mkdirSync(outDir, { recursive: true });
 
@@ -135,7 +140,7 @@ async function main(): Promise<void> {
         if (!Number.isFinite(m.cpuMs.p50)) problemas.push(`${tag}: cpuMs sin cifra`);
         if (!Number.isFinite(m.sinVsyncMs.porFotograma.p50)) problemas.push(`${tag}: sinVsyncMs sin cifra`);
         if (!(m.llamadasDeDibujo.mediana > 0)) problemas.push(`${tag}: sin llamadas de dibujo`);
-        if (m.memoria.canvasFisico.ancho !== Math.round(Number(vp[1]) * Number(vp[3]))) problemas.push(`${tag}: canvas físico ${m.memoria.canvasFisico.ancho} px de ancho, se esperaba ${Math.round(Number(vp[1]) * Number(vp[3]))}`);
+        if (m.memoria.canvasFisico.ancho !== anchoBufer) problemas.push(`${tag}: canvas físico ${m.memoria.canvasFisico.ancho} px de ancho, se esperaba ${anchoBufer} (búfer de la regla de R-01)`);
         if (!Number.isFinite(m.sinVsyncMs.loteMsPorFotograma) || m.sinVsyncMs.tamanoLote !== n) problemas.push(`${tag}: lote sin vsync sin cifra o con tamaño ${m.sinVsyncMs.tamanoLote} (se pidió ${n})`);
         if (!Number.isFinite(m.largos.medianaMs) || !Number.isInteger(m.largos.perdidos)) problemas.push(`${tag}: sin fotogramas largos / perdidos`);
         if (!m.escena || typeof m.escena.niebla !== "boolean") problemas.push(`${tag}: sin escena (partículas y niebla)`);

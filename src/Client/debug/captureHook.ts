@@ -58,8 +58,8 @@ type Rect = { x: number; y: number; w: number; h: number };
 
 export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: FixedLoop, counter: DrawCallCounter, stats: FrameStats, firstFrameMs: number): void {
   const T = renderConfig.display.tileSize;
-  const W = renderConfig.display.internalWidth;
-  const H = renderConfig.display.internalHeight;
+  const W = renderConfig.display.minLogicalWidth;
+  const H = renderConfig.display.logicalHeight;
   let lastDrawCalls = 0;
   /** Ajustes fijados con set(): se mantienen sobre los del escenario en cada load(). */
   let sticky: Partial<Settings> = {};

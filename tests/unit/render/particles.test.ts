@@ -224,7 +224,7 @@ describe("RD-104: la escena de peor caso dibuja partículas en los cinco pisos",
         const preset = preajusteParaEscena(piso, "completo");
         const s = createParticles(cfg, preset, piso, q);
         // Cámara centrada en la sala (el recorrido de demostración la cruza entera).
-        const ctx: ParticleCtx = { camX: (W - display.internalWidth) / 2, camY: (H - display.internalHeight) / 2, reduceFlicker: false };
+        const ctx: ParticleCtx = { camX: (W - display.minLogicalWidth) / 2, camY: (H - display.logicalHeight) / 2, reduceFlicker: false };
         run(s, Math.round(preset.precalentarS * cfg.pasoHz), ctx);
         let dentro = 0;
         for (let i = 0; i < s.count; i++) if ((s.x[i] as number) >= 0 && (s.y[i] as number) >= 0 && (s.x[i] as number) < W && (s.y[i] as number) < H) dentro++;

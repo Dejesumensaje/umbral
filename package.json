@@ -1,17 +1,18 @@
 {
   "name": "umbral",
-  "version": "0.0.0",
   "private": true,
+  "version": "0.0.0",
   "type": "module",
+  "description": "Umbral: survival horror 2D de píxel para navegador.",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.17.0 <25"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.game.json",
+    "typecheck": "tsc -p tsconfig.game.json && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "assets:pixelize": "node scripts/assets/pixelize.ts",
     "assets:pack": "node scripts/assets/pack-atlas.ts",
     "assets:check": "node scripts/assets/check.ts",
@@ -24,7 +25,7 @@
     "pixi.js": "8.23.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "24.19.4",
     "playwright": "1.65.2",
     "sharp": "0.35.6",
     "typescript": "7.0.2",
