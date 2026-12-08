@@ -2,7 +2,7 @@
 
 > Documento de diseño de juego v1.1 · Navegador · Fable 5.2 · Móvil horizontal primero
 > **v1.1 (2026-12-08):** añade mecánica de interacción y deducción por banco de palabras (estilo *The Case of the Golden Idol* ligero), Piso 1 centrado en exploración, pareidolia y coste de luz ↔ sombras en la lámpara (Piso 2), y gradiente espacial de realidad hacia lo surreal (pisos 1→5).
-> **Decisiones de propagación de la v1.1 (2026-12-08; serie `V11-D`, distinta de la serie `D-01…` de las revisiones G0):** V11-D1 el Vigía del piso 1 es un encuentro real en recepción; en el piso 1 la pareidolia sólo trae sombras falsas · V11-D2 casos de uso y secciones con el modelo de deducción · V11-D3 la lámpara está en una mesa baja propia del piso 1; el piso 2 se queda sin objeto (pendiente de diseño) · V11-D4 un único componente de deducción para los pisos 1–4 y el tablero final · V11-D5 legibilidad de la Sombra frente a las sombras falsas (§4.5) · V11-D6 en la prosa, las acciones se nombran por su verbo, no por su tecla. Lo que la v1.1 no define queda como **pendiente** en el texto.
+> **Decisiones de propagación de la v1.1 (2026-12-08; serie `V11-D`, distinta de la serie `D-01…` de las revisiones G0):** V11-D1 el Vigía del piso 1 es un encuentro real en recepción; en el piso 1 la pareidolia sólo trae sombras falsas · V11-D2 casos de uso y secciones con el modelo de deducción · V11-D3 la lámpara está en una mesa baja propia del piso 1; el piso 2 se queda sin objeto (pendiente de diseño) · V11-D4 un único componente de deducción para los pisos 1–4 y el tablero final · V11-D5 legibilidad de la Sombra frente a las sombras falsas (§4.5) · V11-D6 en la prosa, las acciones se nombran por su verbo, no por su tecla · V11-D7 la lámpara no afecta al Vigía en el piso 1; desde el piso 3, encendida lo atrae · V11-D8 el piso 5 tiene su micro-deducción, que entrega `LA PUERTA` · V11-D9 cada deducción declara su umbral de «Cerca» (1 hueco en los pisos, 2 en el tablero final) · V11-D10 la Sombra real nunca está quieta del todo a 3 tiles o menos, y tiene ojos como señal extra · V11-D11 la prueba de V11-D5 se reparte entre R-05 (sombras falsas) y R-06 (Sombra real). Lo que la v1.1 no define queda como **pendiente** en el texto.
 > «Fable 5.2» es Claude Fable 5.2, el agente de IA que construye el juego; el stack es TypeScript + Vite + PixiJS ([ADR-001](../adr/ADR-001-stack-y-renderer.md)).
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad del diseño jugable.**
 > Si el harness ([../harness.md](../harness.md)) contradice este documento en reglas de juego, gana este documento.
@@ -36,7 +36,7 @@ Observar → explorar e inspeccionar (cosechar palabras) → detectar bloqueo/am
 |---|---|---|---|---|
 | Mover | Siempre | Stick virtual izquierdo | WASD/flechas | Desplazamiento en 8 direcciones |
 | Interactuar | Dentro de rango | Botón `Interactuar` | E/Espacio | Inspecciona, recoge, abre, activa o usa contexto |
-| Encender/apagar lámpara | Lámpara obtenida | Botón contextual | F | Cambia visibilidad y reacción de Sombra |
+| Encender/apagar lámpara | Lámpara obtenida | Botón contextual | F | Cambia visibilidad y reacción de Sombra; desde el piso 3, también del Vigía |
 | Usar objeto | Objetivo compatible | Botón contextual | E | Aplica llave, tabla o extintor |
 | Defensa/empuje | Amenaza muy próxima; carga disponible | Botón secundario | Q | Gana distancia; no mata enemigos |
 | Abrir bitácora | Siempre | Icono superior | Tab/I | Mapa, inventario, banco de palabras, deducción del piso y objetivos |
@@ -78,7 +78,7 @@ El inventario tiene cuatro espacios visibles, sin reorganización manual. Los ob
 | Objeto | Piso | Uso | Restricción |
 |---|---|---|---|
 | Llave de mantenimiento | 1 | Abre cuarto técnico/puerta marcada | Un solo destino |
-| Lámpara | 1 (antes, 2) | Está sobre una mesa baja propia en la zona de espera del lobby, distinta de la mesa de la radio. Piso 1: alumbra sin coste para aprender a moverse con ella. Desde el piso 2: desenmascara sombras falsas (pareidolia) y revela marcas/rutas ocultas | Interruptor libre. Desde el piso 2, usarla de más despierta y da forma a las Sombras reales |
+| Lámpara | 1 (antes, 2) | Está sobre una mesa baja propia en la zona de espera del lobby, distinta de la mesa de la radio. Piso 1: alumbra sin coste para aprender a moverse con ella. Desde el piso 2: desenmascara sombras falsas (pareidolia) y revela marcas/rutas ocultas | Interruptor libre. Desde el piso 2, usarla de más despierta y da forma a las Sombras reales. Desde el piso 3, encendida atrae al Vigía; en el piso 1 no le afecta (V11-D7) |
 | *Objeto del piso 2* | 2 | **Pendiente de diseño.** Al pasar la lámpara al piso 1, el piso 2 se queda sin objeto; no se inventa sustituto | — |
 | Tabla | 3 | Cubre un hueco marcado | Uso único, ruta definida |
 | Extintor | 4 | Apaga un foco de fuego | Carga para un obstáculo obligatorio |
@@ -92,6 +92,7 @@ La defensa es una herramienta improvisada con **dos usos por punto seguro**. Só
   - **Piso 1:** sólo hay sombras falsas. Nunca causan derrota; enseñan a mirar dos veces antes de que exista el riesgo.
   - **Desde el piso 2:** una Sombra real puede confundirse con ellas **a distancia**. De cerca se distingue siempre (regla de legibilidad, §4.5).
 - **Lámpara con coste cualitativo (desde el piso 2; en el piso 1 no hay Sombras reales):** encender la lámpara desenmascara qué es real y revela marcas ocultas, pero **cuanto más tiempo permanece encendida, más forma y presencia cobran las Sombras reales** (obligando a usarla en pulsos tácticos y apagarla para que pierdan rastro y se disipen).
+- **Lámpara y Vigía (V11-D7):** en el piso 1, encender la lámpara no cambia lo que ve el Vigía: el primer encuentro enseña sólo a evitar. Desde el piso 3, cuando el Vigía vuelve, la lámpara encendida lo atrae; apagarla es parte de la respuesta.
 - **Parpadeo:** máximo 1–2 segundos; nunca coincide con un input crítico o una transición.
 - **Accesibilidad:** `Reducir parpadeo` reemplaza variaciones bruscas por transiciones lentas; contraste de interactuables configurable.
 
@@ -99,7 +100,7 @@ La defensa es una herramienta improvisada con **dos usos por punto seguro**. Só
 
 | Amenaza | Patrón | Respuesta del jugador | Consecuencia |
 |---|---|---|---|
-| Vigía | Patrulla ruta, detecta por visión | Rodear, esperar, cortar línea de visión, empujar | Contacto: reinicio en punto seguro |
+| Vigía | Patrulla ruta, detecta por visión. Desde el piso 3, la lámpara encendida lo atrae (V11-D7) | Rodear, esperar, cortar línea de visión, empujar; desde el piso 3, apagar la lámpara | Contacto: reinicio en punto seguro |
 | Sombra (desde el piso 2) | Permanece en oscuridad, investiga luz/ruido; toma forma cuanto más tiempo sigue encendida la lámpara | Apagar luz, cambiar ruta, distraer, empujar | Contacto: reinicio en punto seguro |
 | Sombra falsa (pareidolia, desde el piso 1) | Proyección de un objeto cotidiano: estática, o se deshace al acercarse o con la lámpara | Mirar de nuevo, alumbrarla, seguir | **Nunca causa derrota** |
 | Fuego/entorno | Bloqueo fijo | Extintor o ruta alternativa | Daño/reinicio si se fuerza |
@@ -109,7 +110,9 @@ El **Vigía del piso 1** es un encuentro real: patrulla la recepción, donde est
 No hay barras de vida enemigas ni eliminación permanente. Antes de cada encuentro, la sala ofrece al menos una ruta de escape legible.
 
 **Legibilidad de la Sombra frente a las sombras falsas (regla):**
-- **A 3 tiles o menos de Daniel**, la Sombra real se distingue siempre de una falsa por **al menos dos señales que no dependen del brillo ni del color**: la silueta o forma, y el movimiento (las falsas son estáticas o se deshacen). Los ojos pueden ser una señal más, nunca la única.
+- **A 3 tiles o menos de Daniel**, la Sombra real se distingue siempre de una falsa por **al menos dos señales que no dependen del brillo ni del color**: la silueta o forma, y el movimiento (las falsas son estáticas o se deshacen).
+- **La Sombra real nunca está quieta del todo** a 3 tiles o menos: aunque no persiga ni haya luz, tiene un movimiento propio (ondula o respira). Así el movimiento la distingue también a oscuras (V11-D10).
+- **Tiene ojos**, como señal extra; nunca son la única.
 - **A más de 3 tiles** se permite la ambigüedad.
 - La regla se cumple también con `Reducir parpadeo` y con el contraste reforzado activados.
 - Las sombras falsas nunca causan derrota, y se mantiene la ruta de escape legible antes de cada encuentro.
@@ -118,18 +121,18 @@ No hay barras de vida enemigas ni eliminación permanente. Antes de cada encuent
 
 Inspirado en *The Case of the Golden Idol* (en versión compacta para una sesión de 25–35 min), las palabras no se recogen como monedas sueltas flotando en el suelo: **se cosechan al inspeccionar pistas del entorno** y se usan para deducir qué ocurrió.
 
-- **Micro-deducción por piso (pisos 1–4):** la bitácora presenta una frase corta con 2–3 huecos sobre el incidente de ese piso. El jugador encaja palabras de su banco.
-  - **Validación sin ensayo ciego:** si está completa y correcta, se fija y revela la **palabra-pista del piso** (`NO`, `VUELVAS`, `A`, `CERRAR`). Si falla sólo **1 hueco**, el tablero indica «Cerca» sin señalar cuál; con 2+ fallos no da pista.
-- **Tablero final (piso 5):** al recuperar `LA PUERTA`, el jugador ordena las cinco palabras-pista acumuladas en la antena: **NO / VUELVAS / A / CERRAR / LA PUERTA**. El orden correcto desbloquea la elección final. Cómo se recupera `LA PUERTA` (el piso 5 no tiene micro-deducción) está **pendiente**.
+- **Micro-deducción por piso (pisos 1–5):** la bitácora presenta una frase corta con 2–3 huecos sobre el incidente de ese piso. El jugador encaja palabras de su banco.
+  - **Validación sin ensayo ciego:** si está completa y correcta, se fija y revela la **palabra-pista del piso** (`NO`, `VUELVAS`, `A`, `CERRAR` y, en la azotea, `LA PUERTA`; V11-D8). Si falla sólo **1 hueco**, el tablero indica «Cerca» sin señalar cuál; con 2+ fallos no da pista.
+- **Tablero final (piso 5):** tras deducir `LA PUERTA`, el jugador ordena las cinco palabras-pista en la antena: **NO / VUELVAS / A / CERRAR / LA PUERTA**. El orden correcto desbloquea la elección final.
 
 **Un único componente.** Las micro-deducciones y el tablero final son el mismo componente de huecos, con datos distintos; no hay componentes por piso. Es un aumento de alcance aceptado en la v1.1 y se contiene así (regla de alcance del harness §3).
 
 - **Interacción:** tocar una ficha del banco y después tocar un hueco. Arrastrar es opcional. Nada se teclea. Fichas y huecos son áreas táctiles grandes, con texto legible, y siguen las reglas de UI de §3 y §7.
 - **Datos de una deducción** (contrato en R-04): id, piso, frase con sus huecos (ids de texto), la palabra correcta de cada hueco y la palabra-pista que entrega. Cada interactuable de inspección declara qué palabras cosecha.
 - **Qué exige la regla «Cerca»:**
-  - En datos: la palabra correcta **por hueco**, no sólo la frase completa, porque la validación cuenta los huecos incorrectos (0 → se fija y entrega la palabra-pista; 1 → «Cerca»; 2 o más → sin pista).
+  - En datos: la palabra correcta **por hueco**, no sólo la frase completa, porque la validación cuenta los huecos incorrectos, y el **umbral de «Cerca»** de cada deducción (V11-D9): 1 en las micro-deducciones y 2 en el tablero final, donde el error más pequeño posible es intercambiar dos palabras. Con 0 huecos mal se fija y entrega la palabra-pista; hasta el umbral, «Cerca»; por encima, sin pista.
   - En la interfaz: «Cerca» se muestra como texto en pantalla (no sólo color ni sonido) y no marca qué hueco falla. Su texto va en `content/text/`.
-  - **Pendiente (la v1.1 no lo define):** cuándo se valida (al llenar el último hueco o con un botón de confirmar); si un hueco vacío cuenta como fallo; qué pasa con las fichas tras un intento fallido; cómo se retira o se cambia una ficha colocada; si una palabra puede ir en más de un hueco y si el banco incluye palabras que no encajan; y qué retroalimentación da el tablero final, donde un orden con un solo hueco mal no existe (dos palabras cambiadas son dos huecos mal), así que «Cerca» nunca aparecería.
+  - **Pendiente (la v1.1 no lo define):** cuándo se valida (al llenar el último hueco o con un botón de confirmar); si un hueco vacío cuenta como fallo; qué pasa con las fichas tras un intento fallido; cómo se retira o se cambia una ficha colocada; si una palabra puede ir en más de un hueco y si el banco incluye palabras que no encajan.
 
 ## 5. Escenarios, progresión y deriva hacia lo surreal
 
@@ -139,9 +142,9 @@ El edificio acompaña el deterioro mental de Daniel: **cada piso se aleja un poc
 |---|---|---|---|---|
 | 1. Lobby | Explorar, aprender controles, evitar al Vigía, abrir cuarto técnico y deducir el incidente | **Cotidiano, casi real.** Sala central, recepción, varios interactuables (buzones, radio, reloj, notas) y cuarto técnico. La lámpara está en una mesa baja propia de la zona de espera: se aprende a usarla sin coste | **Vigía en recepción**: patrulla real, primer encuentro, enseña a evitar. Sombras falsas (pareidolia) que nunca causan derrota | Lámpara + llave + deducción → `NO` |
 | 2. Apartamentos | Desenmascarar sombras y seguir marcas ocultas con la lámpara | **Inquietante / pareidolia.** Pasillo longitudinal con desvíos cortos; objetos cotidianos proyectan siluetas engañosas | **Sombra** (reacciona y cobra forma con el abuso de la lámpara; a distancia puede confundirse con una sombra falsa; de cerca, nunca, §4.5) | Objeto pendiente de diseño (§4.3) + deducción → `VUELVAS` |
-| 3. Servicio | Cruzar zona inundada y arquitectura contradictoria | **Deformación espacial.** Máquinas sobredimensionadas, vapor, hueco, atajo y puertas que no encajan con el plano real | Vigía en corredor estrecho | Tabla + deducción → `A` |
+| 3. Servicio | Cruzar zona inundada y arquitectura contradictoria | **Deformación espacial.** Máquinas sobredimensionadas, vapor, hueco, atajo y puertas que no encajan con el plano real | Vigía en corredor estrecho; la lámpara encendida lo atrae (V11-D7) | Tabla + deducción → `A` |
 | 4. Planta quemada | Apagar foco de fuego y enfrentar el recuerdo | **Surrealismo franco.** Habitaciones calcinadas invadidas por un bosque carbonizado, muebles gigantes/fuera de escala y rutas calientes | Fuego + Sombra | Extintor + deducción → `CERRAR` |
-| 5. Azotea | Armar mensaje completo y decidir | **Onírico / memoria abierta.** Espacio abierto imposible, antena monumental, horizonte fuera de escala y salida | Presencia de Ana (nunca enemiga) | `LA PUERTA` + final |
+| 5. Azotea | Deducir `LA PUERTA`, armar el mensaje completo y decidir | **Onírico / memoria abierta.** Espacio abierto imposible, antena monumental, horizonte fuera de escala y salida | Presencia de Ana (nunca enemiga) | Deducción → `LA PUERTA` + tablero y final |
 
 Cada piso debe introducir: una lectura visual propia, un escalón más en la deriva hacia lo surreal, una interacción principal y una pieza de deducción. No repetir la misma geometría ni usar un enemigo sin enseñar una nueva decisión.
 
@@ -185,6 +188,7 @@ Cada piso debe introducir: una lectura visual propia, un escalón más en la der
 - **Primer encuentro:** recepción del piso 1, alrededor de la llave ([floors/piso-1-lobby.md §7](floors/piso-1-lobby.md#7-vigía)).
 - **Flujo:** Vigía patrulla → jugador entra en línea de visión → alerta visual/sonora → jugador rompe visión o se aleja.
 - **Éxito:** alerta termina y ruta sigue disponible.
+- **Desde el piso 3:** la lámpara encendida atrae al Vigía; apagarla es parte de la respuesta (V11-D7). En el piso 1 no le afecta.
 - **Fallo:** contacto reinicia; el enemigo no debe encadenar una derrota inevitable al reaparecer.
 
 ### CU-07 — Cruzar entre pisos
@@ -194,10 +198,10 @@ Cada piso debe introducir: una lectura visual propia, un escalón más en la der
 - **Excepción:** escalera no desbloqueada muestra el requerimiento narrativo, no un error técnico.
 
 ### CU-08 — Ordenar el mensaje final
-- **Precondición:** cinco palabras-pista obtenidas: las cuatro deducidas en los pisos 1–4 y `LA PUERTA` (su forma de obtención está pendiente, §4.6).
+- **Precondición:** cinco palabras deducidas, una por piso; la del piso 5 es `LA PUERTA` (V11-D8).
 - **Flujo:** abre antena → el componente de deducción (§4.6) muestra cinco huecos y las cinco fichas → toca ficha y toca hueco hasta ordenar la frase → sistema valida.
 - **Éxito:** se activa la decisión final.
-- **Excepción:** orden incorrecto conserva fichas y da retroalimentación sutil sin castigo.
+- **Excepción:** orden incorrecto conserva fichas, sin castigo. Si sólo hay dos palabras intercambiadas aparece «Cerca», sin señalar cuáles (umbral 2, V11-D9); con más errores, sin pista.
 
 ### CU-09 — Elegir final
 - **Flujo:** tras ordenar la frase, jugador selecciona `Transmitir` o `Destruir registro` → confirmación no ambigua → epílogo correspondiente → créditos/reinicio.
