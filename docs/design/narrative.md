@@ -37,8 +37,8 @@ La plaga surgió en el intervalo entre el encierro y el incendio. Las últimas l
 
 Las criaturas no son zombis ni enemigos militares. Son ecos de comportamientos de supervivencia.
 
-- **El Vigía:** figura lenta de silueta vertical que patrulla zonas iluminadas. Se detiene cuando ve a Daniel; seguir su línea de visión aumenta tensión y obliga a rodear o apagar la lámpara.
-- **La Sombra:** forma rápida y baja que reacciona a sonidos y a la lámpara. No se derrota de modo permanente; se la distrae, esquiva o bloquea con geometría. Aparece desde el piso 2.
+- **El Vigía:** figura lenta de silueta vertical que patrulla zonas iluminadas. Se detiene cuando ve a Daniel; seguir su línea de visión aumenta tensión y obliga a rodear. Desde el piso 3, la luz de la lámpara lo atrae y obliga también a apagarla; en el piso 1 no le afecta (V11-D7).
+- **La Sombra:** forma rápida y baja que reacciona a sonidos y a la lámpara. Nunca está quieta del todo y tiene ojos (V11-D10). No se derrota de modo permanente; se la distrae, esquiva o bloquea con geometría. Aparece desde el piso 2.
 - **Las sombras falsas:** proyecciones de objetos cotidianos que en la penumbra parecen figuras. No son criaturas y nunca dañan. Aparecen desde el piso 1; desde el piso 2, de lejos, se confunden con la Sombra.
 - **Ana / La Presencia:** aparece sólo en momentos narrativos. Jamás debe parecer una enemiga común. Sus intervenciones guían hacia la verdad y el final.
 
@@ -52,13 +52,13 @@ Las criaturas no son zombis ni enemigos militares. Son ecos de comportamientos d
 
 ### Acto II — La contención
 
-**Piso 3: Lavandería y servicio.** *(Deformación espacial.)* Vapor, agua y maquinaria desproporcionada rompen la geometría del edificio. Daniel encuentra una tabla para cruzar un hueco imposible y una nota de Tomás: la puerta de servicio fue cerrada desde dentro. El Vigía vuelve, ahora en un corredor estrecho. La deducción fija **A**.
+**Piso 3: Lavandería y servicio.** *(Deformación espacial.)* Vapor, agua y maquinaria desproporcionada rompen la geometría del edificio. Daniel encuentra una tabla para cruzar un hueco imposible y una nota de Tomás: la puerta de servicio fue cerrada desde dentro. El Vigía vuelve, ahora en un corredor estrecho, y la luz de la lámpara lo atrae. La deducción fija **A**.
 
 **Piso 4: Planta quemada.** *(Surrealismo franco.)* La arquitectura se quiebra: entre habitaciones calcinadas brota un bosque de troncos carbonizados y objetos fuera de escala. El extintor abre paso por rutas calientes entre Sombras. Aquí Daniel ve el recuerdo sin filtro: Sergio le ordena bajar la reja mientras Ana le pide que abra la escalera de servicio. La deducción fija **CERRAR** y hace explícita su culpa.
 
 ### Acto III — La decisión
 
-**Piso 5: Azotea y antenas.** *(Onírico / memoria abierta.)* El edificio ya no finge ser un bloque de pisos: horizonte imposible, viento y una antena monumental fuera de escala. La última palabra, **LA PUERTA**, completa el tablero: *«NO VUELVAS A CERRAR LA PUERTA.»* Ana se manifiesta para revelar que no sobrevivió al incendio, pero dejó activado el sistema de emergencia para que los nombres de los residentes pudieran salir del edificio. Daniel debe elegir entre activar la antena y transmitir el registro o destruirlo y escapar.
+**Piso 5: Azotea y antenas.** *(Onírico / memoria abierta.)* El edificio ya no finge ser un bloque de pisos: horizonte imposible, viento y una antena monumental fuera de escala. Allí deduce la última palabra, **LA PUERTA**, que completa el tablero: *«NO VUELVAS A CERRAR LA PUERTA.»* Ana se manifiesta para revelar que no sobrevivió al incendio, pero dejó activado el sistema de emergencia para que los nombres de los residentes pudieran salir del edificio. Daniel debe elegir entre activar la antena y transmitir el registro o destruirlo y escapar.
 
 ## Finales
 
