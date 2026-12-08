@@ -1,7 +1,7 @@
 # Historia — Umbral
 
 > Documento narrativo v1.1 · MVP de 25–35 minutos
-> **v1.1 (2026-12-08):** añade la progresión de realidad hacia lo surreal (viaje hacia la locura, pisos 1→5), la deducción de cada palabra-pista y la pareidolia de sombras (falsas desde el Piso 1, con Sombras reales desde el Piso 2). Decisiones de propagación D-1 (Vigía real en la recepción del Piso 1) y D-3 (lámpara en el Piso 1): ver el [GDD](gdd.md).
+> **v1.1 (2026-12-08):** añade la progresión de realidad hacia lo surreal (viaje hacia la locura, pisos 1→5), la deducción de cada palabra-pista y la pareidolia de sombras (falsas desde el Piso 1, con Sombras reales desde el Piso 2). Decisiones de propagación V11-D1 (Vigía real en la recepción del Piso 1) y V11-D3 (lámpara en el Piso 1): ver el [GDD](gdd.md).
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad narrativa.**
 > El título del juego y el nombre del edificio coinciden: **Umbral**.
 

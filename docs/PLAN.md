@@ -1,6 +1,6 @@
 # Plan de trabajo — William y Mario (v3)
 
-> **v3.1 (2026-12-08).** Propaga el GDD v1.1 (decisiones D-1…D-6, harness v0.6): las tareas de las fases 2–5 pasan del «recoger palabra» a la cosecha y la deducción con un único componente (R-04), la lámpara al piso 1 y la Sombra con sombras falsas y regla de legibilidad.
+> **v3.1 (2026-12-08).** Propaga el GDD v1.1 (decisiones V11-D1…V11-D6, harness v0.6): las tareas de las fases 2–5 pasan del «recoger palabra» a la cosecha y la deducción con un único componente (R-04), la lámpara al piso 1 y la Sombra con sombras falsas y regla de legibilidad.
 > **v3 (2026-12-07).** Alinea el plan con [harness v0.5](harness.md) (modo ligero «Jugable primero, pulido después»): suspende las rondas de 5 críticos (§9) durante R-02…R-08, acorta ramas a ≤ 1 día con merge rápido a `main` y prioriza el vertical slice jugable del Piso 1 antes de nuevo pulido visual. En modo ligero la PR es el receipt (harness §10); R-01 se cierra en modo completo y R-03 en ligero.
 > **v2 (2026-12-05).** Corrige la asignación —William lleva Visual y Mario Desarrollo; la v1 los tenía invertidos—, reparte el alcance ampliado «lenguaje visual + motor WebGL» (§5.1) y añade el protocolo de rondas (§9). Los identificadores de tarea pasan a ir por rol: **V** = Visual, **D** = Desarrollo (antes M/W).
 

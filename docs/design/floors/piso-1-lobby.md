@@ -1,7 +1,7 @@
 # Piso 1 — Lobby
 
 > **Estado:** v0.2, propuesta. Medidas en píxeles pasadas a la escala de visual-style v0.3 (tile 32 px, 640 × 360).
-> **v0.2 (2026-12-08):** propagación del GDD v1.1. D-1: el Vigía de recepción es un encuentro real y en el piso sólo hay sombras falsas. D-3: lámpara sobre una mesa baja propia (`t`). D-2/D-4: `NO` ya no se recoge; se deduce en la bitácora. Lo que la v1.1 no define va a [§11.1](#111-preguntas-abiertas) (P1-19…P1-24). La propone la sesión de Mario; William, dueño del documento, la revisa en el G0 de la PR.
+> **v0.2 (2026-12-08):** propagación del GDD v1.1. V11-D1: el Vigía de recepción es un encuentro real y en el piso sólo hay sombras falsas. V11-D3: lámpara sobre una mesa baja propia (`t`). V11-D2/V11-D4: `NO` ya no se recoge; se deduce en la bitácora. Lo que la v1.1 no define va a [§11.1](#111-preguntas-abiertas) (P1-19…P1-24). La propone la sesión de Mario; William, dueño del documento, la revisa en el G0 de la PR.
 > **Dueño:** William (Visual), según el [plan v2](../../PLAN.md) §2. La redactó la sesión de Mario antes del cambio de roles (tarea V1.2, antes M1.2); William la adopta, la cambia o la descarta. Insumo de V2.3 (`content/levels/piso-1.json`) y de R-04/R-05. Los identificadores M*/W* del texto son los del plan v1.
 > **Fuentes:** [GDD](../gdd.md) §3, §4, §5, CU-02/03/04/06/07, §7, §9 · [narrative.md](../narrative.md) Acto I · [harness](../../harness.md) §5–§6 · [visual-style.md](../visual-style.md) v0.3 §1–§8, VS-03, VS-09.
 > **Referencias:** `references/Donde Mueren Las Luces_ Piso 1.png` y `references/Piso 1_ Lobby y Administración.png`, sólo como guía de lectura. Su título no aplica. Donde chocan con el GDD, gana el GDD ([§11.2](#112-contradicciones-entre-fuentes)).
@@ -15,14 +15,14 @@
 | Vista lógica | 640 × 360 (20 × 11,25 tiles); ancho hasta 800 (25 tiles) | visual-style §1–§2 |
 | Encuadre crítico | Todo lo crítico de un encuentro cabe en 640 px alrededor de Daniel | visual-style §2 |
 | Objetivo del piso | Explorar, evitar al Vigía, abrir el cuarto técnico, deducir `NO` y llegar a la escalera | GDD §5 |
-| Amenaza | Vigía en recepción: encuentro real, el primero del juego (D-1). Sombras falsas que nunca causan derrota | GDD §4.5, §5 |
+| Amenaza | Vigía en recepción: encuentro real, el primero del juego (V11-D1). Sombras falsas que nunca causan derrota | GDD §4.5, §5 |
 | Recompensa | Lámpara + llave de mantenimiento + deducción → `NO` | GDD §4.3, §5 |
 | Pieza narrativa | Nota «Tú cerraste la puerta»; radio con una fecha imposible; pistas cotidianas que cosechan palabras (buzones, reloj: [P1-20](#111-preguntas-abiertas)) | narrative.md, GDD §5 |
 
 ## 2. Intención de lectura
 
 - **Qué enseña, sin tutorial:** moverse (vestíbulo), interactuar e inspeccionar (nota), bloqueo sin objeto (puerta del cuarto técnico), recoger la lámpara y encenderla sin coste, evitar al Vigía rodeando un bloque, recoger y usar la llave, y deducir `NO` con las palabras cosechadas antes de subir.
-- **Pareidolia (D-1):** en el piso sólo hay sombras falsas; nunca causan derrota. Dónde y con qué objetos: [P1-22](#111-preguntas-abiertas).
+- **Pareidolia (V11-D1):** en el piso sólo hay sombras falsas; nunca causan derrota. Dónde y con qué objetos: [P1-22](#111-preguntas-abiertas).
 - **Lectura visual propia:** cada sala cabe entera en pantalla. Lobby ámbar y estable; recepción con luz de emergencia, donde patrulla el Vigía; cuarto técnico a oscuras. El piso 2 (pasillo largo) será el primero con cámara que se desplaza.
 - **Interacción principal:** llave → puerta marcada con la señal de salida.
 - **Pieza narrativa:** la nota que espera a Daniel en el vestíbulo y la radio con una fecha imposible. La puerta principal se cierra tras él.
@@ -96,7 +96,7 @@ Capas: **suelo** (tiles base), **muro** (tiles de colisión), **mobiliario** (sp
 | `s` | Sofá o banco | sí | no | mobiliario |
 | `p` | Maceta | sí | no | mobiliario |
 | `r` | Mesa baja con la radio encima | sí | no | mobiliario + entidad |
-| `t` | Mesa baja con la lámpara encima (D-3). Mueble propio, distinto de `r` | sí | no | mobiliario + entidad |
+| `t` | Mesa baja con la lámpara encima (V11-D3). Mueble propio, distinto de `r` | sí | no | mobiliario + entidad |
 | `k` | Escritorio con la llave encima | sí | no | mobiliario + entidad |
 | `n` | Nota en el suelo | no | no | entidad |
 | `@` | Inicio de Daniel | no | no | datos (sobre suelo) |
@@ -149,7 +149,7 @@ Los ids de entidad son estables y van en kebab-case. Las entidades de varios til
 | `p1-puerta-tecnico` | bloqueo | 20, 6 | 2 × 1 | `L` | Requisito: `llave-mantenimiento`. Sin llave: pista corta (CU-04). Con llave: `Usar`, la llave se consume y la puerta queda abierta para siempre. Se usa desde (20,7)–(21,7) |
 | `p1-senal-tecnico` | marca emisiva de salida | 20, 6 | 2 × 1 | — | Va sobre `p1-puerta-tecnico`. Pictograma: candado mientras está cerrada; flecha al abrirse |
 | `p1-llave-mantenimiento` | recogible (objeto de misión) | 1, 10 | 1 × 1 | `k` | Sobre el escritorio de seguridad, en el lado del personal. Se recoge desde (2,10), (1,9) o (1,11) |
-| `p1-lampara` | recogible (objeto de misión) | 16, 12 | 1 × 1 | `t` | Sobre una mesa baja propia, delante del sofá oeste de la zona de espera (D-3). Posición **propuesta** ([P1-24](#111-preguntas-abiertas)). Se recoge desde (15,12), (17,12) o (16,11) |
+| `p1-lampara` | recogible (objeto de misión) | 16, 12 | 1 × 1 | `t` | Sobre una mesa baja propia, delante del sofá oeste de la zona de espera (V11-D3). Posición **propuesta** ([P1-24](#111-preguntas-abiertas)). Se recoge desde (15,12), (17,12) o (16,11) |
 | `p1-pistas` | inspección (cosecha palabras) | **pendiente** | — | — | Buzones, reloj parado y los demás interactuables cotidianos del GDD §5. Cuáles, dónde y qué palabras cosecha cada uno: [P1-20](#111-preguntas-abiertas) |
 | `p1-deduccion` | deducción (bitácora) | — | — | — | Frase con 2–3 huecos que entrega `no` (GDD §4.6, CU-03). Frase y palabras: [P1-21](#111-preguntas-abiertas) |
 | `p1-escalera` | transición | 23, 1 | 2 × 2 | `^` | Destino: piso 2. Se usa desde (23,3)–(24,3). Requisito propuesto: deducción del piso fijada (`no`) ([P1-06](#111-preguntas-abiertas)); ¿también la lámpara? ([P1-19](#111-preguntas-abiertas)) |
@@ -162,7 +162,7 @@ Los ids de entidad son estables y van en kebab-case. Las entidades de varios til
 
 ## 7. Vigía
 
-Encuentro real, el primero del juego (D-1, GDD §4.5): enseña a evitar. No es una presencia sugerida.
+Encuentro real, el primero del juego (V11-D1, GDD §4.5): enseña a evitar. No es una presencia sugerida.
 
 ### 7.1 Patrulla
 
@@ -273,7 +273,7 @@ Todas las salas del piso 1 son menores que la vista de 640 × 360, así que cada
 - **Salida:** la señal emisiva de `p1-puerta-tecnico` se ve desde toda la sala central y está en línea recta desde el arco. En el cuarto técnico, la de la escalera es emisiva y no depende de la luz. Las dos cambian de pictograma (candado o barras → flecha), no sólo de color.
 - **Falsas salidas:** la puerta principal y el ascensor no llevan `G2`.
 - **Oscuridad del cuarto técnico:** ya no hay nada que recoger en el suelo. La escalera es emisiva y se ve sin luz. Sin la lámpara encendida, el halo de `light.json` debe bastar para ver las colisiones próximas (GDD §4.4); si no llega, el cuarto necesita una luz tenue.
-- **Sombras falsas (D-1):** nunca causan derrota ni tapan la lectura del Vigía, de su cono o de la salida. Su ubicación es [P1-22](#111-preguntas-abiertas).
+- **Sombras falsas (V11-D1):** nunca causan derrota ni tapan la lectura del Vigía, de su cono o de la salida. Su ubicación es [P1-22](#111-preguntas-abiertas).
 - **Parpadeo:** sólo la luz de emergencia de recepción. El vestíbulo (punto seguro) nunca parpadea. El visor del Vigía es marca emisiva y no se apaga con el parpadeo (visual-style §4, §6).
 - **Prioridad de interacción:** no hay dos interactuables obligatorios a menos de 3 tiles entre sí. En el inicio, la puerta principal (decoración) y la nota quedan cerca; gana la nota por prioridad (GDD §4.2).
 
