@@ -341,8 +341,8 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 | P1-20 | **Pistas del piso.** Cuáles hay además de la nota y la radio (el GDD nombra buzones y reloj), dónde van, qué palabras cosecha cada una y cuáles son obligatorias para la deducción | William | R-04 |
 | P1-21 | **Deducción del piso 1.** La frase con 2–3 huecos, la palabra correcta de cada hueco y las palabras del banco. Sin esto R-04 no puede cerrar su deducción completa | William | R-04 |
 | P1-22 | **Sombras falsas del piso 1.** En qué salas y con qué objetos. Nunca causan derrota | William | R-05 |
-| P1-23 | **Lámpara y Vigía.** narrative.md dice que el Vigía «obliga a rodear o apagar la lámpara»; el GDD §4.3 dice que en el piso 1 la lámpara alumbra «sin coste». ¿Encender la lámpara cambia lo que ve el Vigía? | William + Mario | R-05 |
-| P1-24 | **Posición de la mesa `t`.** Propuesta (16,12), delante del sofá oeste. Hay que comprobar con el overlay que no queda bajo el stick en reposo (§9.4) | William | R-04 |
+| P1-23 | **Resuelta (V11-D7, 2026-12-08):** en el piso 1, encender la lámpara no cambia lo que ve el Vigía; la lámpara lo atrae desde el piso 3. La patrulla y las ventanas de §7 no dependen de la lámpara | — | Cerrada |
+| P1-24 | **Posición de la mesa `t`.** Propuesta (16,12), delante del sofá oeste. Hay que comprobar con el overlay que no queda bajo el stick en reposo (§9.4). Si se adopta la fila extra de muro de P1-18 (VS-19, en la PR #5), todas las coordenadas de y se desplazan y la mesa con ellas | William | R-04 |
 
 **Qué necesita el esquema de nivel (W1.1) para representar este piso:**
 
