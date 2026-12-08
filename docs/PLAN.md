@@ -61,8 +61,8 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | R-01 Base publicable | Mario | — | `feat/R-01-base` | William |
 | R-02 Movimiento y colisión | Mario | — | `feat/R-02-movimiento` | William |
 | R-03 Lectura visual y luz | William | `visual/R-03-kit-piso-1` (PR #5) y `feat/R-03-camara-luz` (PR #9, borrador para Mario) | — (revisa y adopta `feat/R-03-camara-luz`) | Mario |
-| R-04 Interacción y progreso | Mario | `visual/R-04-ui-objetos` | `feat/R-04-interaccion` | William |
-| R-05 Amenaza y palabra | Mario | `visual/R-05-vigia-textos` | `feat/R-05-vigia` | William |
+| R-04 Interacción, progreso y deducción | Mario | `visual/R-04-ui-objetos` | `feat/R-04-interaccion` | William |
+| R-05 Amenaza y pareidolia | Mario | `visual/R-05-vigia-textos` | `feat/R-05-vigia` | William |
 | R-06 Pisos 1–2 conectados | Mario | `visual/R-06-pisos-1-2` | `feat/R-06-pisos-guardado` | William |
 | R-07 Pisos 3–4 | William | `visual/R-07-pisos-3-4` | `feat/R-07-tabla-fuego` | Mario |
 | R-08 Piso 5 y finales | William | `visual/R-08-azotea-tablero` | `feat/R-08-tablero-finales` | Mario |
