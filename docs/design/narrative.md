@@ -1,7 +1,7 @@
 # Historia — Umbral
 
 > Documento narrativo v1.1 · MVP de 25–35 minutos
-> **v1.1 (2026-12-08):** añade la progresión de realidad hacia lo surreal (viaje hacia la locura, pisos 1→5), el Vigía sugerido en el Piso 1 y la pareidolia de sombras en el Piso 2.
+> **v1.1 (2026-12-08):** añade la progresión de realidad hacia lo surreal (viaje hacia la locura, pisos 1→5), la deducción de cada palabra-pista y la pareidolia de sombras (falsas desde el Piso 1, con Sombras reales desde el Piso 2). Decisiones de propagación D-1 (Vigía real en la recepción del Piso 1) y D-3 (lámpara en el Piso 1): ver el [GDD](gdd.md).
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad narrativa.**
 > El título del juego y el nombre del edificio coinciden: **Umbral**.
 
@@ -38,20 +38,21 @@ La plaga surgió en el intervalo entre el encierro y el incendio. Las últimas l
 Las criaturas no son zombis ni enemigos militares. Son ecos de comportamientos de supervivencia.
 
 - **El Vigía:** figura lenta de silueta vertical que patrulla zonas iluminadas. Se detiene cuando ve a Daniel; seguir su línea de visión aumenta tensión y obliga a rodear o apagar la lámpara.
-- **La Sombra:** forma rápida y baja que reacciona a sonidos y a la lámpara. No se derrota de modo permanente; se la distrae, esquiva o bloquea con geometría.
+- **La Sombra:** forma rápida y baja que reacciona a sonidos y a la lámpara. No se derrota de modo permanente; se la distrae, esquiva o bloquea con geometría. Aparece desde el piso 2.
+- **Las sombras falsas:** proyecciones de objetos cotidianos que en la penumbra parecen figuras. No son criaturas y nunca dañan. Aparecen desde el piso 1; desde el piso 2, de lejos, se confunden con la Sombra.
 - **Ana / La Presencia:** aparece sólo en momentos narrativos. Jamás debe parecer una enemiga común. Sus intervenciones guían hacia la verdad y el final.
 
 ## Estructura por actos y pisos
 
 ### Acto I — El regreso
 
-**Piso 1: Lobby y administración.** *(Cotidiano, casi real.)* Daniel entra por el acceso principal y la puerta se cierra tras él. El vestíbulo invita a explorar varios detalles cotidianos (recepción, buzones, reloj parado, una radio con fecha imposible) de los que cosecha palabras para reconstruir lo ocurrido y fijar **NO**. Al abrir el cuarto técnico siente por primera vez al Vigía sin enfrentarlo de golpe: un eco, una luz que cede, una silueta fugaz que desaparece antes de que llegue.
+**Piso 1: Lobby y administración.** *(Cotidiano, casi real.)* Daniel entra por el acceso principal y la puerta se cierra tras él. El vestíbulo invita a explorar varios detalles cotidianos (recepción, buzones, reloj parado, una radio con fecha imposible) de los que cosecha palabras para reconstruir lo ocurrido y deducir **NO**. En la zona de espera encuentra una lámpara. El Vigía ocupa el área de recepción, donde está la llave de mantenimiento: es el primer encuentro, y el jugador aprende a observar y a evitar. En la penumbra, algunos objetos proyectan sombras que parecen figuras; ninguna es real todavía.
 
-**Piso 2: Apartamentos familiares.** *(Inquietante / pareidolia.)* En la penumbra, los muebles y abrigos proyectan sombras que parecen acechar —y entre ellas se esconden Sombras reales de las que sólo brillan los ojos. La lámpara desenmascara lo que realmente está ahí y revela marcas ocultas en las paredes, pero abusar de ella despierta y da forma a las Sombras. Daniel encuentra el mensaje de Irene dirigido a Ana y deduce **VUELVAS**.
+**Piso 2: Apartamentos familiares.** *(Inquietante / pareidolia.)* En la penumbra, los muebles y abrigos proyectan sombras que parecen acechar, y entre ellas se esconden Sombras reales que de lejos se confunden con ellas. La lámpara desenmascara lo que realmente está ahí y revela marcas ocultas en las paredes, pero abusar de ella despierta y da forma a las Sombras. Daniel encuentra el mensaje de Irene dirigido a Ana y deduce **VUELVAS**.
 
 ### Acto II — La contención
 
-**Piso 3: Lavandería y servicio.** *(Deformación espacial.)* Vapor, agua y maquinaria desproporcionada rompen la geometría del edificio. Daniel encuentra una tabla para cruzar un hueco imposible y una nota de Tomás: la puerta de servicio fue cerrada desde dentro. El Vigía aparece ahora en un corredor estrecho. La deducción fija **A**.
+**Piso 3: Lavandería y servicio.** *(Deformación espacial.)* Vapor, agua y maquinaria desproporcionada rompen la geometría del edificio. Daniel encuentra una tabla para cruzar un hueco imposible y una nota de Tomás: la puerta de servicio fue cerrada desde dentro. El Vigía vuelve, ahora en un corredor estrecho. La deducción fija **A**.
 
 **Piso 4: Planta quemada.** *(Surrealismo franco.)* La arquitectura se quiebra: entre habitaciones calcinadas brota un bosque de troncos carbonizados y objetos fuera de escala. El extintor abre paso por rutas calientes entre Sombras. Aquí Daniel ve el recuerdo sin filtro: Sergio le ordena bajar la reja mientras Ana le pide que abra la escalera de servicio. La deducción fija **CERRAR** y hace explícita su culpa.
 
