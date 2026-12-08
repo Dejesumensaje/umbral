@@ -1,6 +1,7 @@
 # Historia — Umbral
 
-> Documento narrativo v1.0 · MVP de 25–35 minutos
+> Documento narrativo v1.1 · MVP de 25–35 minutos
+> **v1.1 (2026-12-08):** añade la progresión de realidad hacia lo surreal (viaje hacia la locura, pisos 1→5), el Vigía sugerido en el Piso 1 y la pareidolia de sombras en el Piso 2.
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad narrativa.**
 > El título del juego y el nombre del edificio coinciden: **Umbral**.
 
@@ -12,7 +13,7 @@ Siete años después de un apagón, **Daniel Reyes** regresa a **Umbral**, el co
 
 **Tema central:** sobrevivir no siempre equivale a salvarse. Daniel debe elegir entre proteger la versión de sí mismo que logró escapar o aceptar su responsabilidad ante quienes dejó atrás.
 
-El tono es horror urbano íntimo: silencio eléctrico, luces de emergencia, vecinos ausentes y espacios cotidianos que conservan una memoria hostil. No hay gore gratuito; el miedo nace de la culpa, la luz insuficiente y la posibilidad de que Ana aún esté esperando.
+El tono es horror urbano íntimo que deriva progresivamente hacia lo surreal: empieza en espacios cotidianos reconocibles (silencio eléctrico, luces de emergencia, vecinos ausentes) y, a medida que Daniel sube y su negación se resquebraja, la arquitectura pierde la lógica física —pasillos imposibles, un bosque carbonizado dentro de la planta, objetos gigantes fuera de escala— convirtiendo el ascenso en un viaje literal hacia la locura y la culpa. No hay gore gratuito; el miedo nace de la imaginación, la luz insuficiente y la posibilidad de que Ana aún esté esperando.
 
 ## Trasfondo
 
@@ -44,19 +45,19 @@ Las criaturas no son zombis ni enemigos militares. Son ecos de comportamientos d
 
 ### Acto I — El regreso
 
-**Piso 1: Lobby y administración.** Daniel entra por el acceso principal y la puerta se cierra tras él. Una radio emite una fecha imposible. Recupera la llave de mantenimiento y la palabra **NO**. El Vigía ocupa el área de recepción; el jugador aprende a moverse, observar y usar interacción contextual.
+**Piso 1: Lobby y administración.** *(Cotidiano, casi real.)* Daniel entra por el acceso principal y la puerta se cierra tras él. El vestíbulo invita a explorar varios detalles cotidianos (recepción, buzones, reloj parado, una radio con fecha imposible) de los que cosecha palabras para reconstruir lo ocurrido y fijar **NO**. Al abrir el cuarto técnico siente por primera vez al Vigía sin enfrentarlo de golpe: un eco, una luz que cede, una silueta fugaz que desaparece antes de que llegue.
 
-**Piso 2: Apartamentos familiares.** La luz normal oculta marcas en las paredes; la lámpara las revela. Daniel encuentra un mensaje de Irene dirigido a Ana: «No vuelvas por la escalera.» Recoge **VUELVAS**. La Sombra introduce el coste de usar luz y sonido.
+**Piso 2: Apartamentos familiares.** *(Inquietante / pareidolia.)* En la penumbra, los muebles y abrigos proyectan sombras que parecen acechar —y entre ellas se esconden Sombras reales de las que sólo brillan los ojos. La lámpara desenmascara lo que realmente está ahí y revela marcas ocultas en las paredes, pero abusar de ella despierta y da forma a las Sombras. Daniel encuentra el mensaje de Irene dirigido a Ana y deduce **VUELVAS**.
 
 ### Acto II — La contención
 
-**Piso 3: Lavandería y servicio.** Vapor, agua y maquinaria separan las rutas. Daniel encuentra una tabla que permite cruzar un hueco y una nota de Tomás: la puerta de servicio fue cerrada desde dentro. La palabra **A** une los fragmentos pero todavía no los explica.
+**Piso 3: Lavandería y servicio.** *(Deformación espacial.)* Vapor, agua y maquinaria desproporcionada rompen la geometría del edificio. Daniel encuentra una tabla para cruzar un hueco imposible y una nota de Tomás: la puerta de servicio fue cerrada desde dentro. El Vigía aparece ahora en un corredor estrecho. La deducción fija **A**.
 
-**Piso 4: Planta quemada.** El extintor permite atravesar un pasillo en llamas. Aquí Daniel ve el recuerdo sin filtro: Sergio le ordena bajar la reja mientras Ana le pide que abra la escalera de servicio. La palabra **CERRAR** hace explícita su culpa.
+**Piso 4: Planta quemada.** *(Surrealismo franco.)* La arquitectura se quiebra: entre habitaciones calcinadas brota un bosque de troncos carbonizados y objetos fuera de escala. El extintor abre paso por rutas calientes entre Sombras. Aquí Daniel ve el recuerdo sin filtro: Sergio le ordena bajar la reja mientras Ana le pide que abra la escalera de servicio. La deducción fija **CERRAR** y hace explícita su culpa.
 
 ### Acto III — La decisión
 
-**Piso 5: Azotea y antenas.** La última palabra, **LA PUERTA**, completa el mensaje: *«NO VUELVAS A CERRAR LA PUERTA.»* Ana se manifiesta para revelar que no sobrevivió al incendio, pero dejó activado el sistema de emergencia para que los nombres de los residentes pudieran salir del edificio. Daniel debe elegir entre activar la antena y transmitir el registro o destruirlo y escapar.
+**Piso 5: Azotea y antenas.** *(Onírico / memoria abierta.)* El edificio ya no finge ser un bloque de pisos: horizonte imposible, viento y una antena monumental fuera de escala. La última palabra, **LA PUERTA**, completa el tablero: *«NO VUELVAS A CERRAR LA PUERTA.»* Ana se manifiesta para revelar que no sobrevivió al incendio, pero dejó activado el sistema de emergencia para que los nombres de los residentes pudieran salir del edificio. Daniel debe elegir entre activar la antena y transmitir el registro o destruirlo y escapar.
 
 ## Finales
 

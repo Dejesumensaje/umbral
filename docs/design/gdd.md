@@ -1,6 +1,7 @@
 # GDD — Umbral
 
-> Documento de diseño de juego v1.0 · Navegador · Fable 5.2 · Móvil horizontal primero
+> Documento de diseño de juego v1.1 · Navegador · Fable 5.2 · Móvil horizontal primero
+> **v1.1 (2026-12-08):** añade mecánica de interacción y deducción por banco de palabras (estilo *The Case of the Golden Idol* ligero), Piso 1 centrado en exploración y presencia sugerida del Vigía, pareidolia y coste de luz ↔ sombras en la lámpara (Piso 2), y gradiente espacial de realidad hacia lo surreal (pisos 1→5).
 > «Fable 5.2» es Claude Fable 5.2, el agente de IA que construye el juego; el stack es TypeScript + Vite + PixiJS ([ADR-001](../adr/ADR-001-stack-y-renderer.md)).
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad del diseño jugable.**
 > Si el harness ([../harness.md](../harness.md)) contradice este documento en reglas de juego, gana este documento.
@@ -50,19 +51,23 @@ Observar → explorar → detectar bloqueo/amenaza → conseguir o usar objeto
 - La cámara sigue a Daniel dentro de una sala y se detiene en sus límites. No hay corte brusco al cruzar una puerta; las transiciones entre pisos usan fundido breve.
 - Si Daniel queda atrapado por un error, el menú ofrece «Volver al último punto seguro».
 
-### 4.2 Interacción contextual
+### 4.2 Interacción contextual y cosecha de pistas
+
+La interacción es el motor de exploración del juego: cada piso incluye varios elementos cotidianos inspeccionables (buzones, radios, relojes, notas, archivos, objetos personales) que invitan a observar el espacio antes de apresurarse a la salida.
 
 Un interactuable tiene: `id`, `tipo`, `posición`, `rango`, `requisito`, `estado` y `resultado`.
 
-Prioridad de interacción: salida/puerta requerida → objeto de misión → palabra → nota → decoración. Sólo se muestra una acción principal a la vez.
+Prioridad de interacción: salida/puerta requerida → objeto de misión → pista/deducción → nota → decoración. Sólo se muestra una acción principal a la vez.
 
 | Tipo | Ejemplos | Resultado |
 |---|---|---|
-| Recogible | llave, tabla, palabra | Añade item/registro y emite evento |
+| Inspección / lectura | nota, radio, buzones, reloj, archivo | Muestra detalle breve (sin repetir lo obvio) y **cosecha palabras** al banco de la bitácora |
+| Recogible | llave, lámpara, tabla, extintor | Añade objeto al inventario y emite evento |
 | Bloqueo | puerta, fuego, hueco | Comprueba requisito y abre/cambia ruta |
-| Lectura | nota, radio, mural | Muestra texto breve y registra pista |
-| Transición | escalera, puerta de piso | Valida progreso y carga destino |
-| Punto seguro | descansillo iluminado | Actualiza reinicio de sesión |
+| Transición | escalera, puerta de piso | Valida progreso (incl. deducción del piso) y carga destino |
+| Punto seguro | descansillo iluminado | Actualiza reinicio de sesión y recarga defensa |
+
+**Cosecha de palabras:** al examinar pistas del entorno, las palabras clave resaltadas pasan automáticamente al **banco de palabras** de la bitácora. Explorar más allá de la ruta mínima entrega contexto y vocabulario para deducir qué ocurrió en ese piso.
 
 ### 4.3 Inventario y objetos
 
@@ -71,18 +76,19 @@ El inventario tiene cuatro espacios visibles, sin reorganización manual. Los ob
 | Objeto | Piso | Uso | Restricción |
 |---|---|---|---|
 | Llave de mantenimiento | 1 | Abre cuarto técnico/puerta marcada | Un solo destino |
-| Lámpara | 2 | Revela marcas y rutas ocultas | Atrae a la Sombra; interruptor libre |
+| Lámpara | 2 | Desenmascara sombras falsas (pareidolia) y revela marcas/rutas ocultas | Usarla de más despierta y da forma a las Sombras reales; interruptor libre |
 | Tabla | 3 | Cubre un hueco marcado | Uso único, ruta definida |
 | Extintor | 4 | Apaga un foco de fuego | Carga para un obstáculo obligatorio |
 
 La defensa es una herramienta improvisada con **dos usos por punto seguro**. Sólo empuja/interrumpe; no convierte el juego en combate.
 
-### 4.4 Luz y legibilidad
+### 4.4 Luz, pareidolia y legibilidad
 
-- Luz ambiental mínima: el jugador siempre distingue a Daniel, las colisiones próximas y el punto de interacción seleccionado.
-- Lámpara: cono suave delante de Daniel que revela marcas y puede alertar a la Sombra.
-- Parpadeo: máximo 1–2 segundos; nunca coincide con un input crítico o una transición.
-- Accesibilidad: `Reducir parpadeo` reemplaza variaciones bruscas por transiciones lentas; contraste de interactuables configurable.
+- **Oscuridad con propósito:** sin lámpara, la luz ambiental mínima deja distinguir a Daniel, las colisiones inmediatas y el interactuable seleccionado, pero mantiene el resto del espacio en penumbra suficiente para que la lámpara sea valiosa y la imaginación trabaje.
+- **Pareidolia (desde el piso 2):** en penumbra, ciertos objetos cotidianos (percheros, cajas, mobiliario) proyectan sombras que simulan siluetas hostiles; al mismo tiempo, una Sombra real puede confundirse con ellas (delatada sólo por sus ojos en la oscuridad).
+- **Lámpara con coste cualitativo:** encenderla (`F`) desenmascara qué es real y revela marcas ocultas, pero **cuanto más tiempo permanece encendida, más forma y presencia cobran las Sombras reales** (obligando a usarla en pulsos tácticos y apagarla para que pierdan rastro y se disipen).
+- **Parpadeo:** máximo 1–2 segundos; nunca coincide con un input crítico o una transición.
+- **Accesibilidad:** `Reducir parpadeo` reemplaza variaciones bruscas por transiciones lentas; contraste de interactuables configurable.
 
 ### 4.5 Amenazas
 
@@ -94,23 +100,27 @@ La defensa es una herramienta improvisada con **dos usos por punto seguro**. Só
 
 No hay barras de vida enemigas ni eliminación permanente. Antes de cada encuentro, la sala ofrece al menos una ruta de escape legible.
 
-### 4.6 Palabras-pista y tablero
+### 4.6 Banco de palabras, deducción por piso y tablero final
 
-Las palabras son objetos narrativos obligatorios, no texto libre. Al recoger una, aparece durante 1,5 s, se añade al tablero y actualiza una frase incompleta. El tablero final ordena: **NO / VUELVAS / A / CERRAR / LA PUERTA**.
+Inspirado en *The Case of the Golden Idol* (en versión compacta para una sesión de 25–35 min), las palabras no se recogen como monedas sueltas flotando en el suelo: **se cosechan al inspeccionar pistas del entorno** y se usan para deducir qué ocurrió.
 
-En el piso 5, el jugador arrastra/toca las cinco fichas para ordenarlas. Se aceptan sólo posiciones correctas; una pista visual sutil permite evitar ensayo sin fin. El orden correcto desbloquea la elección final.
+- **Micro-deducción por piso (pisos 1–4):** la bitácora presenta una frase corta con 2–3 huecos sobre el incidente de ese piso. El jugador encaja palabras de su banco.
+  - **Validación sin ensayo ciego:** si está completa y correcta, se fija y revela la **palabra-pista del piso** (`NO`, `VUELVAS`, `A`, `CERRAR`). Si falla sólo **1 hueco**, el tablero indica «Cerca» sin señalar cuál; con 2+ fallos no da pista.
+- **Tablero final (piso 5):** al recuperar `LA PUERTA`, el jugador ordena las cinco palabras-pista acumuladas en la antena: **NO / VUELVAS / A / CERRAR / LA PUERTA**. El orden correcto desbloquea la elección final.
 
-## 5. Escenarios y progresión
+## 5. Escenarios, progresión y deriva hacia lo surreal
 
-| Piso | Objetivo jugable | Diseño espacial | Amenaza | Recompensa |
+El edificio acompaña el deterioro mental de Daniel: **cada piso se aleja un poco más de la realidad cotidiana hacia un viaje surrealista**, pasando de un vestíbulo reconocible a espacios imposibles (geometrías deformadas, un bosque interior, objetos fuera de escala).
+
+| Piso | Objetivo jugable | Diseño espacial y grado de realidad | Amenaza | Recompensa |
 |---|---|---|---|---|
-| 1. Lobby | Abrir acceso a escalera | Sala central, recepción y cuarto técnico | Vigía | Llave + `NO` |
-| 2. Apartamentos | Seguir marcas reveladas | Pasillo longitudinal con desvíos cortos | Sombra | Lámpara + `VUELVAS` |
-| 3. Servicio | Cruzar zona inundada | Máquinas, vapor, hueco y atajo | Vigía en corredor estrecho | Tabla + `A` |
-| 4. Planta quemada | Apagar foco de fuego | Habitaciones dañadas, rutas calientes | Fuego + Sombra | Extintor + `CERRAR` |
-| 5. Azotea | Armar mensaje y decidir | Espacio abierto, antena y salida | Presencia de Ana | `LA PUERTA` + final |
+| 1. Lobby | Explorar, aprender controles, abrir cuarto técnico y deducir el incidente | **Cotidiano, casi real.** Sala central, recepción, varios interactuables (buzones, radio, reloj, notas) y cuarto técnico. Sin lámpara aún | **Vigía sugerido** (ecos, parpadeo o silueta fugaz al abrir el cuarto técnico; el terror nace de la imaginación) | Llave + deducción → `NO` |
+| 2. Apartamentos | Desenmascarar sombras y seguir marcas ocultas con la lámpara | **Inquietante / pareidolia.** Pasillo longitudinal con desvíos cortos; objetos cotidianos proyectan siluetas engañosas | **Sombra** (reacciona y cobra forma con el abuso de la lámpara; sólo se ven sus ojos en la oscuridad) | Lámpara + deducción → `VUELVAS` |
+| 3. Servicio | Cruzar zona inundada y arquitectura contradictoria | **Deformación espacial.** Máquinas sobredimensionadas, vapor, hueco, atajo y puertas que no encajan con el plano real | Vigía en corredor estrecho | Tabla + deducción → `A` |
+| 4. Planta quemada | Apagar foco de fuego y enfrentar el recuerdo | **Surrealismo franco.** Habitaciones calcinadas invadidas por un bosque carbonizado, muebles gigantes/fuera de escala y rutas calientes | Fuego + Sombra | Extintor + deducción → `CERRAR` |
+| 5. Azotea | Armar mensaje completo y decidir | **Onírico / memoria abierta.** Espacio abierto imposible, antena monumental, horizonte fuera de escala y salida | Presencia de Ana (nunca enemiga) | `LA PUERTA` + final |
 
-Cada piso debe introducir: una lectura visual propia, una interacción principal y una pieza narrativa. No repetir la misma geometría ni usar un enemigo sin enseñar una nueva decisión.
+Cada piso debe introducir: una lectura visual propia, un escalón más en la deriva hacia lo surreal, una interacción principal y una pieza de deducción. No repetir la misma geometría ni usar un enemigo sin enseñar una nueva decisión.
 
 ## 6. Casos de uso prioritarios
 
