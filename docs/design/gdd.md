@@ -76,7 +76,7 @@ El inventario tiene cuatro espacios visibles, sin reorganización manual. Los ob
 | Objeto | Piso | Uso | Restricción |
 |---|---|---|---|
 | Llave de mantenimiento | 1 | Abre cuarto técnico/puerta marcada | Un solo destino |
-| Lámpara | 2 | Desenmascara sombras falsas (pareidolia) y revela marcas/rutas ocultas | Usarla de más despierta y da forma a las Sombras reales; interruptor libre |
+| Lámpara | 1 | Piso 1: alumbra sin coste para aprender a moverse con ella. Desde el piso 2: desenmascara sombras falsas (pareidolia) y revela marcas/rutas ocultas | Interruptor libre. Desde el piso 2, usarla de más despierta y da forma a las Sombras reales |
 | Tabla | 3 | Cubre un hueco marcado | Uso único, ruta definida |
 | Extintor | 4 | Apaga un foco de fuego | Carga para un obstáculo obligatorio |
 
@@ -86,7 +86,7 @@ La defensa es una herramienta improvisada con **dos usos por punto seguro**. Só
 
 - **Oscuridad con propósito:** sin lámpara, la luz ambiental mínima deja distinguir a Daniel, las colisiones inmediatas y el interactuable seleccionado, pero mantiene el resto del espacio en penumbra suficiente para que la lámpara sea valiosa y la imaginación trabaje.
 - **Pareidolia (desde el piso 2):** en penumbra, ciertos objetos cotidianos (percheros, cajas, mobiliario) proyectan sombras que simulan siluetas hostiles; al mismo tiempo, una Sombra real puede confundirse con ellas (delatada sólo por sus ojos en la oscuridad).
-- **Lámpara con coste cualitativo:** encenderla (`F`) desenmascara qué es real y revela marcas ocultas, pero **cuanto más tiempo permanece encendida, más forma y presencia cobran las Sombras reales** (obligando a usarla en pulsos tácticos y apagarla para que pierdan rastro y se disipen).
+- **Lámpara con coste cualitativo (desde el piso 2; en el piso 1 no hay Sombras):** encenderla (`F`) desenmascara qué es real y revela marcas ocultas, pero **cuanto más tiempo permanece encendida, más forma y presencia cobran las Sombras reales** (obligando a usarla en pulsos tácticos y apagarla para que pierdan rastro y se disipen).
 - **Parpadeo:** máximo 1–2 segundos; nunca coincide con un input crítico o una transición.
 - **Accesibilidad:** `Reducir parpadeo` reemplaza variaciones bruscas por transiciones lentas; contraste de interactuables configurable.
 
@@ -114,8 +114,8 @@ El edificio acompaña el deterioro mental de Daniel: **cada piso se aleja un poc
 
 | Piso | Objetivo jugable | Diseño espacial y grado de realidad | Amenaza | Recompensa |
 |---|---|---|---|---|
-| 1. Lobby | Explorar, aprender controles, abrir cuarto técnico y deducir el incidente | **Cotidiano, casi real.** Sala central, recepción, varios interactuables (buzones, radio, reloj, notas) y cuarto técnico. Sin lámpara aún | **Vigía sugerido** (ecos, parpadeo o silueta fugaz al abrir el cuarto técnico; el terror nace de la imaginación) | Llave + deducción → `NO` |
-| 2. Apartamentos | Desenmascarar sombras y seguir marcas ocultas con la lámpara | **Inquietante / pareidolia.** Pasillo longitudinal con desvíos cortos; objetos cotidianos proyectan siluetas engañosas | **Sombra** (reacciona y cobra forma con el abuso de la lámpara; sólo se ven sus ojos en la oscuridad) | Lámpara + deducción → `VUELVAS` |
+| 1. Lobby | Explorar, aprender controles, abrir cuarto técnico y deducir el incidente | **Cotidiano, casi real.** Sala central, recepción, varios interactuables (buzones, radio, reloj, notas) y cuarto técnico. La lámpara está en la mesa baja de la zona de espera: se aprende a usarla sin coste | **Vigía sugerido** (ecos, parpadeo o silueta fugaz al abrir el cuarto técnico; el terror nace de la imaginación) | Lámpara + llave + deducción → `NO` |
+| 2. Apartamentos | Desenmascarar sombras y seguir marcas ocultas con la lámpara | **Inquietante / pareidolia.** Pasillo longitudinal con desvíos cortos; objetos cotidianos proyectan siluetas engañosas | **Sombra** (reacciona y cobra forma con el abuso de la lámpara; sólo se ven sus ojos en la oscuridad) | Deducción → `VUELVAS` |
 | 3. Servicio | Cruzar zona inundada y arquitectura contradictoria | **Deformación espacial.** Máquinas sobredimensionadas, vapor, hueco, atajo y puertas que no encajan con el plano real | Vigía en corredor estrecho | Tabla + deducción → `A` |
 | 4. Planta quemada | Apagar foco de fuego y enfrentar el recuerdo | **Surrealismo franco.** Habitaciones calcinadas invadidas por un bosque carbonizado, muebles gigantes/fuera de escala y rutas calientes | Fuego + Sombra | Extintor + deducción → `CERRAR` |
 | 5. Azotea | Armar mensaje completo y decidir | **Onírico / memoria abierta.** Espacio abierto imposible, antena monumental, horizonte fuera de escala y salida | Presencia de Ana (nunca enemiga) | `LA PUERTA` + final |
