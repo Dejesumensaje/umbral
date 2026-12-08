@@ -1,10 +1,10 @@
 # Umbral — Harness de arranque
 
-> **Estado:** v0.4 (integra el harness v0.3 con el título fijado *Umbral*)
+> **Estado:** v0.6 (propagación del GDD v1.1: deducción, pareidolia y deriva surreal; modo ligero de la v0.5 para R-02…R-08)
 > **Plataforma inicial:** navegador, móvil en horizontal primero; teclado en escritorio
 > **Agente de construcción:** Claude Fable 5.2 (modelo de IA que escribe el código; *no* es el lenguaje ni el compilador)
 > **Stack técnico:** TypeScript (modo estricto) + Vite + PixiJS como renderer 2D; Vitest para pruebas; publicación continua en Netlify; código y trazabilidad en GitHub ([ADR-001](adr/ADR-001-stack-y-renderer.md))
-> **Modo de trabajo:** Spec-Driven Development (SDD) con *receipts* pequeñas, independientes y verificables
+> **Modo de trabajo:** Spec-Driven Development (SDD) con *receipts* pequeñas, independientes y verificables. Durante R-02…R-08 rige el **modo ligero** (§10): la PR es el receipt
 
 ## 0. Fuentes de verdad y precedencia
 
@@ -21,6 +21,28 @@
 
 ### Historial de cambios
 
+**v0.6 — propagación del GDD v1.1 (2026-12-08)**
+- El GDD y la narrativa v1.1 (deducción por banco de palabras, pareidolia y deriva de lo real a lo surreal) se aplican, con las decisiones de propagación **V11-D1…V11-D6** registradas en la cabecera del [GDD](design/gdd.md).
+- **V11-D1:** el Vigía del piso 1 es un encuentro real en recepción; en el piso 1 sólo hay sombras falsas, que nunca causan derrota; la Sombra real aparece desde el piso 2.
+- **V11-D2:** CU-03 pasa a «Deducir una palabra»; CU-05, CU-07 y CU-08, el bucle (§6) y la premisa (§2) usan el modelo de deducción.
+- **V11-D3:** la lámpara pasa al piso 1 (R-04); el objeto del piso 2 queda pendiente de diseño (§5).
+- **V11-D4:** un único componente de deducción para los pisos 1–4 y el tablero final. Es un aumento de alcance aceptado y explícito (§3); se reparte en el backlog (§11) y no se escribe contenido de deducción de otros pisos hasta que la del piso 1 funcione de principio a fin en la preview.
+- **V11-D5:** regla de legibilidad de la Sombra frente a las falsas a 3 tiles o menos, con criterio en el plan de validación (§12).
+- **V11-D6:** en la prosa del GDD y de la narrativa, las acciones se nombran por su verbo, no por su tecla.
+- **V11-D7:** en el piso 1 la lámpara no afecta al Vigía; desde el piso 3, encendida lo atrae (R-07).
+- **V11-D8:** el piso 5 tiene su micro-deducción, que entrega `LA PUERTA`: las cinco palabras se deducen (R-08).
+- **V11-D9:** cada deducción declara su umbral de «Cerca» en los datos: 1 hueco en los pisos, 2 en el tablero final (un intercambio). Mismo componente (R-04).
+- **V11-D10:** la Sombra real nunca está quieta del todo a 3 tiles o menos y tiene ojos como señal extra (R-06).
+- **V11-D11:** la prueba de V11-D5 se reparte: R-05 prueba las sombras falsas y la ruta de escape; R-06, la distinción entre la Sombra real y las falsas.
+- Las decisiones de propagación se llaman `V11-D…` para no confundirlas con la serie `D-01…` de las revisiones G0.
+
+**v0.5**
+- **Jugable primero, pulido después:** se suspenden las rondas de pulido visual fino y el panel de críticos múltiples hasta completar el vertical slice jugable del Piso 1 (movimiento, interacción, llave, bloqueo, palabra `NO`, Vigía y escalera). Pisos 2–5 se prueban con placeholders antes de producir arte definitivo.
+- **Gates ligeros durante R-02…R-08:** se comprimen en 2 pasos (checklist de 5–10 líneas antes de codear; CI verde + prueba humana de 2–5 min del otro para fusionar). **La PR es el receipt:** su descripción lleva el checklist y la prueba humana, y al fusionarse la receipt queda cerrada en STATUS. El receipt formal completo y las auditorías duras (contraste, FPS, licencias) se reservan para **R-09 (pase de lanzamiento)**.
+- **Transición:** R-01 se cierra en modo completo (su receipt ya está escrito); R-02 y R-03, en modo ligero (§10).
+- **Ramas cortas y merge rápido:** máximo 1 rama de código o contenido (`feat/`, `visual/`) activa por persona, vida ≤ 1 día, sin acumular PRs en borrador de decenas de commits. Las ramas `docs/` no cuentan.
+- **Contexto mínimo para agentes:** cada sesión lee `AGENTS.md`, el checklist de la tarea, los archivos que toca y la sección del GDD que cite; no se obliga a releer toda la documentación en cada turno.
+
 **v0.4**
 - Título fijado: ***Umbral*** (mismo nombre que el edificio). *Donde Mueren las Luces* y los demás títulos explorados quedan archivados en `design/narrative.md` y no se usan en código, UI ni assets.
 - MVP con **dos finales** (Revelar / Callar), según GDD CU-09 y la historia.
@@ -35,9 +57,9 @@
 
 ## 1. Cómo usar este harness
 
-Antes de construir una función se redacta una spec corta; después se implementa sólo lo especificado y se adjunta un **receipt** que permite comprobar el resultado sin interpretar intenciones.
+Antes de construir una función se fija su alcance por escrito; después se implementa sólo eso y se deja un **receipt** que permite comprobar el resultado sin interpretar intenciones. En modo ligero (R-02…R-08) el alcance es un checklist de 5–10 líneas y el receipt es la propia PR; en modo completo, una spec con G0 y `docs/receipts/R-XX/receipt.md` (§10).
 
-El objetivo no es producir todo el juego de una vez, sino alcanzar, una a una, pruebas jugables pequeñas: moverse en una habitación, recoger una palabra, encender una lámpara, cruzar un obstáculo, sobrevivir a una criatura y conectar cinco pisos. Cada receipt cerrada deja una versión que se puede ejecutar, revisar y revertir.
+El objetivo no es producir todo el juego de una vez, sino alcanzar, una a una, pruebas jugables pequeñas: moverse en una habitación, deducir una palabra, encender una lámpara, cruzar un obstáculo, sobrevivir a una criatura y conectar cinco pisos. Cada receipt cerrada deja una versión que se puede ejecutar, revisar y revertir.
 
 ### Prompt de inicio para el equipo/agentes
 
@@ -48,13 +70,14 @@ escena distinta, oscura y opresiva, con distribución, decoración, peligro y ri
 
 La exploración combina: (1) desplazamiento sencillo, (2) interacción contextual,
 (3) objetos de supervivencia y de progreso —llave, lámpara, tabla, extintor—,
-(4) criaturas que se evitan o se empujan, nunca se matan, y (5) palabras-pista que se
-ordenan para resolver el misterio del edificio. La luz es un recurso de lectura y
+(4) criaturas que se evitan o se empujan, nunca se matan, y (5) palabras que se cosechan
+al inspeccionar, se usan para deducir qué ocurrió en cada piso y se ordenan al final para
+resolver el misterio del edificio. La luz es un recurso de lectura y
 tensión: zonas oscuras, parpadeos y siluetas, nunca una excusa para volver ilegible la acción.
 
-Trabaja con Spec-Driven Development. No inicies una función sin una spec aprobable; no
-des por terminada una función sin un receipt pequeño y reproducible. Mantén el juego
-jugable en cada integración.
+Trabaja con Spec-Driven Development. No inicies una función sin un alcance escrito (checklist
+o spec); no des por terminada una función sin evidencia reproducible en su PR. Mantén el
+juego jugable en cada integración.
 
 Optimiza primero para móvil horizontal con controles táctiles, y ofrece teclado en
 escritorio. Implementa en TypeScript estricto con Vite y PixiJS; la lógica de juego vive
@@ -74,12 +97,13 @@ otra persona o de otra sesión de agente que no haya escrito ese código.
 
 ### Reglas para el agente constructor (Claude Fable 5.2)
 
-- Trabaja **una receipt por sesión/rama**; lee primero su spec, el GDD y los ADR vigentes.
-- No amplía alcance: lo que no esté en la spec va a «Decisiones/seguimiento» del receipt.
-- No se autoaprueba: el gate G3 lo cierra una persona o una sesión de revisión independiente.
+- Trabaja **una tarea pequeña por rama** (vida ≤ 1 día). Una receipt grande (R-04, R-05…) se reparte en varias tareas y PR; la receipt se cierra con la PR que completa su resultado verificable (§11).
+- **Contexto mínimo:** lee siempre `AGENTS.md` (reglas no negociables), el checklist de la tarea, los 2–3 archivos que va a tocar y la sección del GDD que el checklist cite; el resto del GDD y los ADR sólo si hay duda de diseño o contrato.
+- No amplía alcance: lo que no esté en el checklist se anota para la siguiente PR.
+- No se autoaprueba: la otra persona prueba el cambio en navegador/preview y aprueba el merge.
 - No añade dependencias fuera de las del ADR-001 sin un ADR nuevo.
 - Todo valor numérico de juego (velocidades, rangos, cargas, tiempos) va en `content/balance/`, nunca dentro del código.
-- Si falta un dato o hay contradicción, se detiene y lo pregunta en el PR; no inventa el valor.
+- Si falta un dato o hay contradicción, se detiene y lo pregunta en la PR; no inventa el valor.
 
 ## 2. Visión y pilares
 
@@ -93,7 +117,7 @@ otra persona o de otra sesión de agente que no haya escrito ese código.
 
 ### Premisa jugable
 
-Daniel recorre un edificio que parece recordar a quienes vivieron allí. Para salir, debe reconstruir una frase a partir de **palabras-pista** encontradas en apartamentos, pasillos y zonas clausuradas. Cada palabra añade significado narrativo y, cuando corresponde, abre una interacción concreta. El inventario no es acumulación: cada objeto responde a un problema espacial o de supervivencia visible.
+Daniel recorre un edificio que parece recordar a quienes vivieron allí. Para salir, debe reconstruir una frase a partir de **palabras-pista**: en cada piso inspecciona lo cotidiano, cosecha palabras y con ellas deduce qué ocurrió; la deducción correcta entrega la palabra-pista del piso (GDD §4.6). Cada palabra añade significado narrativo y, cuando corresponde, abre una interacción concreta. El inventario no es acumulación: cada objeto responde a un problema espacial o de supervivencia visible.
 
 ### Pilares innegociables
 
@@ -114,9 +138,9 @@ Píxel de contorno oscuro, figuras compactas, materialidad industrial/urbana y p
 | Un edificio de 5 pisos conectados | Mundo abierto, generación procedural o múltiples edificios |
 | Movimiento 8 direcciones y colisión | Saltos, plataformas o árbol de habilidades |
 | Interacción contextual, inventario de 4 espacios | Crafteo libre, economía y peso de inventario |
-| 4 objetos: llave, lámpara, tabla, extintor | Decenas de consumibles o combinaciones complejas |
-| Vigía y Sombra, esquivar y una defensa de 2 usos por punto seguro | IA de escuadrón, jefes complejos o arsenal |
-| Palabras-pista y tablero de misterio | Diálogos ramificados extensos/voz |
+| 4 objetos: llave, lámpara, tabla, extintor (el objeto del piso 2 está pendiente de diseño, §5) | Decenas de consumibles o combinaciones complejas |
+| Vigía y Sombra, sombras falsas sin derrota, esquivar y una defensa de 2 usos por punto seguro | IA de escuadrón, jefes complejos o arsenal |
+| Banco de palabras, una micro-deducción por piso (1–5) y tablero final, con **un único componente** de deducción (GDD §4.6). Aumento de alcance aceptado en la v1.1 | Diálogos ramificados extensos/voz; componentes de puzle distintos por piso; texto tecleado |
 | Táctil horizontal + teclado; guardado local mínimo | Multijugador, guardado en nube, mandos (gamepad) en v1 |
 | Una ruta crítica, dos finales y reinicio en punto seguro | Varias campañas, New Game+ o logros |
 
@@ -134,8 +158,10 @@ Píxel de contorno oscuro, figuras compactas, materialidad industrial/urbana y p
 | Stack | TypeScript estricto + Vite + PixiJS + Vitest; Netlify; GitHub. Versiones exactas fijadas en ADR-001 durante R-01 | Harness v0.3, ADR-001 |
 | Duración | Una sesión de 25–35 min | GDD §1 |
 | Defensa | Empuje/interrupción con `Q` o botón secundario; 2 usos por punto seguro; no mata | GDD §3, §4.3 |
-| Lámpara | Interruptor libre con `F` o botón contextual; atrae a la Sombra | GDD §3, §4.3 |
-| Palabras | Tablero de fichas, no se teclean; frase `NO VUELVAS A CERRAR LA PUERTA` | GDD §4.6 |
+| Lámpara | Se obtiene en el piso 1, sobre una mesa baja propia; interruptor libre. En el piso 1 no tiene coste; desde el piso 2 desenmascara sombras falsas y da forma a las Sombras reales si se abusa de ella. Desde el piso 3, encendida atrae al Vigía; en el piso 1 no le afecta | GDD §3, §4.3, §4.4, §4.5 (V11-D3, V11-D7) |
+| Palabras | Se cosechan al inspeccionar y se deducen: una micro-deducción por piso (1–5; la del piso 5 entrega `LA PUERTA`) y un tablero final con el mismo componente; umbral de «Cerca» por deducción en los datos (tocar ficha → tocar hueco; arrastrar opcional; nada se teclea); frase `NO VUELVAS A CERRAR LA PUERTA` | GDD §4.6, CU-03, CU-08 (V11-D2, V11-D4) |
+| Vigía del piso 1 | Encuentro real en recepción, con la patrulla de `floors/piso-1-lobby.md` §7; primer encuentro de evasión | GDD §4.5, CU-06 (V11-D1) |
+| Pareidolia y Sombra | Piso 1: sólo sombras falsas, sin derrota. Desde el piso 2, Sombra real; a 3 tiles o menos se distingue siempre de una falsa por silueta y movimiento: nunca está quieta del todo y tiene ojos como señal extra | GDD §4.4, §4.5 (V11-D1, V11-D5, V11-D10) |
 | Finales | Dos: `Transmitir` (Revelar) y `Destruir registro` (Callar) | GDD CU-09, historia |
 | Guardado | Local mínimo (`localStorage`): último punto seguro, palabras y objetos, para `Continuar` (CU-01). Sin nube | GDD CU-01 |
 | Idioma | Español para el MVP; los textos van en `content/` para traducir después | Harness v0.3 |
@@ -153,27 +179,31 @@ No bloquean el armazón; se confirman antes de la receipt indicada.
 | La defensa no ocupa espacio de inventario; llave y tabla se consumen al usarse | R-04 | Confirmar que nunca hay más de 4 objetos a la vez |
 | Audio original mínimo o con licencia clara | R-05 | Fuente/licencias de SFX y música |
 | La Sombra no reacciona a la luz del fuego del piso 4 | R-07 | Decidir si el fuego la atrae |
+| — | R-04 | Componente de deducción: cuándo se valida, si un hueco vacío cuenta como fallo, qué pasa con las fichas tras un fallo, cómo se retira una ficha, si una palabra cabe en varios huecos y si hay palabras que no encajan (GDD §4.6) |
+| — | R-04 | Contenido de la deducción del piso 1 y pistas que cosechan sus palabras (`floors/piso-1-lobby.md` P1-20, P1-21) |
+| — | R-04 | ¿La escalera del piso 1 exige llevar la lámpara? (P1-19) |
+| — | R-06 | Objeto del piso 2 (la lámpara pasó al piso 1) |
 
 **Preguntas para después del arranque:** grado de violencia, licencias de referencias visuales, analítica/cookies y dominio de Netlify. No bloquean R-01 a R-03.
 
 ## 5. Pisos (resumen)
 
-Detalle jugable en [design/gdd.md §5](design/gdd.md#5-escenarios-y-progresión) y narrativo en [design/narrative.md](design/narrative.md#estructura-por-actos-y-pisos).
+Detalle jugable en [design/gdd.md §5](design/gdd.md#5-escenarios-progresión-y-deriva-hacia-lo-surreal) y narrativo en [design/narrative.md](design/narrative.md#estructura-por-actos-y-pisos).
 
 | Piso | Atmósfera y distribución | Objeto | Palabra / verdad | Amenaza |
 |---|---|---|---|---|
-| 1. Lobby y administración | Luz de emergencia; sala central, recepción, cuarto técnico | Llave de mantenimiento | **NO** · una radio emite una fecha imposible | Vigía en recepción |
-| 2. Apartamentos familiares | Pasillo longitudinal, puertas entreabiertas, TV estática | Lámpara | **VUELVAS** · nota de Irene a Ana | Sombra |
-| 3. Lavandería y servicio | Máquinas, vapor, suelo anegado, hueco y atajo | Tabla | **A** · la puerta de servicio se cerró desde dentro | Vigía en corredor estrecho |
-| 4. Planta quemada | Habitaciones ennegrecidas, rutas calientes | Extintor | **CERRAR** · recuerdo de Sergio y Ana | Fuego + Sombra |
-| 5. Azotea y antenas | Espacio abierto, viento, antena, salida | — | **LA PUERTA** · Ana revela la verdad | Presencia de Ana (no enemiga) |
+| 1. Lobby y administración | Cotidiano, casi real. Luz de emergencia; sala central, recepción, cuarto técnico | Lámpara y llave de mantenimiento | **NO** (deducida) · una radio emite una fecha imposible | Vigía en recepción (encuentro real) · sombras falsas sin derrota |
+| 2. Apartamentos familiares | Inquietante, pareidolia. Pasillo longitudinal, puertas entreabiertas, TV estática | **Pendiente de diseño** | **VUELVAS** (deducida) · mensaje de Irene a Ana | Sombra + sombras falsas |
+| 3. Lavandería y servicio | Deformación espacial. Máquinas, vapor, suelo anegado, hueco y atajo | Tabla | **A** (deducida) · la puerta de servicio se cerró desde dentro | Vigía en corredor estrecho; la lámpara lo atrae |
+| 4. Planta quemada | Surrealismo franco. Habitaciones ennegrecidas invadidas por un bosque carbonizado, rutas calientes | Extintor | **CERRAR** (deducida) · recuerdo de Sergio y Ana | Fuego + Sombra |
+| 5. Azotea y antenas | Onírico. Espacio abierto imposible, viento, antena, salida | — | **LA PUERTA** (deducida) · Ana revela la verdad | Presencia de Ana (no enemiga) |
 
 Cada piso introduce una lectura visual propia, una interacción principal y una pieza narrativa. No se repite geometría ni se usa un enemigo sin enseñar una nueva decisión.
 
 ### Mejoras de juego recomendadas (no bloquean MVP)
 
 - **Mapa diegético incompleto:** cada piso revela sólo las habitaciones visitadas; una marca muestra el último punto seguro.
-- **Luz con coste cualitativo, no una barra más:** la lámpara revela rutas/interactuables y atrae a la Sombra; se apaga en cualquier momento.
+- ~~**Luz con coste cualitativo, no una barra más**~~: incorporada al GDD v1.1 (§4.4, pareidolia y coste de la lámpara desde el piso 2).
 - **Palabras con doble función:** dos o tres actúan como «clave semántica» para una interacción concreta (p. ej. `NO` en un panel de evacuación). Sólo casos escritos, no parser libre.
 - **Tensión por geometría:** puertas, líneas de visión, pasillos estrechos y rutas alternas antes que multiplicar enemigos.
 
@@ -183,8 +213,8 @@ Cada piso introduce una lectura visual propia, una interacción principal y una 
 
 1. Entrar y leer luz, rutas y amenaza.
 2. Elegir explorar, usar un objeto o evitar.
-3. Conseguir una palabra, un recurso o una nueva conexión.
-4. Actualizar tablero/inventario y hacer que el mundo reaccione de forma pequeña (luz, sonido, puerta, patrulla).
+3. Inspeccionar y cosechar palabras, conseguir un recurso o abrir una nueva conexión.
+4. Actualizar banco de palabras, deducción o inventario y hacer que el mundo reaccione de forma pequeña (luz, sonido, puerta, patrulla).
 5. Alcanzar escalera, punto seguro o nueva sala.
 
 ### Controles
@@ -226,13 +256,13 @@ Renderer PixiJS ← Presentation model ← World/lighting/animation
 Audio/UI        ← Game events
 ```
 
-**Entidades mínimas:** `Player`, `Room`, `Door/Stairs`, `Interactable`, `Item`, `WordClue`, `Enemy`, `LightSource`, `Obstacle`, `SafePoint`, `GameState`, `GameEvent`.
+**Entidades mínimas:** `Player`, `Room`, `Door/Stairs`, `Interactable`, `Item`, `WordClue` (palabra cosechada), `Deduction` (frase con huecos; sirve también para el tablero final), `Enemy`, `LightSource`, `Obstacle`, `SafePoint`, `GameState`, `GameEvent`.
 
 ### Riesgos y mitigación
 
 | Riesgo | Señal temprana | Mitigación/receipt |
 |---|---|---|
-| El agente constructor deriva o amplía alcance | PRs grandes, dependencias nuevas o valores inventados | Una receipt por sesión, reglas del agente (§1), revisión independiente y ADR para dependencias |
+| El agente constructor deriva o amplía alcance | PRs grandes, dependencias nuevas o valores inventados | Una tarea por sesión, reglas del agente (§1), revisión independiente y ADR para dependencias |
 | Toolchain retrasa el juego | No hay build reproducible el primer día | R-01 fija comandos, versiones (ADR-001) y preview Netlify |
 | Iluminación oscura degrada FPS o legibilidad | Caídas en móvil medio o QA no encuentra objetivos | R-03 prueba máscara/gradiente simple y umbrales de contraste |
 | Cinco pisos diluyen el contenido | Salas o bloqueos intercambiables | Vertical slice de 2 pisos primero; el resto desde una plantilla de diferencia |
@@ -251,8 +281,8 @@ Audio/UI        ← Game events
 ├── docs/
 │   ├── harness.md                    # este documento
 │   ├── STATUS.md                     # índice de receipts
-│   ├── specs/                        # una spec por receipt (+ _plantilla.md)
-│   ├── receipts/                     # evidencia por receipt cerrada (+ _plantilla.md)
+│   ├── specs/                        # specs en modo completo y las ya escritas (+ _plantilla.md)
+│   ├── receipts/                     # evidencia por receipt en modo completo (+ _plantilla.md)
 │   ├── adr/                          # decisiones técnicas (ADR-001...)
 │   ├── design/
 │   │   ├── gdd.md                    # GDD v1.0: fuente de verdad del juego
@@ -302,7 +332,7 @@ Tres roles funcionales, aunque trabajen dos personas. Una persona puede alternar
 
 ### Contratos de trabajo
 
-1. Cada integración parte de una spec con **comportamiento, datos afectados, criterio y fuera de alcance**.
+1. Cada integración parte de un checklist o una spec con **comportamiento, datos afectados, criterio y fuera de alcance**.
 2. Visual publica primero una propuesta de datos/layout; Desarrollo no deduce medidas o conexiones desde una imagen.
 3. Desarrollo expone contratos estables: esquema de nivel, IDs de items/eventos y puntos de extensión; cambios incompatibles requieren ADR o migración pequeña.
 4. QA convierte cada criterio en pasos reproducibles y puede rechazar un receipt por evidencia insuficiente, aunque «parezca funcionar».
@@ -318,6 +348,28 @@ Ramas, PR y commits: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ### Gates de aceptación
 
+Durante el desarrollo del MVP (**R-02…R-08**) se aplica el **modo ligero** para mantener iteración rápida. Los gates completos (G0–G4 con receipt formal y auditorías duras) se aplican a **R-01** (ya en curso con su receipt) y al **pase de lanzamiento (R-09)**.
+
+#### Modo ligero (R-02…R-08)
+
+| Paso | Requisito para pasar |
+|---|---|
+| 1 — Alcance breve | Checklist de 5–10 líneas en la descripción de la PR (plantilla en `.github/pull_request_template.md`): qué entra, qué queda fuera, qué sección del GDD o CU cubre y cómo se prueba. No requiere spec ni G0 previos |
+| 2 — Integrable y probado | CI verde (`typecheck`, `test`, `build`), sin regresiones obvias y **2–5 min de prueba humana** de la otra persona en la preview. Quien prueba deja en la PR una línea: quién, dispositivo y navegador, y qué vio |
+
+**La PR es el receipt.** Con los dos pasos cumplidos y la PR fusionada, el responsable marca la receipt como «cerrada» en [STATUS.md](STATUS.md) y enlaza la PR. No se crea `docs/receipts/R-XX/receipt.md` en modo ligero. Si una receipt necesita varias PR, se cierra con la que completa su resultado verificable de §11; las anteriores la dejan «en curso».
+
+Lo que el modo ligero **no** relaja: las reglas no negociables de `AGENTS.md`, el texto visible revisado con `anti-slop-game`, los assets en el manifiesto y la regla de dependencias: un cambio que requiera ADR (dependencia nueva o contrato de datos incompatible) necesita el ADR aceptado por ambos antes de fusionar.
+
+El subagente `qa` es opcional en modo ligero (el revisor puede usarlo para la prueba) y obligatorio en modo completo.
+
+**Transición de las receipts en curso (2026-12-08):**
+- **R-01** se cierra en modo completo: su receipt ya está escrito y falta el G3 de William.
+- **R-02** pasa a modo ligero. Su spec, ya en curso, sirve de alcance; cada PR lleva el checklist de los AC que cubre.
+- **R-03** se cierra en modo ligero, con el alcance acotado al lobby si se aprueba DL-107 (PR #10). Las condiciones B-1…B-8 del [G0 de la enmienda](qa/g0-R-03-enmienda.md) dejan de bloquear el cierre; se mantienen como regla B-1 (vídeo y animación procedural fuera de alcance) y B-3 (nada de ADR-002/ADR-003 entra sin estar aceptado). El resto pasa a seguimiento.
+
+#### Modo completo (R-01 y R-09)
+
 | Gate | Requisito para pasar |
 |---|---|
 | G0 — Spec lista | Alcance pequeño, criterios observables, responsable y dependencias claros |
@@ -326,7 +378,9 @@ Ramas, PR y commits: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
 | G3 — Revisado | QA independiente (persona u otra sesión de agente) completa el receipt y adjunta evidencia |
 | G4 — Seguro para `main` | Sin regresión crítica; documentación/manifest actualizados si correspondía |
 
-Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le apliquen y evidencia enlazada.
+En modo completo, un receipt no se cierra por una conversación: se cierra con los G0–G4 que le apliquen y evidencia enlazada.
+
+En cualquier modo, un cambio nunca se fusiona a `main` sin CI verde y revisión de la otra persona, pero tampoco se bloquea días por burocracia documental durante el prototipado.
 
 ## 11. Backlog por receipts
 
@@ -337,17 +391,22 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 | R-01 | Base publicable | Vite + TypeScript + PixiJS, versiones en ADR-001, CI y preview Netlify; canvas 1280×720 adaptado al viewport horizontal | Desarrollo, QA |
 | R-02 | Movimiento, colisión y controles | Daniel se mueve en una sala con teclado y stick táctil; sin scroll accidental ni atravesar muros (CU-02) | Desarrollo, QA |
 | R-03 | Lectura visual y luz | Kit temporal, cámara por sala, luz/parpadeo legibles en móvil; `Reducir parpadeo` | Visual, Desarrollo, QA |
-| R-04 | Interacción y progreso | Llave, lámpara y un bloqueo con UI contextual e inventario de 4 espacios (CU-03, CU-04) | Desarrollo, Visual, QA |
-| R-05 | Amenaza y palabra-pista | Vigía evitable, empuje, reinicio en punto seguro y palabra en bitácora (CU-03, CU-06) | Desarrollo, Visual, QA |
+| R-04 | Interacción, progreso y deducción | Llave, lámpara (piso 1) y un bloqueo con UI contextual e inventario de 4 espacios; inspección que cosecha palabras; **componente único de deducción** (tocar ficha → tocar hueco, «Cerca») con su contrato de datos y **una deducción completa del piso 1** que entrega `NO` (CU-03, CU-04) | Desarrollo, Visual, QA |
+| R-05 | Amenaza y pareidolia | Vigía evitable en la recepción del piso 1, empuje, reinicio en punto seguro y sombras falsas que nunca causan derrota (CU-06). AC de legibilidad: ver nota bajo la tabla | Desarrollo, Visual, QA |
 
 ### Etapa 2 — Juego completo y salida (cinco pisos y final publicable)
 
 | ID | Receipt | Resultado verificable | Roles |
 |---|---|---|---|
-| R-06 | Conexión de pisos y contenido 1–2 | Lobby y apartamentos conectados; Sombra + lámpara; guardado local y `Continuar` (CU-01, CU-05, CU-07) | Visual, Desarrollo |
-| R-07 | Contenido 3–4 | Servicio y planta quemada con tabla/extintor, sin soft-lock | Visual, Desarrollo, QA |
-| R-08 | Piso 5 y resolución | Azotea, tablero de palabras, dos epílogos (CU-08, CU-09) | Todo el equipo |
+| R-06 | Conexión de pisos y contenido 1–2 | Lobby y apartamentos conectados; Sombra real, pareidolia y coste de la lámpara; contenido de deducción del piso 2 (`VUELVAS`); objeto del piso 2 si se diseña; guardado local (banco, deducciones y objetos) y `Continuar` (CU-01, CU-05, CU-07) | Visual, Desarrollo |
+| R-07 | Contenido 3–4 | Servicio y planta quemada con tabla/extintor, Vigía atraído por la lámpara encendida (V11-D7) y el contenido de deducción de los pisos 3 y 4 (`A`, `CERRAR`), sin soft-lock | Visual, Desarrollo, QA |
+| R-08 | Piso 5 y resolución | Azotea; deducción del piso 5 que entrega `LA PUERTA` (V11-D8); tablero final con el **mismo componente de deducción** de R-04 y umbral de «Cerca» 2 (V11-D9); dos epílogos (CU-08, CU-09) | Todo el equipo |
 | R-09 | Pase de lanzamiento | Recorrido completo, rendimiento, contraste, controles, licencias y smoke test Netlify | Todo el equipo |
+
+**Reglas del backlog tras la v1.1 (V11-D4, V11-D5):**
+- La deducción se construye **una vez**, en R-04. R-06, R-07 y R-08 sólo añaden datos y textos; un componente distinto por piso no entra (regla de alcance, §3).
+- **Jugable primero:** no se escribe contenido de deducción de los pisos 2–5 hasta que la deducción del piso 1 funcione de principio a fin en la preview.
+- **AC de amenaza de R-05 (V11-D5, V11-D11):** las sombras falsas son estáticas o se deshacen y nunca causan derrota, y la ruta de escape se lee antes del encuentro con el Vigía, también con `Reducir parpadeo` y contraste reforzado. La distinción entre la Sombra real y las falsas a 3 tiles o menos se prueba cuando existe la Sombra real, en R-06, incluido que nunca está quieta del todo (V11-D10); el criterio está en §12.
 
 ## 12. Plan de validación
 
@@ -357,6 +416,8 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 | Interacción | Fuera de rango, objeto ya consumido, inventario lleno/no aplicable, reset de sala |
 | Progreso | Puerta sin llave, uso correcto/incorrecto, retorno entre pisos, sin soft-lock, `Continuar` tras recargar |
 | Enemigos | Detección, contacto, reinicio en punto seguro, sin derrota encadenada al reaparecer |
+| Sombra y pareidolia (V11-D5) | Con la Sombra real y una sombra falsa a 3 tiles o menos de Daniel, quien prueba las distingue por al menos dos señales que no son brillo ni color (silueta o forma, y movimiento; la Sombra real nunca está quieta del todo, también a oscuras), sin contar los ojos; se repite con `Reducir parpadeo` y con contraste reforzado activados. Atravesar o tocar una sombra falsa nunca reinicia. Antes de cada encuentro hay una ruta de escape legible |
+| Deducción | Tocar ficha → tocar hueco en móvil y escritorio, sin teclear; 0 huecos mal fija la frase y entrega la palabra-pista; hasta el umbral de la deducción (1 hueco en los pisos; 2 en el tablero final, un intercambio) muestra «Cerca» como texto sin señalar cuáles; por encima, sin pista; la frase fijada sobrevive a reabrir la bitácora, cambiar de piso y recargar |
 | Luz | Oscuro pero legible, parpadeo ≤ 2 s y ≤ 3 destellos/s, desactivable |
 | UI | 16:9 y móviles anchos; texto no truncado; controles no cubren el objetivo |
 | Rendimiento | Carga inicial, cambio de piso y escena con luces/enemigo en dispositivos objetivo |
@@ -364,26 +425,23 @@ Un receipt no se cierra por una conversación. Se cierra con los G0–G4 que le 
 
 ### Definición de terminado por receipt
 
-- Criterios de aceptación comprobados en el preview correspondiente.
+- Criterios del checklist (modo ligero) o AC de la spec (modo completo) comprobados en la preview correspondiente.
 - Sin defectos bloqueantes ni rutas que dejen al jugador atrapado.
-- Evidencia adjunta al receipt; tests actualizados cuando la regla es automatizable.
+- Evidencia en la PR (modo ligero) o adjunta al receipt (modo completo); tests actualizados cuando la regla es automatizable.
 - Documentación de nivel, contrato o asset actualizada si hubo cambio.
-- Revisión cruzada: otra persona u otra sesión de agente confirma el resultado.
+- Revisión cruzada: la otra persona prueba la preview (modo ligero) u otra persona o sesión de agente completa el receipt (modo completo).
 
 ## 13. Cadencia y registro
 
-- **Inicio de receipt:** spec de máximo una página, checklist QA y responsable.
-- **Durante:** commits pequeños con `R-XX`; actualizar la spec si cambia el alcance, no ocultarlo en código.
-- **Cierre diario:** integrar sólo receipts con G1; dejar blockers en seguimiento. 10 min de desbloqueos y 15 min probando el último preview.
+- **Inicio de tarea:** checklist de 5–10 líneas y responsable (modo ligero); spec de máximo una página con G0 (modo completo).
+- **Durante:** commits pequeños con `R-XX`; si cambia el alcance, se actualiza el checklist de la PR (o la spec), no se oculta en código.
+- **Cierre diario:** integrar sólo lo que tiene CI verde y prueba humana; dejar blockers en seguimiento. 10 min de desbloqueos y 15 min probando el último preview.
 - **Cierre semanal:** recorrer el juego desde cero, priorizar los tres defectos que rompan tensión/claridad y archivar una nota en `docs/qa/`.
-- **Estado global:** [STATUS.md](STATUS.md) enumera R-XX, estado, owner, PR/preview y próximo riesgo; es índice, no sustituto de receipts.
+- **Estado global:** [STATUS.md](STATUS.md) enumera R-XX, estado, owner, PR/preview y próximo riesgo. En modo ligero enlaza la PR que cierra cada receipt; en modo completo, el receipt.
 
 ## 14. Próxima acción
 
-R-01, R-02 y R-03 tienen spec en `docs/specs/` (estado: propuesta). Para arrancar en paralelo:
-
-1. **Desarrollo (agente Fable):** scaffold Vite + TypeScript + PixiJS, versiones fijadas en ADR-001, build reproducible, CI, preview Netlify y viewport 1280×720 (R-01).
-2. **Visual:** `design/visual-style.md` con tamaño de tile (bloquea R-02), áreas seguras de interfaz y layout ASCII del lobby en `design/floors/piso-1-lobby.md`.
-3. **QA:** dispositivo móvil objetivo, umbral de FPS y matriz de entrada móvil/escritorio en `docs/qa/` (insumo de R-02/R-03).
-
-Al cerrar R-03, jugar cinco minutos en un móvil real. Si el tacto o la legibilidad no funcionan allí, se ajustan antes de producir los cinco pisos.
+1. **Cerrar R-01** en modo completo: G3 de William sobre el receipt existente.
+2. **Cerrar R-03 sin ronda 4**, en modo ligero (§10): fusionar el kit (PR #5) y el render (PR #9), en ese orden, con el alcance acotado al lobby si se aprueba DL-107 (PR #10).
+3. **Completar el vertical slice jugable del Piso 1 (R-02 → R-04 → R-05):** movimiento + colisiones, recoger la lámpara y la llave, abrir el cuarto técnico, evitar al Vigía, cosechar palabras y deducir `NO`, y llegar a la escalera. La pantalla de inicio y `Continuar` (CU-01) siguen en R-06.
+4. **Probar 5 minutos en navegador y móvil real** al tener el Piso 1 jugable completo (H2 de PLAN); ajustar sensaciones ahí y sólo entonces pasar a los pisos 2–5 con placeholders antes de pulir arte.

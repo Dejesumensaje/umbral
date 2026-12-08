@@ -69,7 +69,8 @@ Cada figura se reconoce por su forma en negro sobre gris, sin color.
 |---|---|---|
 | Daniel | Bloque medio, cabeza descubierta, bulto de mochila pequeña a la espalda (visible de lado y de espaldas), punto claro de la lámpara en la mano | Casco, chaleco táctico, armas, hombreras: es civil |
 | Vigía | Vertical y estrecho, 16 px más alto que Daniel, visor emisivo `R2` | Mochila, lámpara cálida. Tampoco casco, chaleco ni arma: la historia lo describe como un eco, no como un guardia, aunque las láminas lo dibujen como personal de seguridad |
-| Sombra | Baja y ancha, borde irregular, contorno `S2` visible dentro del halo de Daniel | Forma erguida; desaparecer del todo |
+| Sombra | Baja y ancha, borde irregular, contorno `S2` visible dentro del halo de Daniel. A 3 tiles o menos se distingue de una sombra falsa por silueta y movimiento, no sólo por brillo o color (GDD §4.5, V11-D5). Nunca quieta del todo: a 3 tiles o menos siempre tiene un movimiento propio (ondula o respira), también a oscuras. Tiene ojos, como señal extra (V11-D10) | Forma erguida; desaparecer del todo; quedarse inmóvil cerca de Daniel; depender sólo de los ojos para distinguirse |
+| Sombra falsa (pareidolia, GDD §4.4) | Proyección de un objeto cotidiano que imita una silueta; estática, o se deshace al acercarse o con la lámpara | Moverse como la Sombra real; usar `S1`/`S2` (reservados) |
 | Ana | Humana, quieta o lenta, pelo largo, luz propia fría `A1` | Rojo `R2`, cono de visión, acercamiento rápido, postura de ataque, aparecer junto a una amenaza con la misma paleta |
 
 - **Oclusión:** si un objeto tapa más de un tercio de Daniel, se dibuja su contorno de 1 px en `N7` por encima del objeto. Daniel nunca desaparece detrás del decorado.
@@ -190,7 +191,7 @@ Oscuro pero legible. Lo que sigue son **requisitos que deben cumplir los valores
 | Colisiones a ≤ 3 tiles (96 px lógicos, R-03 AC-01) | El halo cubre al menos 3 tiles con luz suficiente para que se lean la tapa de muro (`N6`), su cara (`N3`) y la línea de contacto `N0` con el suelo. Ver muro en [§7.2](#72-pares-medidos) |
 | Interactuable seleccionado | Marca emisiva por encima de la luz: anillo `W4` de 1 px pegado al contorno `N0` y una marca de selección (corchetes en las esquinas) |
 | Salida (escalera, puerta de piso) | Señal emisiva `G2` con pictograma: flecha si está abierta, barras o candado si no. Se distingue por la forma, no por verde frente a rojo |
-| Peligro inmediato | Vigía: visor emisivo `R2` y cono con borde discontinuo. Sombra: contorno `S2` dentro del halo. Fuego: llama animada y su propio resplandor |
+| Peligro inmediato | Vigía: visor emisivo `R2` y cono con borde discontinuo. Sombra: contorno `S2` dentro del halo y, a 3 tiles o menos, silueta y movimiento distintos de los de una sombra falsa, también con `Reducir parpadeo` y contraste reforzado (GDD §4.5, V11-D5). Fuego: llama animada y su propio resplandor |
 
 - **Luz ambiente mínima** (GDD §4.4): fuera del halo, las tapas de muro siguen visibles como forma tenue; la sala nunca es negro plano donde el jugador camina.
 - **El parpadeo no toca lo crítico:** los episodios de parpadeo afectan sólo a la luz de emergencia y al ambiente. El halo de Daniel y las marcas emisivas no parpadean nunca.
@@ -323,7 +324,7 @@ Rectángulo de **288 × 184 px lógicos (9 × 5,75 tiles)** centrado en los 640 
 | VS-07 | **Color de Ana.** La referencia del piso 5 pinta a Ana en rojo y magenta, como el peligro. Este documento la saca del rojo (`A1`, frío y pálido) para que nunca se lea como enemiga. Confirmar. | Mario | R-08 |
 | VS-08 | **Referencia del piso 4.** Muestra al Vigía patrullando con fuego; el GDD §5 dice Fuego + Sombra. Gana el GDD; la referencia no se sigue en ese punto. | — (GDD) | R-07 |
 | VS-09 | **Ascensor en las referencias.** Las referencias conectan pisos con ascensor; GDD y narrativa usan escaleras. ¿El ascensor es decorado fuera de servicio? Se fija en cada layout de piso. | Mario | M1.2 |
-| VS-10 | **Palabras pintadas en rojo.** Las referencias pintan `NO` y `CERRAR` en rojo en la pared, cerca del rojo de peligro. ¿Qué color usa la pintura de las palabras? Mientras tanto, nunca `R2`. | Mario | M2.4 |
+| VS-10 | **Superada por el GDD v1.1 (2026-12-08):** las palabras ya no se pintan ni se recogen en el mundo; se deducen en la bitácora (GDD §4.6). Sigue abierto el color de las **marcas ocultas** que revela la lámpara desde el piso 2: nunca `R2`. | William | R-06 |
 | VS-11 | **Animaciones continuas y parpadeo.** Fuego, estática de TV y baliza de la azotea cambian de brillo de forma continua. ¿Les aplica el límite de episodios ≤ 2 s? Propuesta: sí al límite de ≤ 3 destellos por segundo (WCAG 2.3.1) siempre; sin destellos bruscos; con `Reducir parpadeo`, variación lenta. | Mario | Estilo de parpadeo (§9) |
 | VS-12 | **Hitbox de Daniel en `player.json`.** Depende de VS-01: con 320 × 180 y tile 16, 10 × 6 px en los pies; con 640 × 360 y tile 32 (Daniel 32 × 48), por recalcular (este documento proponía 20 × 12). Visual propone el valor; el archivo es del rol Desarrollo ([PLAN §2](../PLAN.md)). | William (valor) · Mario (archivo) | VS-01, R-02 |
 | VS-13 | **Resuelta (2026-12-05).** Zona de activación del stick: la de §8.2 (mitad izquierda menos la franja superior de 72 px). La spec de R-02 ya la cita en lugar de «mitad inferior izquierda». | William + Mario | Cerrada |
