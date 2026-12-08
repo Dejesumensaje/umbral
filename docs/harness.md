@@ -29,6 +29,12 @@
 - **V11-D4:** un único componente de deducción para los pisos 1–4 y el tablero final. Es un aumento de alcance aceptado y explícito (§3); se reparte en el backlog (§11) y no se escribe contenido de deducción de otros pisos hasta que la del piso 1 funcione de principio a fin en la preview.
 - **V11-D5:** regla de legibilidad de la Sombra frente a las falsas a 3 tiles o menos, con criterio en el plan de validación (§12).
 - **V11-D6:** en la prosa del GDD y de la narrativa, las acciones se nombran por su verbo, no por su tecla.
+- **V11-D7:** en el piso 1 la lámpara no afecta al Vigía; desde el piso 3, encendida lo atrae (R-07).
+- **V11-D8:** el piso 5 tiene su micro-deducción, que entrega `LA PUERTA`: las cinco palabras se deducen (R-08).
+- **V11-D9:** cada deducción declara su umbral de «Cerca» en los datos: 1 hueco en los pisos, 2 en el tablero final (un intercambio). Mismo componente (R-04).
+- **V11-D10:** la Sombra real nunca está quieta del todo a 3 tiles o menos y tiene ojos como señal extra (R-06).
+- **V11-D11:** la prueba de V11-D5 se reparte: R-05 prueba las sombras falsas y la ruta de escape; R-06, la distinción entre la Sombra real y las falsas.
+- Las decisiones de propagación se llaman `V11-D…` para no confundirlas con la serie `D-01…` de las revisiones G0.
 
 **v0.5**
 - **Jugable primero, pulido después:** se suspenden las rondas de pulido visual fino y el panel de críticos múltiples hasta completar el vertical slice jugable del Piso 1 (movimiento, interacción, llave, bloqueo, palabra `NO`, Vigía y escalera). Pisos 2–5 se prueban con placeholders antes de producir arte definitivo.
@@ -134,7 +140,7 @@ Píxel de contorno oscuro, figuras compactas, materialidad industrial/urbana y p
 | Interacción contextual, inventario de 4 espacios | Crafteo libre, economía y peso de inventario |
 | 4 objetos: llave, lámpara, tabla, extintor (el objeto del piso 2 está pendiente de diseño, §5) | Decenas de consumibles o combinaciones complejas |
 | Vigía y Sombra, sombras falsas sin derrota, esquivar y una defensa de 2 usos por punto seguro | IA de escuadrón, jefes complejos o arsenal |
-| Banco de palabras, una micro-deducción por piso (1–4) y tablero final, con **un único componente** de deducción (GDD §4.6). Aumento de alcance aceptado en la v1.1 | Diálogos ramificados extensos/voz; componentes de puzle distintos por piso; texto tecleado |
+| Banco de palabras, una micro-deducción por piso (1–5) y tablero final, con **un único componente** de deducción (GDD §4.6). Aumento de alcance aceptado en la v1.1 | Diálogos ramificados extensos/voz; componentes de puzle distintos por piso; texto tecleado |
 | Táctil horizontal + teclado; guardado local mínimo | Multijugador, guardado en nube, mandos (gamepad) en v1 |
 | Una ruta crítica, dos finales y reinicio en punto seguro | Varias campañas, New Game+ o logros |
 
@@ -152,10 +158,10 @@ Píxel de contorno oscuro, figuras compactas, materialidad industrial/urbana y p
 | Stack | TypeScript estricto + Vite + PixiJS + Vitest; Netlify; GitHub. Versiones exactas fijadas en ADR-001 durante R-01 | Harness v0.3, ADR-001 |
 | Duración | Una sesión de 25–35 min | GDD §1 |
 | Defensa | Empuje/interrupción con `Q` o botón secundario; 2 usos por punto seguro; no mata | GDD §3, §4.3 |
-| Lámpara | Se obtiene en el piso 1, sobre una mesa baja propia; interruptor libre. En el piso 1 no tiene coste; desde el piso 2 desenmascara sombras falsas y da forma a las Sombras reales si se abusa de ella | GDD §3, §4.3, §4.4 (V11-D3) |
-| Palabras | Se cosechan al inspeccionar y se deducen: una micro-deducción por piso (1–4) y un tablero final con el mismo componente (tocar ficha → tocar hueco; arrastrar opcional; nada se teclea); frase `NO VUELVAS A CERRAR LA PUERTA` | GDD §4.6, CU-03, CU-08 (V11-D2, V11-D4) |
+| Lámpara | Se obtiene en el piso 1, sobre una mesa baja propia; interruptor libre. En el piso 1 no tiene coste; desde el piso 2 desenmascara sombras falsas y da forma a las Sombras reales si se abusa de ella. Desde el piso 3, encendida atrae al Vigía; en el piso 1 no le afecta | GDD §3, §4.3, §4.4, §4.5 (V11-D3, V11-D7) |
+| Palabras | Se cosechan al inspeccionar y se deducen: una micro-deducción por piso (1–5; la del piso 5 entrega `LA PUERTA`) y un tablero final con el mismo componente; umbral de «Cerca» por deducción en los datos (tocar ficha → tocar hueco; arrastrar opcional; nada se teclea); frase `NO VUELVAS A CERRAR LA PUERTA` | GDD §4.6, CU-03, CU-08 (V11-D2, V11-D4) |
 | Vigía del piso 1 | Encuentro real en recepción, con la patrulla de `floors/piso-1-lobby.md` §7; primer encuentro de evasión | GDD §4.5, CU-06 (V11-D1) |
-| Pareidolia y Sombra | Piso 1: sólo sombras falsas, sin derrota. Desde el piso 2, Sombra real; a 3 tiles o menos se distingue siempre de una falsa por silueta y movimiento | GDD §4.4, §4.5 (V11-D1, V11-D5) |
+| Pareidolia y Sombra | Piso 1: sólo sombras falsas, sin derrota. Desde el piso 2, Sombra real; a 3 tiles o menos se distingue siempre de una falsa por silueta y movimiento: nunca está quieta del todo y tiene ojos como señal extra | GDD §4.4, §4.5 (V11-D1, V11-D5, V11-D10) |
 | Finales | Dos: `Transmitir` (Revelar) y `Destruir registro` (Callar) | GDD CU-09, historia |
 | Guardado | Local mínimo (`localStorage`): último punto seguro, palabras y objetos, para `Continuar` (CU-01). Sin nube | GDD CU-01 |
 | Idioma | Español para el MVP; los textos van en `content/` para traducir después | Harness v0.3 |
@@ -176,9 +182,7 @@ No bloquean el armazón; se confirman antes de la receipt indicada.
 | — | R-04 | Componente de deducción: cuándo se valida, si un hueco vacío cuenta como fallo, qué pasa con las fichas tras un fallo, cómo se retira una ficha, si una palabra cabe en varios huecos y si hay palabras que no encajan (GDD §4.6) |
 | — | R-04 | Contenido de la deducción del piso 1 y pistas que cosechan sus palabras (`floors/piso-1-lobby.md` P1-20, P1-21) |
 | — | R-04 | ¿La escalera del piso 1 exige llevar la lámpara? (P1-19) |
-| — | R-05 | ¿La lámpara encendida cambia lo que ve el Vigía? La narrativa dice que obliga a «apagar la lámpara»; el GDD, que en el piso 1 no tiene coste (P1-23) |
 | — | R-06 | Objeto del piso 2 (la lámpara pasó al piso 1) |
-| — | R-08 | Cómo se recupera `LA PUERTA` (el piso 5 no tiene micro-deducción) y qué retroalimentación da el tablero final, donde «Cerca» no puede darse |
 
 **Preguntas para después del arranque:** grado de violencia, licencias de referencias visuales, analítica/cookies y dominio de Netlify. No bloquean R-01 a R-03.
 
@@ -190,9 +194,9 @@ Detalle jugable en [design/gdd.md §5](design/gdd.md#5-escenarios-progresión-y-
 |---|---|---|---|---|
 | 1. Lobby y administración | Cotidiano, casi real. Luz de emergencia; sala central, recepción, cuarto técnico | Lámpara y llave de mantenimiento | **NO** (deducida) · una radio emite una fecha imposible | Vigía en recepción (encuentro real) · sombras falsas sin derrota |
 | 2. Apartamentos familiares | Inquietante, pareidolia. Pasillo longitudinal, puertas entreabiertas, TV estática | **Pendiente de diseño** | **VUELVAS** (deducida) · mensaje de Irene a Ana | Sombra + sombras falsas |
-| 3. Lavandería y servicio | Deformación espacial. Máquinas, vapor, suelo anegado, hueco y atajo | Tabla | **A** (deducida) · la puerta de servicio se cerró desde dentro | Vigía en corredor estrecho |
+| 3. Lavandería y servicio | Deformación espacial. Máquinas, vapor, suelo anegado, hueco y atajo | Tabla | **A** (deducida) · la puerta de servicio se cerró desde dentro | Vigía en corredor estrecho; la lámpara lo atrae |
 | 4. Planta quemada | Surrealismo franco. Habitaciones ennegrecidas invadidas por un bosque carbonizado, rutas calientes | Extintor | **CERRAR** (deducida) · recuerdo de Sergio y Ana | Fuego + Sombra |
-| 5. Azotea y antenas | Onírico. Espacio abierto imposible, viento, antena, salida | — | **LA PUERTA** · Ana revela la verdad | Presencia de Ana (no enemiga) |
+| 5. Azotea y antenas | Onírico. Espacio abierto imposible, viento, antena, salida | — | **LA PUERTA** (deducida) · Ana revela la verdad | Presencia de Ana (no enemiga) |
 
 Cada piso introduce una lectura visual propia, una interacción principal y una pieza narrativa. No se repite geometría ni se usa un enemigo sin enseñar una nueva decisión.
 
@@ -395,14 +399,14 @@ En cualquier modo, un cambio nunca se fusiona a `main` sin CI verde y revisión 
 | ID | Receipt | Resultado verificable | Roles |
 |---|---|---|---|
 | R-06 | Conexión de pisos y contenido 1–2 | Lobby y apartamentos conectados; Sombra real, pareidolia y coste de la lámpara; contenido de deducción del piso 2 (`VUELVAS`); objeto del piso 2 si se diseña; guardado local (banco, deducciones y objetos) y `Continuar` (CU-01, CU-05, CU-07) | Visual, Desarrollo |
-| R-07 | Contenido 3–4 | Servicio y planta quemada con tabla/extintor y el contenido de deducción de los pisos 3 y 4 (`A`, `CERRAR`), sin soft-lock | Visual, Desarrollo, QA |
-| R-08 | Piso 5 y resolución | Azotea; tablero final con el **mismo componente de deducción** de R-04; dos epílogos (CU-08, CU-09) | Todo el equipo |
+| R-07 | Contenido 3–4 | Servicio y planta quemada con tabla/extintor, Vigía atraído por la lámpara encendida (V11-D7) y el contenido de deducción de los pisos 3 y 4 (`A`, `CERRAR`), sin soft-lock | Visual, Desarrollo, QA |
+| R-08 | Piso 5 y resolución | Azotea; deducción del piso 5 que entrega `LA PUERTA` (V11-D8); tablero final con el **mismo componente de deducción** de R-04 y umbral de «Cerca» 2 (V11-D9); dos epílogos (CU-08, CU-09) | Todo el equipo |
 | R-09 | Pase de lanzamiento | Recorrido completo, rendimiento, contraste, controles, licencias y smoke test Netlify | Todo el equipo |
 
 **Reglas del backlog tras la v1.1 (V11-D4, V11-D5):**
 - La deducción se construye **una vez**, en R-04. R-06, R-07 y R-08 sólo añaden datos y textos; un componente distinto por piso no entra (regla de alcance, §3).
 - **Jugable primero:** no se escribe contenido de deducción de los pisos 2–5 hasta que la deducción del piso 1 funcione de principio a fin en la preview.
-- **AC de amenaza de R-05 (V11-D5):** las sombras falsas son estáticas o se deshacen y nunca causan derrota, y la ruta de escape se lee antes del encuentro con el Vigía, también con `Reducir parpadeo` y contraste reforzado. La distinción entre la Sombra real y las falsas a 3 tiles o menos se prueba cuando existe la Sombra real, en R-06; el criterio está en §12.
+- **AC de amenaza de R-05 (V11-D5, V11-D11):** las sombras falsas son estáticas o se deshacen y nunca causan derrota, y la ruta de escape se lee antes del encuentro con el Vigía, también con `Reducir parpadeo` y contraste reforzado. La distinción entre la Sombra real y las falsas a 3 tiles o menos se prueba cuando existe la Sombra real, en R-06, incluido que nunca está quieta del todo (V11-D10); el criterio está en §12.
 
 ## 12. Plan de validación
 
@@ -412,8 +416,8 @@ En cualquier modo, un cambio nunca se fusiona a `main` sin CI verde y revisión 
 | Interacción | Fuera de rango, objeto ya consumido, inventario lleno/no aplicable, reset de sala |
 | Progreso | Puerta sin llave, uso correcto/incorrecto, retorno entre pisos, sin soft-lock, `Continuar` tras recargar |
 | Enemigos | Detección, contacto, reinicio en punto seguro, sin derrota encadenada al reaparecer |
-| Sombra y pareidolia (V11-D5) | Con la Sombra real y una sombra falsa a 3 tiles o menos de Daniel, quien prueba las distingue por al menos dos señales que no son brillo ni color (silueta o forma, y movimiento), sin contar los ojos; se repite con `Reducir parpadeo` y con contraste reforzado activados. Atravesar o tocar una sombra falsa nunca reinicia. Antes de cada encuentro hay una ruta de escape legible |
-| Deducción | Tocar ficha → tocar hueco en móvil y escritorio, sin teclear; 0 huecos mal fija la frase y entrega la palabra-pista; 1 hueco mal muestra «Cerca» como texto sin señalar cuál; 2 o más, sin pista; la frase fijada sobrevive a reabrir la bitácora, cambiar de piso y recargar |
+| Sombra y pareidolia (V11-D5) | Con la Sombra real y una sombra falsa a 3 tiles o menos de Daniel, quien prueba las distingue por al menos dos señales que no son brillo ni color (silueta o forma, y movimiento; la Sombra real nunca está quieta del todo, también a oscuras), sin contar los ojos; se repite con `Reducir parpadeo` y con contraste reforzado activados. Atravesar o tocar una sombra falsa nunca reinicia. Antes de cada encuentro hay una ruta de escape legible |
+| Deducción | Tocar ficha → tocar hueco en móvil y escritorio, sin teclear; 0 huecos mal fija la frase y entrega la palabra-pista; hasta el umbral de la deducción (1 hueco en los pisos; 2 en el tablero final, un intercambio) muestra «Cerca» como texto sin señalar cuáles; por encima, sin pista; la frase fijada sobrevive a reabrir la bitácora, cambiar de piso y recargar |
 | Luz | Oscuro pero legible, parpadeo ≤ 2 s y ≤ 3 destellos/s, desactivable |
 | UI | 16:9 y móviles anchos; texto no truncado; controles no cubren el objetivo |
 | Rendimiento | Carga inicial, cambio de piso y escena con luces/enemigo en dispositivos objetivo |
