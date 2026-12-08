@@ -51,6 +51,9 @@ Todo texto visible (notas, prompts, menús, bitácora, epílogos) pasa por la sk
 | Visual | `docs/design/visual-style.md`, `docs/design/floors/`, `assets/`, layouts y estados de UI | `.claude/agents/visual.md` |
 | Desarrollo | `src/`, `content/` (esquemas), `tests/unit`, `tests/integration`, CI, Netlify, ADR | `.claude/agents/desarrollo.md` |
 | Control/QA | `docs/qa/`, `docs/receipts/`, `tests/manual/`, gates | `.claude/agents/qa.md` |
+| Gestión (transversal) | `docs/pm/` (informes de estado fechados); no edita archivos de los otros roles, propone el cambio | `.claude/agents/project-manager.md` |
+
+El agente `project-manager` no es una tercera persona: lo consulta cualquiera de los dos para saber el estado, qué tarea tomar («¿con qué sigo?») y qué depende de qué. Lee el estado del remoto (`origin/main`, ramas y PR), no de la copia local.
 
 ## Comandos
 
