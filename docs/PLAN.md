@@ -1,5 +1,6 @@
 # Plan de trabajo — William y Mario (v3)
 
+> **v3.1 (2026-12-08).** Propaga el GDD v1.1 (decisiones D-1…D-6, harness v0.6): las tareas de las fases 2–5 pasan del «recoger palabra» a la cosecha y la deducción con un único componente (R-04), la lámpara al piso 1 y la Sombra con sombras falsas y regla de legibilidad.
 > **v3 (2026-12-07).** Alinea el plan con [harness v0.5](harness.md) (modo ligero «Jugable primero, pulido después»): suspende las rondas de 5 críticos (§9) durante R-02…R-08, acorta ramas a ≤ 1 día con merge rápido a `main` y prioriza el vertical slice jugable del Piso 1 antes de nuevo pulido visual. En modo ligero la PR es el receipt (harness §10); R-01 se cierra en modo completo y R-03 en ligero.
 > **v2 (2026-12-05).** Corrige la asignación —William lleva Visual y Mario Desarrollo; la v1 los tenía invertidos—, reparte el alcance ampliado «lenguaje visual + motor WebGL» (§5.1) y añade el protocolo de rondas (§9). Los identificadores de tarea pasan a ir por rol: **V** = Visual, **D** = Desarrollo (antes M/W).
 
@@ -123,11 +124,11 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 
 | William | Mario |
 |---|---|
-| **V2.1** `docs/design/ui.md`: prompt contextual (icono + verbo), inventario de 4 espacios, bitácora, pausa. Va **antes** de la parte de UI de R-04 | **D2.1** R-04: interactuables, prioridad de interacción, inventario, llave, lámpara y un bloqueo (CU-03, CU-04) |
-| **V2.2** Sprites de llave, lámpara, puerta abierta/cerrada y Vigía | **D2.2** Esquemas de `content/words/` y `content/text/` |
-| **V2.3** `content/levels/piso-1.json` a partir del ASCII | **D2.3** R-05: Vigía (patrulla y visión), empuje con 2 usos, reinicio en punto seguro, palabra en la bitácora (CU-06) |
-| **V2.4** Textos del piso 1 (nota «Tú cerraste la puerta», radio, `NO`), revisados con `anti-slop-game` | **D2.4** Alcance de R-06 en tareas con checklist |
-| **V2.5** Decisiones de R-04 junto con Mario: ¿la bitácora pausa el mundo? ¿la defensa ocupa inventario? | |
+| **V2.1** `docs/design/ui.md`: prompt contextual (icono + verbo), inventario de 4 espacios, bitácora con banco de palabras, **componente de deducción** (fichas, huecos, «Cerca»; tocar ficha → tocar hueco) y pausa. Va **antes** de la parte de UI de R-04 | **D2.1** R-04: interactuables con inspección que cosecha palabras, prioridad de interacción, inventario, llave, lámpara (piso 1), un bloqueo y el **componente único de deducción** con la deducción completa del piso 1 (CU-03, CU-04) |
+| **V2.2** Sprites de llave, lámpara y su mesa baja (`t`), puerta abierta/cerrada, Vigía y sombras falsas del piso 1 | **D2.2** Esquemas de `content/words/` y `content/text/`, y **contrato de la deducción** (frase, palabra correcta por hueco, palabra-pista; palabras que cosecha cada interactuable) |
+| **V2.3** `content/levels/piso-1.json` a partir del ASCII | **D2.3** R-05: Vigía (patrulla y visión), empuje con 2 usos, reinicio en punto seguro y sombras falsas sin derrota (CU-06, AC de legibilidad en harness §11) |
+| **V2.4** Textos del piso 1: nota «Tú cerraste la puerta», radio y pistas que cosechan palabras, frase de la deducción y «Cerca» (P1-20, P1-21), revisados con `anti-slop-game` | **D2.4** Alcance de R-06 en tareas con checklist |
+| **V2.5** Decisiones de R-04 junto con Mario: ¿la bitácora pausa el mundo? ¿la defensa ocupa inventario? Detalles pendientes del componente de deducción (GDD §4.6) y lámpara como requisito de la escalera (P1-19) | |
 | **V2.6** Fuente y licencias de audio (antes de R-05) | |
 
 **H2:** **vertical slice del piso 1** de principio a fin en la preview. **Jugamos 5 minutos juntos en el móvil real** y además lo prueba alguien que no sea ninguno de los dos. Si el tacto o la legibilidad fallan, se corrigen antes de seguir.
@@ -137,8 +138,8 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | William | Mario |
 |---|---|
 | **V3.1** `floors/piso-2-apartamentos.md` y `content/levels/piso-2.json` | **D3.1** Escaleras, fundido, punto de entrada y conservación del estado (CU-07) |
-| **V3.2** Marcas que sólo revela la lámpara, sprite de la Sombra y paleta del piso 2 | **D3.2** Sombra: oscuridad, reacción a luz y ruido (CU-05) |
-| **V3.3** Textos de Irene y `VUELVAS`; Ana como voz breve | **D3.3** Guardado local y `Continuar` (CU-01) |
+| **V3.2** Marcas que sólo revela la lámpara, sprite de la Sombra (legible frente a las falsas a 3 tiles o menos, GDD §4.5), sombras falsas y paleta del piso 2; objeto del piso 2 si se diseña | **D3.2** Sombra: oscuridad, reacción a luz y ruido, forma creciente con la lámpara, pareidolia (CU-05, GDD §4.5) |
+| **V3.3** Textos de Irene y deducción del piso 2 (`VUELVAS`), cuando la del piso 1 funcione en la preview; Ana como voz breve | **D3.3** Guardado local y `Continuar` (CU-01) |
 | **V3.4** Alcance de R-08 en tareas con checklist | **D3.4** Validación de contenido en CI: IDs, conexiones entre pisos, sin soft-lock por datos |
 
 **H3:** jugamos los 2 pisos juntos. Se deciden ajustes antes de producir los pisos 3–5; es lo más barato de cambiar.
@@ -149,14 +150,14 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 |---|---|
 | **V4.1** Layouts y JSON de los pisos 3 y 4 | **D4.1** Hueco + tabla, fuego + extintor y bloqueos de vapor o agua |
 | **V4.2** Sprites: máquinas, vapor, agua, fuego, tabla, extintor | **D4.2** Vigía en corredor estrecho; Sombra + fuego (decidir si el fuego la atrae) |
-| **V4.3** Textos de Tomás y Lía; recuerdo de Sergio y Ana; `A` y `CERRAR` | **D4.3** Test de integración de la ruta crítica 1→4 sin soft-lock |
+| **V4.3** Textos de Tomás y Lía; recuerdo de Sergio y Ana; deducciones de los pisos 3 y 4 (`A`, `CERRAR`) | **D4.3** Test de integración de la ruta crítica 1→4 sin soft-lock |
 
 ### Fase 5 — Piso 5 y finales (R-08, responsable William)
 
 | William | Mario |
 |---|---|
-| **V5.1** Layout de la azotea; presencia de Ana (nunca como enemiga) | **D5.1** Lógica del tablero: sólo acepta posiciones correctas y da una pista sutil (CU-08) |
-| **V5.2** UI del tablero (arrastrar y tocar) y botones `Transmitir` / `Destruir registro` con confirmación clara | **D5.2** Elección final, epílogos, créditos y reinicio (CU-09) |
+| **V5.1** Layout de la azotea; presencia de Ana (nunca como enemiga) | **D5.1** Tablero final con el componente de deducción de R-04: sólo datos nuevos (CU-08). La retroalimentación del tablero está pendiente (harness §4) |
+| **V5.2** Tablero final con la UI del componente de deducción (tocar ficha → tocar hueco; arrastrar opcional) y botones `Transmitir` / `Destruir registro` con confirmación clara | **D5.2** Elección final, epílogos, créditos y reinicio (CU-09) |
 | **V5.3** Textos de los epílogos Revelar y Callar, y créditos | **D5.3** Test de integración de la ruta completa con ambos finales |
 
 ### Fase 6 — Lanzamiento (R-09)
@@ -174,7 +175,8 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | Tamaño de tile | William → Mario | R-02 |
 | Esquema de nivel + overlay de colisiones | Mario → William | `piso-1.json` (V2.3) |
 | `ui.md` (prompt, inventario, bitácora) | William → Mario | UI de R-04 |
-| Esquemas de palabras y textos | Mario → William | Textos del piso 1 (V2.4) |
+| Esquemas de palabras y textos y contrato de la deducción | Mario → William | Textos y deducción del piso 1 (V2.4) |
+| Frase, palabras y pistas de la deducción del piso 1 (P1-20, P1-21) | William → Mario | Cierre de R-04 |
 | Layout ASCII del piso N | William → Mario | Mecánicas específicas de ese piso |
 | URL de preview por PR | Mario → William | Toda QA en el móvil |
 | Sprites definitivos | William → Mario | Nunca bloquea: hay placeholders |
