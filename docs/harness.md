@@ -4,7 +4,7 @@
 > **Plataforma inicial:** navegador, móvil en horizontal primero; teclado en escritorio
 > **Agente de construcción:** Claude Fable 5.2 (modelo de IA que escribe el código; *no* es el lenguaje ni el compilador)
 > **Stack técnico:** TypeScript (modo estricto) + Vite + PixiJS como renderer 2D; Vitest para pruebas; publicación continua en Netlify; código y trazabilidad en GitHub ([ADR-001](adr/ADR-001-stack-y-renderer.md))
-> **Modo de trabajo:** Spec-Driven Development (SDD) con *receipts* pequeñas, independientes y verificables
+> **Modo de trabajo:** Spec-Driven Development (SDD) con *receipts* pequeñas, independientes y verificables. Durante R-02…R-08 rige el **modo ligero** (§10): la PR es el receipt
 
 ## 0. Fuentes de verdad y precedencia
 
@@ -23,9 +23,10 @@
 
 **v0.5**
 - **Jugable primero, pulido después:** se suspenden las rondas de pulido visual fino y el panel de críticos múltiples hasta completar el vertical slice jugable del Piso 1 (movimiento, interacción, llave, bloqueo, palabra `NO`, Vigía y escalera). Pisos 2–5 se prueban con placeholders antes de producir arte definitivo.
-- **Gates ligeros durante R-02…R-08:** se comprimen en 2 pasos (checklist de 5–10 líneas antes de codear; CI verde + prueba humana de 2–5 min del otro para fusionar). El receipt formal completo y las auditorías duras (contraste, FPS, licencias) se reservan para **R-09 (pase de lanzamiento)**.
-- **Ramas cortas y merge rápido:** máximo 1 rama activa por persona, vida ≤ 1 día, sin acumular PRs en borrador de decenas de commits.
-- **Contexto mínimo para agentes:** cada sesión recibe sólo el objetivo breve y los 2–3 archivos que toca; no se obliga a releer toda la documentación en cada turno.
+- **Gates ligeros durante R-02…R-08:** se comprimen en 2 pasos (checklist de 5–10 líneas antes de codear; CI verde + prueba humana de 2–5 min del otro para fusionar). **La PR es el receipt:** su descripción lleva el checklist y la prueba humana, y al fusionarse la receipt queda cerrada en STATUS. El receipt formal completo y las auditorías duras (contraste, FPS, licencias) se reservan para **R-09 (pase de lanzamiento)**.
+- **Transición:** R-01 se cierra en modo completo (su receipt ya está escrito); R-02 y R-03, en modo ligero (§10).
+- **Ramas cortas y merge rápido:** máximo 1 rama de código o contenido (`feat/`, `visual/`) activa por persona, vida ≤ 1 día, sin acumular PRs en borrador de decenas de commits. Las ramas `docs/` no cuentan.
+- **Contexto mínimo para agentes:** cada sesión lee `AGENTS.md`, el checklist de la tarea, los archivos que toca y la sección del GDD que cite; no se obliga a releer toda la documentación en cada turno.
 
 **v0.4**
 - Título fijado: ***Umbral*** (mismo nombre que el edificio). *Donde Mueren las Luces* y los demás títulos explorados quedan archivados en `design/narrative.md` y no se usan en código, UI ni assets.
@@ -41,7 +42,7 @@
 
 ## 1. Cómo usar este harness
 
-Antes de construir una función se redacta una spec corta; después se implementa sólo lo especificado y se adjunta un **receipt** que permite comprobar el resultado sin interpretar intenciones.
+Antes de construir una función se fija su alcance por escrito; después se implementa sólo eso y se deja un **receipt** que permite comprobar el resultado sin interpretar intenciones. En modo ligero (R-02…R-08) el alcance es un checklist de 5–10 líneas y el receipt es la propia PR; en modo completo, una spec con G0 y `docs/receipts/R-XX/receipt.md` (§10).
 
 El objetivo no es producir todo el juego de una vez, sino alcanzar, una a una, pruebas jugables pequeñas: moverse en una habitación, recoger una palabra, encender una lámpara, cruzar un obstáculo, sobrevivir a una criatura y conectar cinco pisos. Cada receipt cerrada deja una versión que se puede ejecutar, revisar y revertir.
 
@@ -58,9 +59,9 @@ La exploración combina: (1) desplazamiento sencillo, (2) interacción contextua
 ordenan para resolver el misterio del edificio. La luz es un recurso de lectura y
 tensión: zonas oscuras, parpadeos y siluetas, nunca una excusa para volver ilegible la acción.
 
-Trabaja con Spec-Driven Development. No inicies una función sin una spec aprobable; no
-des por terminada una función sin un receipt pequeño y reproducible. Mantén el juego
-jugable en cada integración.
+Trabaja con Spec-Driven Development. No inicies una función sin un alcance escrito (checklist
+o spec); no des por terminada una función sin evidencia reproducible en su PR. Mantén el
+juego jugable en cada integración.
 
 Optimiza primero para móvil horizontal con controles táctiles, y ofrece teclado en
 escritorio. Implementa en TypeScript estricto con Vite y PixiJS; la lógica de juego vive
@@ -80,9 +81,9 @@ otra persona o de otra sesión de agente que no haya escrito ese código.
 
 ### Reglas para el agente constructor (Claude Fable 5.2)
 
-- Trabaja **una tarea o receipt pequeña por rama** (vida ≤ 1 día).
-- **Contexto mínimo:** lee sólo el objetivo/checklist de la tarea y los 2–3 archivos que va a tocar; consulta GDD o ADRs únicamente si hay duda de diseño o contrato.
-- No amplía alcance: lo que no esté en el objetivo se anota para la siguiente PR.
+- Trabaja **una tarea pequeña por rama** (vida ≤ 1 día). Una receipt grande (R-04, R-05…) se reparte en varias tareas y PR; la receipt se cierra con la PR que completa su resultado verificable (§11).
+- **Contexto mínimo:** lee siempre `AGENTS.md` (reglas no negociables), el checklist de la tarea, los 2–3 archivos que va a tocar y la sección del GDD que el checklist cite; el resto del GDD y los ADR sólo si hay duda de diseño o contrato.
+- No amplía alcance: lo que no esté en el checklist se anota para la siguiente PR.
 - No se autoaprueba: la otra persona prueba el cambio en navegador/preview y aprueba el merge.
 - No añade dependencias fuera de las del ADR-001 sin un ADR nuevo.
 - Todo valor numérico de juego (velocidades, rangos, cargas, tiempos) va en `content/balance/`, nunca dentro del código.
@@ -239,7 +240,7 @@ Audio/UI        ← Game events
 
 | Riesgo | Señal temprana | Mitigación/receipt |
 |---|---|---|
-| El agente constructor deriva o amplía alcance | PRs grandes, dependencias nuevas o valores inventados | Una receipt por sesión, reglas del agente (§1), revisión independiente y ADR para dependencias |
+| El agente constructor deriva o amplía alcance | PRs grandes, dependencias nuevas o valores inventados | Una tarea por sesión, reglas del agente (§1), revisión independiente y ADR para dependencias |
 | Toolchain retrasa el juego | No hay build reproducible el primer día | R-01 fija comandos, versiones (ADR-001) y preview Netlify |
 | Iluminación oscura degrada FPS o legibilidad | Caídas en móvil medio o QA no encuentra objetivos | R-03 prueba máscara/gradiente simple y umbrales de contraste |
 | Cinco pisos diluyen el contenido | Salas o bloqueos intercambiables | Vertical slice de 2 pisos primero; el resto desde una plantilla de diferencia |
@@ -258,8 +259,8 @@ Audio/UI        ← Game events
 ├── docs/
 │   ├── harness.md                    # este documento
 │   ├── STATUS.md                     # índice de receipts
-│   ├── specs/                        # una spec por receipt (+ _plantilla.md)
-│   ├── receipts/                     # evidencia por receipt cerrada (+ _plantilla.md)
+│   ├── specs/                        # specs en modo completo y las ya escritas (+ _plantilla.md)
+│   ├── receipts/                     # evidencia por receipt en modo completo (+ _plantilla.md)
 │   ├── adr/                          # decisiones técnicas (ADR-001...)
 │   ├── design/
 │   │   ├── gdd.md                    # GDD v1.0: fuente de verdad del juego
@@ -309,7 +310,7 @@ Tres roles funcionales, aunque trabajen dos personas. Una persona puede alternar
 
 ### Contratos de trabajo
 
-1. Cada integración parte de una spec con **comportamiento, datos afectados, criterio y fuera de alcance**.
+1. Cada integración parte de un checklist o una spec con **comportamiento, datos afectados, criterio y fuera de alcance**.
 2. Visual publica primero una propuesta de datos/layout; Desarrollo no deduce medidas o conexiones desde una imagen.
 3. Desarrollo expone contratos estables: esquema de nivel, IDs de items/eventos y puntos de extensión; cambios incompatibles requieren ADR o migración pequeña.
 4. QA convierte cada criterio en pasos reproducibles y puede rechazar un receipt por evidencia insuficiente, aunque «parezca funcionar».
@@ -325,16 +326,27 @@ Ramas, PR y commits: ver [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ### Gates de aceptación
 
-Durante el desarrollo del MVP (**R-02…R-08**) se aplica el **modo ligero** para mantener iteración rápida. Los gates completos (G0–G4 con receipt formal y auditorías duras) se aplican al **pase de lanzamiento (R-09)**.
+Durante el desarrollo del MVP (**R-02…R-08**) se aplica el **modo ligero** para mantener iteración rápida. Los gates completos (G0–G4 con receipt formal y auditorías duras) se aplican a **R-01** (ya en curso con su receipt) y al **pase de lanzamiento (R-09)**.
 
 #### Modo ligero (R-02…R-08)
 
 | Paso | Requisito para pasar |
 |---|---|
-| 1 — Alcance breve | Checklist de 5–10 líneas con qué entra, qué queda fuera y cómo se prueba (puede ir en la descripción de la PR o en la spec corta; no requiere PR previa de G0) |
-| 2 — Integrable y probado | CI verde (`typecheck`, `test`, `build`), sin regresiones obvias y **2–5 min de prueba humana** de la otra persona en preview/navegador |
+| 1 — Alcance breve | Checklist de 5–10 líneas en la descripción de la PR (plantilla en `.github/pull_request_template.md`): qué entra, qué queda fuera, qué sección del GDD o CU cubre y cómo se prueba. No requiere spec ni G0 previos |
+| 2 — Integrable y probado | CI verde (`typecheck`, `test`, `build`), sin regresiones obvias y **2–5 min de prueba humana** de la otra persona en la preview. Quien prueba deja en la PR una línea: quién, dispositivo y navegador, y qué vio |
 
-#### Modo completo (R-09 — lanzamiento y cambios críticos de arquitectura)
+**La PR es el receipt.** Con los dos pasos cumplidos y la PR fusionada, el responsable marca la receipt como «cerrada» en [STATUS.md](STATUS.md) y enlaza la PR. No se crea `docs/receipts/R-XX/receipt.md` en modo ligero. Si una receipt necesita varias PR, se cierra con la que completa su resultado verificable de §11; las anteriores la dejan «en curso».
+
+Lo que el modo ligero **no** relaja: las reglas no negociables de `AGENTS.md`, el texto visible revisado con `anti-slop-game`, los assets en el manifiesto y la regla de dependencias: un cambio que requiera ADR (dependencia nueva o contrato de datos incompatible) necesita el ADR aceptado por ambos antes de fusionar.
+
+El subagente `qa` es opcional en modo ligero (el revisor puede usarlo para la prueba) y obligatorio en modo completo.
+
+**Transición de las receipts en curso (2026-12-08):**
+- **R-01** se cierra en modo completo: su receipt ya está escrito y falta el G3 de William.
+- **R-02** pasa a modo ligero. Su spec, ya en curso, sirve de alcance; cada PR lleva el checklist de los AC que cubre.
+- **R-03** se cierra en modo ligero, con el alcance acotado al lobby si se aprueba DL-107 (PR #10). Las condiciones B-1…B-8 del [G0 de la enmienda](qa/g0-R-03-enmienda.md) dejan de bloquear el cierre; se mantienen como regla B-1 (vídeo y animación procedural fuera de alcance) y B-3 (nada de ADR-002/ADR-003 entra sin estar aceptado). El resto pasa a seguimiento.
+
+#### Modo completo (R-01 y R-09)
 
 | Gate | Requisito para pasar |
 |---|---|
@@ -344,7 +356,9 @@ Durante el desarrollo del MVP (**R-02…R-08**) se aplica el **modo ligero** par
 | G3 — Revisado | QA independiente (persona u otra sesión de agente) completa el receipt y adjunta evidencia |
 | G4 — Seguro para `main` | Sin regresión crítica; documentación/manifest actualizados si correspondía |
 
-Un cambio nunca se fusiona a `main` sin CI verde y revisión de la otra persona, pero tampoco se bloquea días por burocracia documental durante el prototipado.
+En modo completo, un receipt no se cierra por una conversación: se cierra con los G0–G4 que le apliquen y evidencia enlazada.
+
+En cualquier modo, un cambio nunca se fusiona a `main` sin CI verde y revisión de la otra persona, pero tampoco se bloquea días por burocracia documental durante el prototipado.
 
 ## 11. Backlog por receipts
 
@@ -382,22 +396,23 @@ Un cambio nunca se fusiona a `main` sin CI verde y revisión de la otra persona,
 
 ### Definición de terminado por receipt
 
-- Criterios de aceptación comprobados en el preview correspondiente.
+- Criterios del checklist (modo ligero) o AC de la spec (modo completo) comprobados en la preview correspondiente.
 - Sin defectos bloqueantes ni rutas que dejen al jugador atrapado.
-- Evidencia adjunta al receipt; tests actualizados cuando la regla es automatizable.
+- Evidencia en la PR (modo ligero) o adjunta al receipt (modo completo); tests actualizados cuando la regla es automatizable.
 - Documentación de nivel, contrato o asset actualizada si hubo cambio.
-- Revisión cruzada: otra persona u otra sesión de agente confirma el resultado.
+- Revisión cruzada: la otra persona prueba la preview (modo ligero) u otra persona o sesión de agente completa el receipt (modo completo).
 
 ## 13. Cadencia y registro
 
-- **Inicio de receipt:** spec de máximo una página, checklist QA y responsable.
-- **Durante:** commits pequeños con `R-XX`; actualizar la spec si cambia el alcance, no ocultarlo en código.
-- **Cierre diario:** integrar sólo receipts con G1; dejar blockers en seguimiento. 10 min de desbloqueos y 15 min probando el último preview.
+- **Inicio de tarea:** checklist de 5–10 líneas y responsable (modo ligero); spec de máximo una página con G0 (modo completo).
+- **Durante:** commits pequeños con `R-XX`; si cambia el alcance, se actualiza el checklist de la PR (o la spec), no se oculta en código.
+- **Cierre diario:** integrar sólo lo que tiene CI verde y prueba humana; dejar blockers en seguimiento. 10 min de desbloqueos y 15 min probando el último preview.
 - **Cierre semanal:** recorrer el juego desde cero, priorizar los tres defectos que rompan tensión/claridad y archivar una nota en `docs/qa/`.
-- **Estado global:** [STATUS.md](STATUS.md) enumera R-XX, estado, owner, PR/preview y próximo riesgo; es índice, no sustituto de receipts.
+- **Estado global:** [STATUS.md](STATUS.md) enumera R-XX, estado, owner, PR/preview y próximo riesgo. En modo ligero enlaza la PR que cierra cada receipt; en modo completo, el receipt.
 
 ## 14. Próxima acción
 
-1. **Cerrar R-03 sin ronda 4:** fusionar el kit y el render actual con el alcance acotado al lobby (DL-107).
-2. **Completar el vertical slice jugable del Piso 1 (R-02 → R-04 → R-05):** pantalla de inicio, movimiento + colisiones, recoger llave, abrir cuarto técnico, recoger `NO`, evitar al Vigía y llegar a la escalera.
-3. **Probar 5 minutos en navegador y móvil real** al tener el Piso 1 jugable completo; ajustar sensaciones ahí y recién entonces pasar a los pisos 2–5 con placeholders antes de pulir arte.
+1. **Cerrar R-01** en modo completo: G3 de William sobre el receipt existente.
+2. **Cerrar R-03 sin ronda 4**, en modo ligero (§10): fusionar el kit (PR #5) y el render (PR #9), en ese orden, con el alcance acotado al lobby si se aprueba DL-107 (PR #10).
+3. **Completar el vertical slice jugable del Piso 1 (R-02 → R-04 → R-05):** movimiento + colisiones, recoger la llave, abrir el cuarto técnico, obtener `NO`, evitar al Vigía y llegar a la escalera. La pantalla de inicio y `Continuar` (CU-01) siguen en R-06.
+4. **Probar 5 minutos en navegador y móvil real** al tener el Piso 1 jugable completo (H2 de PLAN); ajustar sensaciones ahí y sólo entonces pasar a los pisos 2–5 con placeholders antes de pulir arte.

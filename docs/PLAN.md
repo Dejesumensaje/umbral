@@ -1,6 +1,6 @@
 # Plan de trabajo — William y Mario (v3)
 
-> **v3 (2026-12-07).** Alinea el plan con [harness v0.5](harness.md) (modo ligero «Jugable primero, pulido después»): suspende las rondas de 5 críticos (§9) durante R-02…R-08, acorta ramas a ≤ 1 día con merge rápido a `main` y prioriza el vertical slice jugable del Piso 1 antes de nuevo pulido visual.
+> **v3 (2026-12-07).** Alinea el plan con [harness v0.5](harness.md) (modo ligero «Jugable primero, pulido después»): suspende las rondas de 5 críticos (§9) durante R-02…R-08, acorta ramas a ≤ 1 día con merge rápido a `main` y prioriza el vertical slice jugable del Piso 1 antes de nuevo pulido visual. En modo ligero la PR es el receipt (harness §10); R-01 se cierra en modo completo y R-03 en ligero.
 > **v2 (2026-12-05).** Corrige la asignación —William lleva Visual y Mario Desarrollo; la v1 los tenía invertidos—, reparte el alcance ampliado «lenguaje visual + motor WebGL» (§5.1) y añade el protocolo de rondas (§9). Los identificadores de tarea pasan a ir por rol: **V** = Visual, **D** = Desarrollo (antes M/W).
 
 Cómo avanzamos los dos en paralelo sin pisarnos. Complementa al [harness](harness.md) (proceso) y a [STATUS.md](STATUS.md) (estado real). Si este plan y STATUS no coinciden, manda STATUS.
@@ -15,6 +15,8 @@ Cómo avanzamos los dos en paralelo sin pisarnos. Complementa al [harness](harne
 Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** Nos comunicamos por contratos (esquemas, layouts, specs), no editando archivos ajenos.
 
 **Excepción acordada para R-03 (trabajo en conjunto):** la sesión de William construye también el render WebGL (cámara, luz, partículas) y las herramientas de assets y captura, porque los críticos visuales necesitan ver el lenguaje visual dentro del motor. Ese código vive en carpetas de Mario, así que entra **sólo como PR en borrador**: Mario lo revisa, lo adopta o lo reemplaza, y pasa a ser suyo al llegar a `main`. Nadie hace merge de una PR propia.
+
+**Transición v3:** las PR de R-03 (#5 kit y #9 render) son anteriores a la regla de ramas cortas. Se fusionan en ese orden para cerrar R-03 en modo ligero, y ninguno de los dos abre otra rama `feat/` o `visual/` hasta que estén en `main` o cerradas.
 
 ## 2. Propiedad de archivos
 
@@ -32,8 +34,8 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | `docs/design/references/` (infografías por piso; guía de lectura, no assets) | William | Las consulta; no las edita |
 | `assets/` y `assets/manifest.json` (incluye `assets/source/refs/`: referencias generadas y fijadas) | William | No edita |
 | `content/balance/display.json`, `simulation.json` | Rol Desarrollo (decisión de Mario, 2026-12-05) | El rol Visual aprueba los valores visuales (escala, tamaños); el resto, el rol Desarrollo |
-| `docs/specs/R-XX-*.md` | Responsable de la receipt (tabla §4) | Revisa G0 |
-| `docs/receipts/R-XX/` | El responsable crea el borrador | El revisor completa «Estado QA» y los gates |
+| `docs/specs/R-XX-*.md` (modo completo; en modo ligero el alcance va en la PR) | Responsable de la receipt (tabla §4) | Revisa G0 |
+| `docs/receipts/R-XX/` (sólo modo completo: R-01, R-09) | El responsable crea el borrador | El revisor completa «Estado QA» y los gates |
 | `docs/qa/`, `tests/manual/` | Quien escribe el archivo (archivos nuevos, nunca editar el del otro) | — |
 | `docs/qa/dispositivos.md` | Mario (ya escrito, V0.2) | William propone cambios en la PR |
 | `docs/qa/rondas/` (estado, bitácora y hallazgos de las rondas, §9) | William | Mario lo lee al empezar su sesión; añade hallazgos en archivos nuevos |
@@ -42,22 +44,22 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 
 ## 3. Reglas para no pisarnos
 
-1. **Ramas cortas y merge rápido:** William usa `visual/R-XX-slug`; Mario, `feat/R-XX-slug`. Máximo **1 rama activa por persona**, vida **≤ 1 día**. Cada mañana, `git pull --rebase origin main`. Prohibido acumular PRs en borrador de decenas de commits: lo que compila, pasa tests y no rompe `main` entra hoy tras 2–5 min de prueba del otro.
-2. **Una spec, dos ramas.** Cuando una receipt tiene trabajo de ambos (R-03, R-06, R-07, R-08), cada uno abre su rama sobre la misma spec. La receipt se cierra cuando las dos PR están en `main` y los AC pasan.
+1. **Ramas cortas y merge rápido:** William usa `visual/R-XX-slug`; Mario, `feat/R-XX-slug`. Máximo **1 rama `feat/` o `visual/` activa por persona** (las ramas `docs/` no cuentan), vida **≤ 1 día**. Cada mañana, `git pull --rebase origin main`. Prohibido acumular PRs en borrador de decenas de commits: lo que compila, pasa tests y no rompe `main` entra hoy tras 2–5 min de prueba del otro.
+2. **Un alcance, dos ramas.** Cuando una receipt tiene trabajo de ambos (R-03, R-06, R-07, R-08), cada uno abre su rama sobre el mismo alcance (checklist o spec). La receipt se cierra cuando las dos PR están en `main` y su resultado verificable (harness §11) se cumple.
 3. **Orden de merge:** lo que el otro consume entra primero. Esquema antes que datos; `visual-style.md` antes que el render que lo usa.
 4. **Contratos primero, en PR pequeñas:** Mario publica el esquema (aunque sea mínimo) antes de que William escriba datos. William publica el layout ASCII con medidas antes de que Mario programe la mecánica de esa sala.
 5. **Nadie espera:** Mario avanza con rectángulos de color si faltan sprites; William diseña en ASCII o Markdown si falta el esquema. Los placeholders se marcan como tales.
-6. **Sesiones de agente ligeras y separadas:** una tarea acotada por sesión. Pasar al agente sólo el objetivo breve (5–10 líneas) y los 2–3 archivos que va a tocar —no obligar a releer toda la documentación en cada turno—. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`, salvo `sala-prueba.json` (§2) o excepciones acordadas en borrador.
-7. **QA cruzada:** el revisor de cada receipt es siempre la otra persona, en su propia sesión, con el subagente `qa`.
+6. **Sesiones de agente ligeras y separadas:** una tarea acotada por sesión. Pasar al agente sólo el objetivo breve (5–10 líneas) y los 2–3 archivos que va a tocar —no obligar a releer toda la documentación en cada turno—. La sesión de William no toca `src/`; la de Mario no toca `assets/` ni datos de `content/levels/`, salvo `sala-prueba.json` y las excepciones escritas en §1 y §2.
+7. **QA cruzada:** el revisor es siempre la otra persona. En modo ligero, prueba la preview 2–5 min y lo anota en la PR (el subagente `qa` es opcional); en modo completo, verifica el receipt en su propia sesión con el subagente `qa`.
 8. **Si necesitas un cambio en un archivo del otro**, lo pides en su PR o en la reunión diaria. No lo editas tú.
 
 ## 4. Receipts: responsable, ramas y revisor
 
-| Receipt | Responsable (spec y cierre) | Rama de William | Rama de Mario | Revisor G3 |
+| Receipt | Responsable (alcance y cierre) | Rama de William | Rama de Mario | Revisor (prueba humana o G3) |
 |---|---|---|---|---|
 | R-01 Base publicable | Mario | — | `feat/R-01-base` | William |
 | R-02 Movimiento y colisión | Mario | — | `feat/R-02-movimiento` | William |
-| R-03 Lectura visual y luz | William | `visual/R-03-estilo-kit` y `feat/R-03-camara-luz` (borrador para Mario) | — (revisa y adopta `feat/R-03-camara-luz`) | Mario |
+| R-03 Lectura visual y luz | William | `visual/R-03-kit-piso-1` (PR #5) y `feat/R-03-camara-luz` (PR #9, borrador para Mario) | — (revisa y adopta `feat/R-03-camara-luz`) | Mario |
 | R-04 Interacción y progreso | Mario | `visual/R-04-ui-objetos` | `feat/R-04-interaccion` | William |
 | R-05 Amenaza y palabra | Mario | `visual/R-05-vigia-textos` | `feat/R-05-vigia` | William |
 | R-06 Pisos 1–2 conectados | Mario | `visual/R-06-pisos-1-2` | `feat/R-06-pisos-guardado` | William |
@@ -65,7 +67,7 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | R-08 Piso 5 y finales | William | `visual/R-08-azotea-tablero` | `feat/R-08-tablero-finales` | Mario |
 | R-09 Pase de lanzamiento | Mario | `qa/R-09-accesibilidad` | `qa/R-09-rendimiento` | Ambos, cruzado |
 
-**Pipeline de specs:** mientras se implementa la receipt N, su responsable escribe la spec de la siguiente que le toca y el otro la revisa (G0). Así nunca se empieza sin spec.
+**Pipeline de alcance:** mientras se implementa la receipt N, su responsable reparte la siguiente que le toca en tareas de ≤ 1 día, cada una con su checklist, y el otro lo revisa. Así nunca se empieza sin alcance escrito. En modo completo (R-09) es una spec con G0.
 
 ## 5. Plan por fases
 
@@ -92,10 +94,10 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | **V-A** Investigación de referentes y síntesis de principios en `docs/design/research/referentes.md` | **D-A** R-01 completa: scaffold, versiones en ADR-001, CI, `netlify.toml`, Netlify conectado |
 | **V-B** `visual-style.md` v0 el primer día: tile, resolución interna, celdas de sprite (desbloquea R-02) | **D-B** R-02 completa: comandos, movimiento, colisión, teclado, stick, bloqueo de scroll |
 | **V-C** Dirección de arte en `docs/design/art/` (Daniel, amenazas, arquitectura, luz y efectos, interactuables) y atmósfera por piso en `docs/design/floors/` | **D-C** Esquemas: `content/levels/room.schema.json` y esquema de `assets/manifest.json` |
-| **V-D** Referencias generadas, varias alternativas por frente; se elige y se **fija** antes de producir assets (`assets/source/refs/LOCK.md`) | **D-D** G0 de la spec R-03 enmendada; ADR-002 para las dependencias de desarrollo que proponga William (captura y proceso de imágenes) |
+| **V-D** Referencias generadas, varias alternativas por frente; se elige y se **fija** antes de producir assets (`assets/source/refs/LOCK.md`) | **D-D** ~~G0 de la spec R-03 enmendada~~ (sustituido por el cierre en modo ligero, harness §10); ADR-002/ADR-003 para las dependencias de desarrollo que proponga William (captura y proceso de imágenes) |
 | **V-E** Kit del piso 1 (Daniel, tiles, props, señales) y mini-kit + atmósfera de los pisos 2–5; todo en el manifiesto con `placeholder: true` hasta decidir licencias | **D-E** Revisar y adoptar `feat/R-03-camara-luz`; rebasarlo sobre R-01/R-02 reales si arrancó con scaffold puente |
-| **V-F** Render WebGL de R-03 en borrador: cámara, *lightmap* con oclusión, partículas, niebla, gradación por piso, parpadeo y ajustes de accesibilidad | **D-F** Revisión G3 de las PR de William; merges a `main` |
-| **V-G** Paneles de críticos por ronda y registro en `docs/qa/rondas/` | **D-G** Modelos exactos en `dispositivos.md` y prueba en móvil real, junto con William |
+| **V-F** Render WebGL de R-03 en borrador: cámara, *lightmap* con oclusión, gradación por piso, parpadeo y ajustes de accesibilidad. Partículas y niebla (`wip/R-03-particulas`) quedan fuera hasta después de H2 | **D-F** Prueba humana de las PR de William (modo ligero); merges a `main` |
+| **V-G** ~~Paneles de críticos por ronda~~ (suspendidos hasta R-09, §9); el registro de `docs/qa/rondas/` queda como histórico | **D-G** Modelos exactos en `dispositivos.md` y prueba en móvil real, junto con William |
 
 **Decisiones propuestas por Visual que Mario valida en la PR:** tile 32×32, render interno 640×360 escalado ×2 a 1280×720 (múltiplos enteros cuando el viewport lo permita), Daniel en celda 32×48 con caja de colisión menor.
 
@@ -113,9 +115,9 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | **V1.2** `floors/piso-1-lobby.md`: ASCII, rutas, punto seguro, patrulla del Vigía, posición de llave, `NO` y escalera | **D1.2** R-02: comandos, movimiento, colisión, teclado, stick y bloqueo de scroll |
 | **V1.3** QA de R-02 en el móvil real (AC-05, AC-06) | **D1.3** Overlay de depuración con colisiones visibles, para que William valide sus layouts |
 | **V1.4** R-03: `visual-style.md` final, valores de `light.json` y render en borrador (§5.1, V-F) | **D1.4** R-03: revisar y adoptar el render (cámara por sala, capa de luz PixiJS, parpadeo y ajustes con persistencia) |
-| **V1.5** Escribir la spec de R-07 (adelantada, porque es de contenido) | **D1.5** Escribir la spec de R-04 |
+| **V1.5** Alcance de R-07 en tareas con checklist (adelantado, porque es de contenido) | **D1.5** Alcance de R-04 en tareas con checklist |
 
-**H1:** R-03 cerrada. **Jugamos 5 minutos juntos en el móvil real.** Si el tacto o la legibilidad fallan, se corrigen antes de seguir (harness §14).
+**H1:** R-02 y R-03 cerradas (modo ligero). La prueba de 5 minutos en el móvil real pasa a H2, con el piso 1 jugable completo (harness §14); hasta entonces, cada PR se prueba 2–5 min en la preview.
 
 ### Fase 2 — Interacción y amenaza (R-04, R-05) → vertical slice del piso 1
 
@@ -124,11 +126,11 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | **V2.1** `docs/design/ui.md`: prompt contextual (icono + verbo), inventario de 4 espacios, bitácora, pausa. Va **antes** de la parte de UI de R-04 | **D2.1** R-04: interactuables, prioridad de interacción, inventario, llave, lámpara y un bloqueo (CU-03, CU-04) |
 | **V2.2** Sprites de llave, lámpara, puerta abierta/cerrada y Vigía | **D2.2** Esquemas de `content/words/` y `content/text/` |
 | **V2.3** `content/levels/piso-1.json` a partir del ASCII | **D2.3** R-05: Vigía (patrulla y visión), empuje con 2 usos, reinicio en punto seguro, palabra en la bitácora (CU-06) |
-| **V2.4** Textos del piso 1 (nota «Tú cerraste la puerta», radio, `NO`), revisados con `anti-slop-game` | **D2.4** Spec de R-06 |
+| **V2.4** Textos del piso 1 (nota «Tú cerraste la puerta», radio, `NO`), revisados con `anti-slop-game` | **D2.4** Alcance de R-06 en tareas con checklist |
 | **V2.5** Decisiones de R-04 junto con Mario: ¿la bitácora pausa el mundo? ¿la defensa ocupa inventario? | |
 | **V2.6** Fuente y licencias de audio (antes de R-05) | |
 
-**H2:** **vertical slice del piso 1** de principio a fin en la preview. Lo prueba alguien que no sea ninguno de los dos.
+**H2:** **vertical slice del piso 1** de principio a fin en la preview. **Jugamos 5 minutos juntos en el móvil real** y además lo prueba alguien que no sea ninguno de los dos. Si el tacto o la legibilidad fallan, se corrigen antes de seguir.
 
 ### Fase 3 — Pisos 1–2 conectados (R-06)
 
@@ -137,7 +139,7 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | **V3.1** `floors/piso-2-apartamentos.md` y `content/levels/piso-2.json` | **D3.1** Escaleras, fundido, punto de entrada y conservación del estado (CU-07) |
 | **V3.2** Marcas que sólo revela la lámpara, sprite de la Sombra y paleta del piso 2 | **D3.2** Sombra: oscuridad, reacción a luz y ruido (CU-05) |
 | **V3.3** Textos de Irene y `VUELVAS`; Ana como voz breve | **D3.3** Guardado local y `Continuar` (CU-01) |
-| **V3.4** Spec de R-08 | **D3.4** Validación de contenido en CI: IDs, conexiones entre pisos, sin soft-lock por datos |
+| **V3.4** Alcance de R-08 en tareas con checklist | **D3.4** Validación de contenido en CI: IDs, conexiones entre pisos, sin soft-lock por datos |
 
 **H3:** jugamos los 2 pisos juntos. Se deciden ajustes antes de producir los pisos 3–5; es lo más barato de cambiar.
 
@@ -182,18 +184,25 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 - **Diario (10 min):** qué entró en `main`, qué bloquea, qué entrega le toca a cada uno hoy (tabla §6).
 - **Diario (15 min):** cada uno prueba la última preview del otro.
 - **Semanal:** partida desde cero, los tres defectos que más rompen la tensión o la claridad, nota en `docs/qa/`.
-- **Límite:** máximo dos receipts activas por persona.
+- **Límite:** una rama `feat/` o `visual/` activa por persona, vida ≤ 1 día (§3).
 
 ## 8. Cómo arrancar cada sesión de Claude
 
 ```text
-William:   «Trabajamos R-03 rama visual/R-03-estilo-kit. Usa el subagente visual.
-          Lee AGENTS.md, docs/PLAN.md y la spec. No toques src/ ni package.json.»
+William:   «Tarea de R-XX, rama visual/R-XX-slug. Usa el subagente visual.
+          Objetivo: <checklist de 5–10 líneas>. Archivos: <2–3 rutas>.
+          No toques src/ ni package.json.»
 
-Mario: «Trabajamos R-01 rama feat/R-01-base. Usa el subagente desarrollo.
-          Lee AGENTS.md, docs/PLAN.md y la spec. No toques assets/ ni content/levels/.»
+Mario: «Tarea de R-XX, rama feat/R-XX-slug. Usa el subagente desarrollo.
+          Objetivo: <checklist de 5–10 líneas>. Archivos: <2–3 rutas>. GDD: <§ o CU>.
+          No toques assets/ ni content/levels/.»
 
-Revisión: «Revisa la PR #N de R-XX con el subagente qa. Tú no escribiste este código.»
+Revisión (ligero): «Prueba la preview de la PR #N 2–5 min contra su checklist y deja
+          la línea de prueba humana en la PR.»
+Revisión (completo, R-01/R-09): «Revisa la PR #N de R-XX con el subagente qa.
+          Tú no escribiste este código.»
+
+AGENTS.md se carga siempre; no hace falta pedir que se lea.
 ```
 
 ## 9. Rondas construir → criticar → corregir *(suspendidas durante R-02…R-08)*
@@ -209,7 +218,7 @@ Cuando se active (R-09):
 4. **Diagnosticar.** Se priorizan los hallazgos y se decide qué se corrige en la ronda siguiente.
 5. **Revertir lo que empeora.** Si una métrica cae respecto a la ronda anterior sin ganancia que lo compense, o un crítico marca regresión, se hace `git revert` de ese commit (no `reset`) y se anota.
 
-**Registro** en `docs/qa/rondas/` (rama `visual/R-03-estilo-kit`):
+**Registro** en `docs/qa/rondas/` (llegó con `visual/R-03-kit-piso-1`; queda como histórico de R-03):
 
 | Archivo | Contenido |
 |---|---|
@@ -219,4 +228,4 @@ Cuando se active (R-09):
 | `RUBRICA.md` | Criterios y umbrales de cada crítico |
 | `ronda-N/` | Informes de críticos, diagnóstico, `metricas.json` y una hoja de contacto reducida |
 
-Las rondas no sustituyen a los gates: una receipt se sigue cerrando con G0–G4 y revisión de la otra persona.
+Cuando se reactiven, las rondas no sustituyen a los gates: R-09 se cierra con G0–G4 y revisión de la otra persona.
