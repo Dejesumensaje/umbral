@@ -1,6 +1,7 @@
 # Piso 1 — Lobby
 
-> **Estado:** v0.1, propuesta. Medidas en píxeles pasadas a la escala de visual-style v0.3 (tile 32 px, 640 × 360); el mapa en tiles no cambia.
+> **Estado:** v0.2, propuesta. Medidas en píxeles pasadas a la escala de visual-style v0.3 (tile 32 px, 640 × 360).
+> **v0.2 (2026-12-08):** propagación del GDD v1.1. D-1: el Vigía de recepción es un encuentro real y en el piso sólo hay sombras falsas. D-3: lámpara sobre una mesa baja propia (`t`). D-2/D-4: `NO` ya no se recoge; se deduce en la bitácora. Lo que la v1.1 no define va a [§11.1](#111-preguntas-abiertas) (P1-19…P1-24). La propone la sesión de Mario; William, dueño del documento, la revisa en el G0 de la PR.
 > **Dueño:** William (Visual), según el [plan v2](../../PLAN.md) §2. La redactó la sesión de Mario antes del cambio de roles (tarea V1.2, antes M1.2); William la adopta, la cambia o la descarta. Insumo de V2.3 (`content/levels/piso-1.json`) y de R-04/R-05. Los identificadores M*/W* del texto son los del plan v1.
 > **Fuentes:** [GDD](../gdd.md) §3, §4, §5, CU-02/03/04/06/07, §7, §9 · [narrative.md](../narrative.md) Acto I · [harness](../../harness.md) §5–§6 · [visual-style.md](../visual-style.md) v0.3 §1–§8, VS-03, VS-09.
 > **Referencias:** `references/Donde Mueren Las Luces_ Piso 1.png` y `references/Piso 1_ Lobby y Administración.png`, sólo como guía de lectura. Su título no aplica. Donde chocan con el GDD, gana el GDD ([§11.2](#112-contradicciones-entre-fuentes)).
@@ -13,14 +14,15 @@
 | Tile | 32 × 32 px | visual-style §1 |
 | Vista lógica | 640 × 360 (20 × 11,25 tiles); ancho hasta 800 (25 tiles) | visual-style §1–§2 |
 | Encuadre crítico | Todo lo crítico de un encuentro cabe en 640 px alrededor de Daniel | visual-style §2 |
-| Objetivo del piso | Abrir acceso a la escalera | GDD §5 |
-| Amenaza | Vigía, en recepción | GDD §5, harness §5 |
-| Recompensa | Llave de mantenimiento + palabra `NO` | GDD §5 |
-| Pieza narrativa | Nota «Tú cerraste la puerta»; radio con una fecha imposible | narrative.md, PLAN M2.4 |
+| Objetivo del piso | Explorar, evitar al Vigía, abrir el cuarto técnico, deducir `NO` y llegar a la escalera | GDD §5 |
+| Amenaza | Vigía en recepción: encuentro real, el primero del juego (D-1). Sombras falsas que nunca causan derrota | GDD §4.5, §5 |
+| Recompensa | Lámpara + llave de mantenimiento + deducción → `NO` | GDD §4.3, §5 |
+| Pieza narrativa | Nota «Tú cerraste la puerta»; radio con una fecha imposible; pistas cotidianas que cosechan palabras (buzones, reloj: [P1-20](#111-preguntas-abiertas)) | narrative.md, GDD §5 |
 
 ## 2. Intención de lectura
 
-- **Qué enseña, sin tutorial:** moverse (vestíbulo), interactuar (nota), bloqueo sin objeto (puerta del cuarto técnico), evitar al Vigía rodeando un bloque, recoger y usar la llave, recoger la palabra antes de subir.
+- **Qué enseña, sin tutorial:** moverse (vestíbulo), interactuar e inspeccionar (nota), bloqueo sin objeto (puerta del cuarto técnico), recoger la lámpara y encenderla sin coste, evitar al Vigía rodeando un bloque, recoger y usar la llave, y deducir `NO` con las palabras cosechadas antes de subir.
+- **Pareidolia (D-1):** en el piso sólo hay sombras falsas; nunca causan derrota. Dónde y con qué objetos: [P1-22](#111-preguntas-abiertas).
 - **Lectura visual propia:** cada sala cabe entera en pantalla. Lobby ámbar y estable; recepción con luz de emergencia, donde patrulla el Vigía; cuarto técnico a oscuras. El piso 2 (pasillo largo) será el primero con cámara que se desplaza.
 - **Interacción principal:** llave → puerta marcada con la señal de salida.
 - **Pieza narrativa:** la nota que espera a Daniel en el vestíbulo y la radio con una fecha imposible. La puerta principal se cierra tras él.
@@ -35,7 +37,7 @@ Cada línea del mapa empieza con el número de fila `yy` y un espacio; **ese pre
    01234567890123456789012345678
 00 XXXXXXXXXXXXXXXX##########XXX
 01 XXXXXXXXXXXXXXXX#......^^#XXX
-02 XXXXXXXXXXXXXXXX#.N....^^#XXX
+02 XXXXXXXXXXXXXXXX#......^^#XXX
 03 XXXXXXXXXXXXXXXX#........#XXX
 04 XXXXXXXXXXXXXXXX#H.......#XXX
 05 XXXXXXXXXXXXXXXX#H......H#XXX
@@ -45,7 +47,7 @@ Cada línea del mapa empieza con el número de fila `yy` y un espacio; **ese pre
 09 #.........=..#..............#
 10 #k..HHH...=..d.............s#
 11 #...HHH...=..d...........r.s#
-12 #...HHH...=..#.............s#
+12 #...HHH...=..#..t..........s#
 13 #.........=..#.ss...........#
 14 #.4.....3....#..............#
 15 #............#p............p#
@@ -94,16 +96,17 @@ Capas: **suelo** (tiles base), **muro** (tiles de colisión), **mobiliario** (sp
 | `s` | Sofá o banco | sí | no | mobiliario |
 | `p` | Maceta | sí | no | mobiliario |
 | `r` | Mesa baja con la radio encima | sí | no | mobiliario + entidad |
+| `t` | Mesa baja con la lámpara encima (D-3). Mueble propio, distinto de `r` | sí | no | mobiliario + entidad |
 | `k` | Escritorio con la llave encima | sí | no | mobiliario + entidad |
 | `n` | Nota en el suelo | no | no | entidad |
-| `N` | Palabra `NO` (recogible) | no | no | entidad |
 | `@` | Inicio de Daniel | no | no | datos (sobre suelo) |
 | `P` | Punto seguro: tile de reaparición | no | no | datos + entidad (sobre suelo) |
 | `1`–`4` | Waypoints del Vigía, en orden. `1` es además su aparición | no | no | datos (sobre suelo) |
 
 Notas de la leyenda:
-- `r` y `k`: el objeto está sobre un mueble sólido. Se interactúa desde un tile vecino. Al recoger la llave, el escritorio sigue siendo sólido.
-- `n` y `N`: están en el suelo y Daniel puede pisarlos.
+- `r`, `k` y `t`: el objeto está sobre un mueble sólido. Se interactúa desde un tile vecino. Al recoger la llave o la lámpara, el mueble sigue siendo sólido.
+- `n`: está en el suelo y Daniel puede pisarla.
+- `NO` ya no es una entidad del mapa: se deduce en la bitácora (GDD §4.6, CU-03).
 - `@`, `P` y `1`–`4` son suelo a efectos de colisión.
 - Si William decide que el mostrador no bloquea la visión, en los datos se sustituye `=` por `H` en los mismos tiles. La geometría no cambia.
 
@@ -114,9 +117,9 @@ Rectángulo **interior** (sólo suelo y mobiliario) en tiles: `x, y, ancho, alto
 | Id | Interior (x, y, an, al) | Cámara con muros (x, y, an, al) | Función | Luz |
 |---|---|---|---|---|
 | `p1-vestibulo` | 16, 17, 10, 4 | 15, 16, 12, 6 (192 × 96 px) | Entrada, inicio, punto seguro, nota | Ambiente estable. Sin parpadeo: es el punto seguro |
-| `p1-sala-central` | 14, 7, 14, 9 | 13, 6, 16, 11 (256 × 176 px) | Distribuidor: puerta bloqueada, ascensor, radio | Ambiente ámbar estable (apliques `W3`) |
+| `p1-sala-central` | 14, 7, 14, 9 | 13, 6, 16, 11 (256 × 176 px) | Distribuidor y zona de espera: puerta bloqueada, ascensor, radio, lámpara | Ambiente ámbar estable (apliques `W3`) |
 | `p1-recepcion` | 1, 7, 12, 9 | 0, 6, 14, 11 (224 × 176 px) | Encuentro con el Vigía; llave | Emergencia con parpadeo |
-| `p1-tecnico` | 17, 1, 8, 5 | 16, 0, 10, 7 (160 × 112 px) | Palabra `NO`; escalera | Oscura: sólo el halo de Daniel y la señal emisiva de la escalera |
+| `p1-tecnico` | 17, 1, 8, 5 | 16, 0, 10, 7 (160 × 112 px) | Escalera. Primer sitio a oscuras donde la lámpara sirve | Oscura: sólo el halo de Daniel y la señal emisiva de la escalera |
 
 Subzonas (no son salas de cámara; sirven para patrulla y diseño):
 
@@ -131,23 +134,25 @@ Subzonas (no son salas de cámara; sirven para patrulla y diseño):
 
 ## 6. Entidades
 
-Los ids de entidad son estables y van en kebab-case. Las entidades de varios tiles se anclan en su tile **superior izquierdo**; se da el tamaño en tiles. Los ids de objeto y palabra (`llave-mantenimiento`, `no`) son provisionales hasta los esquemas W1.1 y W2.2.
+Los ids de entidad son estables y van en kebab-case. Las entidades de varios tiles se anclan en su tile **superior izquierdo**; se da el tamaño en tiles. Los ids de objeto y palabra (`llave-mantenimiento`, `lampara`, `no`) son provisionales hasta los esquemas de R-04.
 
 | Id | Tipo (GDD §4.2) | Tile (x, y) | Tam. | Car. | Notas |
 |---|---|---|---|---|---|
 | `p1-inicio` | inicio de Daniel | 20, 20 | 1 × 1 | `@` | Mira al norte. Justo dentro de la puerta principal (CU-01) |
 | `p1-punto-seguro-vestibulo` | punto seguro | 23, 19 | 1 × 1 | `P` | Reaparición mirando al norte. Área iluminada: `p1-vestibulo-descansillo`. Activo desde el inicio del piso ([P1-07](#111-preguntas-abiertas)) |
 | `p1-puerta-principal` | lectura (bloqueo permanente) | 20, 21 | 2 × 1 | `M` | Se cierra tras Daniel al empezar. No se abre nunca. Sin señal de salida `G2`: no es una salida |
-| `p1-nota-puerta` | lectura | 20, 18 | 1 × 1 | `n` | Primera interacción. Está en la línea recta del inicio al arco |
+| `p1-nota-puerta` | inspección / lectura (cosecha palabras: [P1-20](#111-preguntas-abiertas)) | 20, 18 | 1 × 1 | `n` | Primera interacción. Está en la línea recta del inicio al arco |
 | `p1-arco-vestibulo` | conexión (vano) | 19, 16 | 4 × 1 | `d` | `p1-vestibulo` ↔ `p1-sala-central` |
 | `p1-vano-recepcion` | conexión (vano) | 13, 10 | 1 × 2 | `d` | `p1-sala-central` ↔ `p1-recepcion`. Entra directo al refugio, tras el mostrador |
-| `p1-radio` | lectura | 25, 11 | 1 × 1 | `r` | Emite una fecha imposible. Accesible desde (24,11), (26,11), (25,10) y (25,12) |
+| `p1-radio` | inspección / lectura (cosecha palabras: P1-20) | 25, 11 | 1 × 1 | `r` | Emite una fecha imposible. Accesible desde (24,11), (26,11), (25,10) y (25,12) |
 | `p1-ascensor` | lectura (decoración) | 26, 6 | 2 × 1 | `E` | **Propuesta VS-09:** decorado fuera de servicio. Sólido; nunca es transición; panel apagado, sin `G2` ni `R2`; prioridad de decoración |
 | `p1-puerta-tecnico` | bloqueo | 20, 6 | 2 × 1 | `L` | Requisito: `llave-mantenimiento`. Sin llave: pista corta (CU-04). Con llave: `Usar`, la llave se consume y la puerta queda abierta para siempre. Se usa desde (20,7)–(21,7) |
 | `p1-senal-tecnico` | marca emisiva de salida | 20, 6 | 2 × 1 | — | Va sobre `p1-puerta-tecnico`. Pictograma: candado mientras está cerrada; flecha al abrirse |
 | `p1-llave-mantenimiento` | recogible (objeto de misión) | 1, 10 | 1 × 1 | `k` | Sobre el escritorio de seguridad, en el lado del personal. Se recoge desde (2,10), (1,9) o (1,11) |
-| `p1-palabra-no` | recogible (palabra) | 18, 2 | 1 × 1 | `N` | En el cuarto técnico, visible al entrar. CU-03 |
-| `p1-escalera` | transición | 23, 1 | 2 × 2 | `^` | Destino: piso 2. Se usa desde (23,3)–(24,3). Requisito propuesto: palabra `no` recogida ([P1-06](#111-preguntas-abiertas)) |
+| `p1-lampara` | recogible (objeto de misión) | 16, 12 | 1 × 1 | `t` | Sobre una mesa baja propia, delante del sofá oeste de la zona de espera (D-3). Posición **propuesta** ([P1-24](#111-preguntas-abiertas)). Se recoge desde (15,12), (17,12) o (16,11) |
+| `p1-pistas` | inspección (cosecha palabras) | **pendiente** | — | — | Buzones, reloj parado y los demás interactuables cotidianos del GDD §5. Cuáles, dónde y qué palabras cosecha cada uno: [P1-20](#111-preguntas-abiertas) |
+| `p1-deduccion` | deducción (bitácora) | — | — | — | Frase con 2–3 huecos que entrega `no` (GDD §4.6, CU-03). Frase y palabras: [P1-21](#111-preguntas-abiertas) |
+| `p1-escalera` | transición | 23, 1 | 2 × 2 | `^` | Destino: piso 2. Se usa desde (23,3)–(24,3). Requisito propuesto: deducción del piso fijada (`no`) ([P1-06](#111-preguntas-abiertas)); ¿también la lámpara? ([P1-19](#111-preguntas-abiertas)) |
 | `p1-senal-escalera` | marca emisiva de salida | 23, 1 | 2 × 2 | — | Va sobre `p1-escalera`. Barras mientras falte el requisito; flecha cuando se cumple |
 | `p1-vigia` | amenaza (Vigía) | 2, 8 | 1 × 1 | `1` | Aparece en el waypoint 1. Patrulla en [§7](#7-vigía) |
 | `p1-luz-emergencia-recepcion` | luz (emergencia, con parpadeo) | 6, 6 | — | `!` | En el muro norte de recepción. Debe cubrir `p1-recepcion-personal` (el Vigía patrulla zonas iluminadas) |
@@ -156,6 +161,8 @@ Los ids de entidad son estables y van en kebab-case. Las entidades de varios til
 | `p1-aplique-vestibulo` | luz (ambiente, punto seguro) | 24, 16 | — | `a` | Muro norte del vestíbulo, sobre el descansillo. No parpadea nunca |
 
 ## 7. Vigía
+
+Encuentro real, el primero del juego (D-1, GDD §4.5): enseña a evitar. No es una presencia sugerida.
 
 ### 7.1 Patrulla
 
@@ -202,19 +209,21 @@ Ventana prevista: el Vigía pasa W1 y va hacia el este. El jugador sale por la a
 | Paso | Dónde (tiles) | Acción | Enseña |
 |---|---|---|---|
 | 1 | Inicio (20,20) | La puerta principal (20–21, 21) se cierra tras Daniel. Primer movimiento en < 2 s (GDD §9) | Moverse |
-| 2 | Hacia (20,19) | `p1-nota-puerta` (20,18) entra en rango: `Leer` | Interactuar |
+| 2 | Hacia (20,19) | `p1-nota-puerta` (20,18) entra en rango: `Leer`. Cosecha palabras (P1-20) | Interactuar, inspeccionar |
 | 3 | Arco (19–22, 16) → (20–21, 7) | La señal de salida con candado está al fondo, en línea recta | Leer la salida |
 | 4 | Frente a (20–21, 6) | `p1-puerta-tecnico` sin llave: pista corta, no cambia (CU-04) | Bloqueo |
-| 5 | (14,10) → vano (13, 10–11) → refugio (11–12, 10–12) | Entrar en recepción y observar | Observar, esperar |
-| 6 | Abertura sur (11,14) → (3..9, 15) → (2,10) | Recoger `p1-llave-mantenimiento` (1,10) | Rodear, cortar visión |
-| 7 | (2,9) → (3..9, 7) → abertura norte (10–12, 7–8) → refugio → vano | Salir de recepción | Evitar al Vigía |
-| 8 | Frente a (20–21, 6) | `Usar` llave: la puerta se abre, la señal pasa a flecha | Llave → bloqueo |
-| 9 | (20–21, 5) → junto a (18,2) | Recoger `p1-palabra-no`; se ve 1,5 s y entra en la bitácora | Recoger palabra |
-| 10 | (23–24, 3) | `p1-escalera`: fundido y piso 2 (CU-07) | Cambiar de piso |
+| 5 | Junto a (16,12) | Recoger `p1-lampara` de la mesa baja `t`. Encenderla no tiene coste en este piso | Recoger un objeto; usar la lámpara |
+| 6 | (14,10) → vano (13, 10–11) → refugio (11–12, 10–12) | Entrar en recepción y observar | Observar, esperar |
+| 7 | Abertura sur (11,14) → (3..9, 15) → (2,10) | Recoger `p1-llave-mantenimiento` (1,10) | Rodear, cortar visión |
+| 8 | (2,9) → (3..9, 7) → abertura norte (10–12, 7–8) → refugio → vano | Salir de recepción | Evitar al Vigía |
+| 9 | Frente a (20–21, 6) | `Usar` llave: la puerta se abre, la señal pasa a flecha | Llave → bloqueo |
+| 10 | (20–21, 5) → cuarto técnico | El cuarto está a oscuras: primer sitio donde la lámpara sirve | Usar la lámpara |
+| 11 | Bitácora, en cualquier sala | Completar la deducción del piso con las palabras cosechadas → `NO` (CU-03). Qué pistas son obligatorias: P1-20 | Deducir |
+| 12 | (23–24, 3) | `p1-escalera`: fundido y piso 2 (CU-07) | Cambiar de piso |
 
-Opcional, en cualquier momento: `p1-radio` (25,11), `p1-ascensor` (26–27, 6), `p1-puerta-principal`.
+Opcional, en cualquier momento: `p1-radio` (25,11) y las demás pistas que no sean obligatorias (P1-20), `p1-ascensor` (26–27, 6), `p1-puerta-principal`. El orden de los pasos 2–5 y 11 es libre: las pistas se pueden inspeccionar y la deducción intentar en cualquier momento.
 
-Duración estimada: unos 80 tiles a pie más lecturas, observación y 1–2 intentos con el Vigía. Encaja en 4–6 min si la velocidad de `player.json` ronda lo previsto; se confirma en H2. Si sale corto, se amplía la sala central en la spec, no en los datos.
+Duración estimada: unos 80 tiles a pie más lecturas, observación, 1–2 intentos con el Vigía, la cosecha y la deducción. La cosecha y la deducción no estaban en la estimación de la v0.1: se recalcula en H2. Encaja en 4–6 min si la velocidad de `player.json` ronda lo previsto; se confirma en H2. Si sale corto, se amplía la sala central en la spec, no en los datos.
 
 ### 8.2 Rutas alternativas
 
@@ -227,11 +236,13 @@ Duración estimada: unos 80 tiles a pie más lecturas, observación y 1–2 inte
 | Situación | Qué pasa | ¿Bloquea? |
 |---|---|---|
 | Recepción antes que la puerta | Llave en inventario; la puerta se abre a la primera | No |
-| Escalera antes de recoger `NO` | Si se adopta P1-06: no sube y muestra el requisito narrativo (CU-07). El `NO` está en la misma sala, a 5 tiles | No |
+| Escalera antes de deducir `NO` | Si se adopta P1-06: no sube y muestra el requisito narrativo (CU-07). La deducción se hace en la bitácora desde cualquier sala, y las pistas siguen en el piso | No |
+| Banco incompleto al intentar la deducción | La deducción queda abierta sin castigo; todas las salas siguen accesibles para cosechar lo que falta | No |
+| Subir sin la lámpara | Depende de P1-19 y P1-09: si la escalera no la exige y no se puede volver del piso 2, el piso 2 se juega sin lámpara | **Puede bloquear**: P1-19 |
 | Contacto con el Vigía antes de recoger la llave | Reinicio en (23,19); la llave sigue en el escritorio | No |
 | Contacto después de recoger la llave y antes de un punto seguro | Se conserva o vuelve al escritorio según P1-05. En los dos casos hay llave alcanzable | No |
 | Intentar soltar la llave | No se puede: objeto crítico (GDD §4.3) | No |
-| Inventario lleno | En el piso 1 sólo entra la llave | No |
+| Inventario lleno | En el piso 1 entran la llave y la lámpara | No |
 | Volver atrás | Todas las puertas siguen abiertas. `L` no se vuelve a cerrar. Se puede volver a cualquier sala | No |
 | Recargar la página tras usar la llave sin pasar por un punto seguro | Inventario y estado de la puerta deben guardarse juntos ([P1-05](#111-preguntas-abiertas)). Si ambos vuelven atrás, la llave está en el escritorio | No, si el guardado es atómico |
 | Daniel atrapado por un error de colisión | Menú: «Volver al último punto seguro» (GDD §4.1) | No |
@@ -249,9 +260,9 @@ Todas las salas del piso 1 son menores que la vista de 640 × 360, así que cada
 
 | Punto clave | Sala | Tamaño con muros | ¿Cabe en 640 × 360? | Qué se ve a la vez |
 |---|---|---|---|---|
-| Puerta bloqueada | `p1-sala-central` | 512 × 352 | Sí | Puerta y señal, ascensor, radio, vano de recepción, arco |
+| Puerta bloqueada | `p1-sala-central` | 512 × 352 | Sí | Puerta y señal, ascensor, radio, lámpara (`t`), vano de recepción, arco |
 | Encuentro con el Vigía | `p1-recepcion` | 448 × 352 | Sí | Vigía, toda su vuelta, llave, refugio, vano de escape |
-| Escalera | `p1-tecnico` | 320 × 224 | Sí | `NO`, escalera y su señal, puerta de vuelta |
+| Escalera | `p1-tecnico` | 320 × 224 | Sí | Escalera y su señal, puerta de vuelta |
 | Inicio y punto seguro | `p1-vestibulo` | 384 × 192 | Sí | Inicio, nota, punto seguro, arco |
 
 - **VS-03 (sólo se señala):** como ninguna sala llena la vista, la cámara no se desplaza en este piso. Con la propuesta de VS-03, cada sala se centra con relleno `N0`. Falta confirmar que eso cumple R-03 AC-02.
@@ -261,7 +272,8 @@ Todas las salas del piso 1 son menores que la vista de 640 × 360, así que cada
 
 - **Salida:** la señal emisiva de `p1-puerta-tecnico` se ve desde toda la sala central y está en línea recta desde el arco. En el cuarto técnico, la de la escalera es emisiva y no depende de la luz. Las dos cambian de pictograma (candado o barras → flecha), no sólo de color.
 - **Falsas salidas:** la puerta principal y el ascensor no llevan `G2`.
-- **Oscuridad del cuarto técnico:** el brillo de aproximación de `NO` debe verse desde la puerta (20–21, 5), a unos 3,6 tiles. Si el halo de `light.json` no llega, el cuarto técnico necesita una luz tenue (requisito para M1.4).
+- **Oscuridad del cuarto técnico:** ya no hay nada que recoger en el suelo. La escalera es emisiva y se ve sin luz. Sin la lámpara encendida, el halo de `light.json` debe bastar para ver las colisiones próximas (GDD §4.4); si no llega, el cuarto necesita una luz tenue.
+- **Sombras falsas (D-1):** nunca causan derrota ni tapan la lectura del Vigía, de su cono o de la salida. Su ubicación es [P1-22](#111-preguntas-abiertas).
 - **Parpadeo:** sólo la luz de emergencia de recepción. El vestíbulo (punto seguro) nunca parpadea. El visor del Vigía es marca emisiva y no se apaga con el parpadeo (visual-style §4, §6).
 - **Prioridad de interacción:** no hay dos interactuables obligatorios a menos de 3 tiles entre sí. En el inicio, la puerta principal (decoración) y la nota quedan cerca; gana la nota por prioridad (GDD §4.2).
 
@@ -276,7 +288,7 @@ Cálculo propio para el caso más justo de visual-style §8.2 (533 × 300 px CSS
 | Técnico | Muro oeste y borde de la estantería (17, 4–5) | — | Muros | Muros | — |
 | Vestíbulo | Suelo (16, 19–20) y muro | Muro | Borde inferior | — | — |
 
-- Ningún interactuable obligatorio (`k`, `n`, `N`, `L`, `^`) ni el punto seguro quedan bajo un control persistente. La llave (1,10) queda a unos 26 px lógicos del borde del stick en reposo.
+- Ningún interactuable obligatorio (`k`, `n`, `t`, `L`, `^`) ni el punto seguro quedan bajo un control persistente. La mesa `t` (16,12) queda junto a la zona del stick en reposo de la sala central (sofás 15–16, 13): hay que comprobarlo con el overlay ([P1-24](#111-preguntas-abiertas)). La llave (1,10) queda a unos 26 px lógicos del borde del stick en reposo.
 - Donde Daniel pasa bajo un control (aberturas de recepción), se aplica la regla de visual-style §8.2: el control baja de opacidad.
 - La placa del objetivo, si aparece al entrar en la sala central, tapa medio tile de la puerta marcada durante su tiempo en pantalla. Es transitoria; se revisa en `ui.md` (M2.1).
 
@@ -292,10 +304,14 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 | `p1.ascensor.fuera-de-servicio` | `p1-ascensor` | Sin corriente. Descarta el ascensor como ruta |
 | `p1.puerta-tecnico.bloqueada` | `p1-puerta-tecnico` | Pista corta de CU-04: nombra lo que falta, sin instrucciones de control |
 | `p1.llave.descripcion` | `p1-llave-mantenimiento` | Una línea en el inventario con un detalle concreto de la llave |
+| `p1.lampara.descripcion` | `p1-lampara` | Una línea en el inventario con un detalle concreto de la lámpara |
+| `p1.pista.*` | `p1-pistas` | Un texto por pista inspeccionable, con las palabras que cosecha resaltadas. Contenido: P1-20 |
+| `p1.deduccion.frase` | `p1-deduccion` | La frase con huecos sobre el incidente del piso. Contenido: P1-21 |
+| `deduccion.cerca` | componente de deducción | Texto de «Cerca» (GDD §4.6). Común a todos los pisos |
 | `p1.escalera.requisito` | `p1-escalera` | Sólo si se adopta P1-06: requerimiento narrativo, nunca un error técnico (CU-07) |
 | `p1.objetivo.escalera` | bitácora | Objetivo al empezar: llegar a la escalera |
 | `p1.objetivo.llave` | bitácora | Objetivo tras encontrar la puerta cerrada, si el objetivo cambia ([P1-15](#111-preguntas-abiertas)) |
-| `palabra.no` | `p1-palabra-no` | La palabra para la bitácora y el tablero (W2.2) |
+| `palabra.no` | `p1-deduccion` | La palabra-pista que entrega la deducción del piso, para la bitácora y el tablero final |
 
 ## 11. Preguntas abiertas y contradicciones
 
@@ -303,12 +319,12 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 
 | Id | Pregunta | Para | Antes de |
 |---|---|---|---|
-| P1-01 | **Visión y mobiliario.** ¿Qué bloquea la visión del Vigía? Propuesta: `#`, `=`, `H`, `o`, puertas cerradas sí; `s`, `p`, `r`, `k` no. Si el mostrador no bloquea, se cambia `=` por `H` en los datos | William | R-05 |
+| P1-01 | **Visión y mobiliario.** ¿Qué bloquea la visión del Vigía? Propuesta: `#`, `=`, `H`, `o`, puertas cerradas sí; `s`, `p`, `r`, `k`, `t` no. Si el mostrador no bloquea, se cambia `=` por `H` en los datos | William | R-05 |
 | P1-02 | **Correa del Vigía.** ¿Se queda siempre en `p1-recepcion-personal` (x 1–9, y 7–15), también al perseguir? El layout lo supone | William | R-05 |
 | P1-03 | **¿Qué hace al ver a Daniel?** narrative.md dice que «se detiene»; GDD CU-06 habla de contacto y reinicio, así que se acerca. Ver [C1](#112-contradicciones-entre-fuentes) | William + Mario | R-05 |
 | P1-04 | **Vigía tras el reinicio.** ¿Vuelve a W1 o sigue donde estaba? Las dos opciones son seguras en este piso; hay que fijarla | William | R-05 |
 | P1-05 | **Llave tras el contacto o al recargar.** ¿Se conserva si aún no se pasó por un punto seguro? CU-05 dice «objetos ya guardados». Las dos opciones evitan el soft-lock si inventario y estado del mundo se guardan juntos | William | R-05 / R-06 |
-| P1-06 | **Requisito de la escalera.** Propuesta: la escalera exige la palabra `no`. Las palabras son obligatorias (GDD §4.6); si se puede subir sin ella, el tablero del piso 5 queda incompleto. ¿Se adopta como regla para todos los pisos? | William | R-05 / R-06 |
+| P1-06 | **Requisito de la escalera.** Propuesta: la escalera exige la deducción del piso fijada (`no`). GDD §4.2 ya dice que la transición «valida progreso (incl. deducción del piso)»; si se puede subir sin ella, el tablero del piso 5 queda incompleto. ¿Se adopta como regla para todos los pisos? | William | R-04 / R-06 |
 | P1-07 | **Punto seguro.** ¿Se activa al pisar su área o al interactuar? GDD §4.2 lo lista como interactuable. Propuesta: el del vestíbulo está activo desde el inicio | William | R-05 |
 | P1-08 | **Defensa en el piso 1.** ¿Daniel tiene el empuje desde el inicio? El GDD no dice cuándo se obtiene | William + Mario | R-05 |
 | P1-09 | **Volver del piso 2 al 1.** ¿Se puede? Si sí, propuesta de llegada: (23,3) mirando al sur | William | R-06 |
@@ -319,8 +335,14 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 | P1-14 | **Rango de interacción.** Las posiciones suponen que se interactúa desde un tile vecino (también en diagonal). Confirmar con el valor por tipo | William | R-04 |
 | P1-15 | **Objetivo.** ¿Cambia el objetivo al encontrar la puerta cerrada? Afecta a `p1.objetivo.llave` | Mario + William | M2.1 / R-04 |
 | P1-16 | **Radio.** ¿Suena al acercarse o sólo al interactuar? El texto tiene que estar en pantalla en ambos casos (GDD §7) | Mario + William | R-05 |
-| P1-17 | **Palabra pintada o recogible.** Las referencias pintan `NO` en la pared; CU-03 dice que el objeto desaparece al recogerlo. Aquí es recogible. Color: VS-10 | Mario | M2.2 / M2.4 |
+| P1-17 | **Resuelta por la v1.1 (2026-12-08):** la palabra no está pintada ni se recoge; se deduce en la bitácora (GDD §4.6, CU-03) | — | Cerrada |
 | P1-18 | **Cara de los muros.** Con muros de 1 tile, ¿la cara frontal se dibuja dentro del propio tile o necesita una fila más? Afecta a la hoja de tiles, no a la colisión | William (visual-style) | Hoja de tiles |
+| P1-19 | **Lámpara y escalera.** ¿La escalera exige también llevar la lámpara? Si no la exige y no se puede volver del piso 2 (P1-09), el piso 2 queda sin lámpara | William + Mario | R-04 |
+| P1-20 | **Pistas del piso.** Cuáles hay además de la nota y la radio (el GDD nombra buzones y reloj), dónde van, qué palabras cosecha cada una y cuáles son obligatorias para la deducción | William | R-04 |
+| P1-21 | **Deducción del piso 1.** La frase con 2–3 huecos, la palabra correcta de cada hueco y las palabras del banco. Sin esto R-04 no puede cerrar su deducción completa | William | R-04 |
+| P1-22 | **Sombras falsas del piso 1.** En qué salas y con qué objetos. Nunca causan derrota | William | R-05 |
+| P1-23 | **Lámpara y Vigía.** narrative.md dice que el Vigía «obliga a rodear o apagar la lámpara»; el GDD §4.3 dice que en el piso 1 la lámpara alumbra «sin coste». ¿Encender la lámpara cambia lo que ve el Vigía? | William + Mario | R-05 |
+| P1-24 | **Posición de la mesa `t`.** Propuesta (16,12), delante del sofá oeste. Hay que comprobar con el overlay que no queda bajo el stick en reposo (§9.4) | William | R-04 |
 
 **Qué necesita el esquema de nivel (W1.1) para representar este piso:**
 
@@ -328,14 +350,15 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 2. Un tipo «exterior» (`X`) que no se dibuja y no pertenece a ninguna sala.
 3. Salas con rectángulo interior, rectángulo de cámara, perfil de luz y lista de conexiones (vanos con sus tiles).
 4. Subzonas con id y rectángulo, referenciables desde un enemigo (correa) o un punto seguro (área).
-5. Entidades con `id`, `tipo`, tile ancla, tamaño en tiles (2 × 1, 1 × 2, 2 × 2), orientación, estado inicial, requisitos (objeto y/o palabra), resultado e ids de texto (GDD §4.2).
-6. Entidades que viven sobre un tile sólido (`k`, `r`) y otras sobre suelo (`n`, `N`).
+5. Entidades con `id`, `tipo`, tile ancla, tamaño en tiles (2 × 1, 1 × 2, 2 × 2), orientación, estado inicial, requisitos (objeto y/o deducción fijada), resultado e ids de texto (GDD §4.2).
+6. Entidades que viven sobre un tile sólido (`k`, `r`, `t`) y otras sobre suelo (`n`).
 7. Marcas emisivas asociadas a una entidad, con pictograma por estado.
 8. Enemigo: tipo, aparición, waypoints ordenados, modo (bucle o ida y vuelta), esperas por waypoint con orientación, y referencias a `enemies.json` para velocidad, visión y duraciones.
 9. Luces: id, tipo (`ambient | emergency`, R-03), tile y referencia a `light.json`.
 10. Punto seguro: tile de reaparición, orientación y área.
 11. Inicio del jugador y transición: piso destino y punto de entrada en el destino.
 12. Un evento de inicio de piso (puerta que se cierra), si P1-13 lo pide.
+13. Interactuables de inspección con la lista de palabras que cosecha cada uno, y la deducción del piso con el contrato del componente de deducción (R-04, GDD §4.6).
 
 ### 11.2 Contradicciones entre fuentes
 
@@ -345,6 +368,6 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 | C2 | Referencias / GDD §4.3 | Las referencias ponen la llave dentro del cuarto de mantenimiento; el GDD dice que la llave abre el cuarto técnico | Gana el GDD: la llave está en recepción y abre el cuarto técnico |
 | C3 | Referencias / GDD §5 | Las referencias añaden baños, sala de juntas, seguridad y administración; el GDD pide sala central, recepción y cuarto técnico | Gana el GDD. Seguridad y administración se integran en el lado del personal de recepción; baños y sala de juntas no entran |
 | C4 | Referencias / GDD, narrative.md | Las referencias usan el ascensor para subir; GDD y narrativa usan escaleras | Ascensor decorativo (P1-11, VS-09) |
-| C5 | Referencias / CU-03 | `NO` pintado en una pared de la sala de juntas frente a objeto recogible que desaparece | Recogible en el cuarto técnico (P1-17) |
+| C5 | Referencias / CU-03 | `NO` pintado en una pared de la sala de juntas frente a objeto recogible que desaparece | Superada por la v1.1: `NO` se deduce en la bitácora (CU-03, P1-17) |
 | C6 | Referencias / visual-style §1, AGENTS.md | Título antiguo | No aplica: el juego es Umbral. El tile de 32 px de las referencias coincide con visual-style v0.3 |
 | C7 | visual-style §8.2 | Con la escala de la v0.2, el caso «533 × 300 CSS, ×5, DPR 3» daba ×4 y no ×5 | Resuelta en la v0.3: el mismo viewport da ×2,5 (1599 / 640), que es lo que dice §8.2 |
