@@ -69,7 +69,7 @@ Cada figura se reconoce por su forma en negro sobre gris, sin color.
 |---|---|---|
 | Daniel | Bloque medio, cabeza descubierta, bulto de mochila pequeña a la espalda (visible de lado y de espaldas), punto claro de la lámpara en la mano | Casco, chaleco táctico, armas, hombreras: es civil |
 | Vigía | Vertical y estrecho, 16 px más alto que Daniel, visor emisivo `R2` | Mochila, lámpara cálida. Tampoco casco, chaleco ni arma: la historia lo describe como un eco, no como un guardia, aunque las láminas lo dibujen como personal de seguridad |
-| Sombra | Baja y ancha, borde irregular, contorno `S2` visible dentro del halo de Daniel. A 3 tiles o menos se distingue de una sombra falsa por silueta y movimiento, no sólo por brillo o color (GDD §4.5, V11-D5) | Forma erguida; desaparecer del todo; depender sólo de los ojos para distinguirse |
+| Sombra | Baja y ancha, borde irregular, contorno `S2` visible dentro del halo de Daniel. A 3 tiles o menos se distingue de una sombra falsa por silueta y movimiento, no sólo por brillo o color (GDD §4.5, V11-D5). Nunca quieta del todo: a 3 tiles o menos siempre tiene un movimiento propio (ondula o respira), también a oscuras. Tiene ojos, como señal extra (V11-D10) | Forma erguida; desaparecer del todo; quedarse inmóvil cerca de Daniel; depender sólo de los ojos para distinguirse |
 | Sombra falsa (pareidolia, GDD §4.4) | Proyección de un objeto cotidiano que imita una silueta; estática, o se deshace al acercarse o con la lámpara | Moverse como la Sombra real; usar `S1`/`S2` (reservados) |
 | Ana | Humana, quieta o lenta, pelo largo, luz propia fría `A1` | Rojo `R2`, cono de visión, acercamiento rápido, postura de ataque, aparecer junto a una amenaza con la misma paleta |
 
