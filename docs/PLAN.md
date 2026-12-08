@@ -1,6 +1,6 @@
 # Plan de trabajo — William y Mario (v3)
 
-> **v3.1 (2026-12-08).** Propaga el GDD v1.1 (decisiones V11-D1…V11-D6, harness v0.6): las tareas de las fases 2–5 pasan del «recoger palabra» a la cosecha y la deducción con un único componente (R-04), la lámpara al piso 1 y la Sombra con sombras falsas y regla de legibilidad.
+> **v3.1 (2026-12-08).** Propaga el GDD v1.1 (decisiones V11-D1…V11-D11, harness v0.6): las tareas de las fases 2–5 pasan del «recoger palabra» a la cosecha y la deducción con un único componente (R-04), la lámpara al piso 1 y la Sombra con sombras falsas y regla de legibilidad.
 > **v3 (2026-12-07).** Alinea el plan con [harness v0.5](harness.md) (modo ligero «Jugable primero, pulido después»): suspende las rondas de 5 críticos (§9) durante R-02…R-08, acorta ramas a ≤ 1 día con merge rápido a `main` y prioriza el vertical slice jugable del Piso 1 antes de nuevo pulido visual. En modo ligero la PR es el receipt (harness §10); R-01 se cierra en modo completo y R-03 en ligero.
 > **v2 (2026-12-05).** Corrige la asignación —William lleva Visual y Mario Desarrollo; la v1 los tenía invertidos—, reparte el alcance ampliado «lenguaje visual + motor WebGL» (§5.1) y añade el protocolo de rondas (§9). Los identificadores de tarea pasan a ir por rol: **V** = Visual, **D** = Desarrollo (antes M/W).
 
@@ -138,7 +138,7 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | William | Mario |
 |---|---|
 | **V3.1** `floors/piso-2-apartamentos.md` y `content/levels/piso-2.json` | **D3.1** Escaleras, fundido, punto de entrada y conservación del estado (CU-07) |
-| **V3.2** Marcas que sólo revela la lámpara, sprite de la Sombra (legible frente a las falsas a 3 tiles o menos, GDD §4.5), sombras falsas y paleta del piso 2; objeto del piso 2 si se diseña | **D3.2** Sombra: oscuridad, reacción a luz y ruido, forma creciente con la lámpara, pareidolia (CU-05, GDD §4.5) |
+| **V3.2** Marcas que sólo revela la lámpara, sprite de la Sombra (legible frente a las falsas a 3 tiles o menos; nunca quieta del todo y con ojos, GDD §4.5), sombras falsas y paleta del piso 2; objeto del piso 2 si se diseña | **D3.2** Sombra: oscuridad, reacción a luz y ruido, forma creciente con la lámpara, pareidolia (CU-05, GDD §4.5) |
 | **V3.3** Textos de Irene y deducción del piso 2 (`VUELVAS`), cuando la del piso 1 funcione en la preview; Ana como voz breve | **D3.3** Guardado local y `Continuar` (CU-01) |
 | **V3.4** Alcance de R-08 en tareas con checklist | **D3.4** Validación de contenido en CI: IDs, conexiones entre pisos, sin soft-lock por datos |
 
@@ -149,14 +149,14 @@ El encargo completo pide investigar referentes, fijar una dirección de arte en 
 | William | Mario |
 |---|---|
 | **V4.1** Layouts y JSON de los pisos 3 y 4 | **D4.1** Hueco + tabla, fuego + extintor y bloqueos de vapor o agua |
-| **V4.2** Sprites: máquinas, vapor, agua, fuego, tabla, extintor | **D4.2** Vigía en corredor estrecho; Sombra + fuego (decidir si el fuego la atrae) |
+| **V4.2** Sprites: máquinas, vapor, agua, fuego, tabla, extintor | **D4.2** Vigía en corredor estrecho, atraído por la lámpara encendida (V11-D7); Sombra + fuego (decidir si el fuego la atrae) |
 | **V4.3** Textos de Tomás y Lía; recuerdo de Sergio y Ana; deducciones de los pisos 3 y 4 (`A`, `CERRAR`) | **D4.3** Test de integración de la ruta crítica 1→4 sin soft-lock |
 
 ### Fase 5 — Piso 5 y finales (R-08, responsable William)
 
 | William | Mario |
 |---|---|
-| **V5.1** Layout de la azotea; presencia de Ana (nunca como enemiga) | **D5.1** Tablero final con el componente de deducción de R-04: sólo datos nuevos (CU-08). La retroalimentación del tablero está pendiente (harness §4) |
+| **V5.1** Layout de la azotea; presencia de Ana (nunca como enemiga); pistas y deducción del piso 5, que entrega `LA PUERTA` (V11-D8) | **D5.1** Tablero final con el componente de deducción de R-04: sólo datos nuevos (CU-08). Umbral de «Cerca» 2: dos palabras intercambiadas (V11-D9) |
 | **V5.2** Tablero final con la UI del componente de deducción (tocar ficha → tocar hueco; arrastrar opcional) y botones `Transmitir` / `Destruir registro` con confirmación clara | **D5.2** Elección final, epílogos, créditos y reinicio (CU-09) |
 | **V5.3** Textos de los epílogos Revelar y Callar, y créditos | **D5.3** Test de integración de la ruta completa con ambos finales |
 
