@@ -284,7 +284,7 @@ Audio/UI        ← Game events
 ├── public/
 ├── netlify.toml
 ├── .agents/skills/                   # skills compartidas (anti-slop-game…)
-├── .claude/agents/                   # subagentes por rol (visual, desarrollo, qa)
+├── .claude/agents/                   # subagentes por rol (visual, desarrollo, qa) y de gestión (project-manager)
 └── .github/                          # workflows/ci.yml y plantilla de PR
 ```
 
@@ -292,7 +292,7 @@ Audio/UI        ← Game events
 
 ## 9. Roles, contratos y colaboración
 
-Tres roles funcionales, aunque trabajen dos personas. Una persona puede alternar sombreros, pero no autoaprueba su propio receipt de riesgo medio/alto. Cada rol tiene un subagente en `.claude/agents/`.
+Tres roles funcionales, aunque trabajen dos personas. Una persona puede alternar sombreros, pero no autoaprueba su propio receipt de riesgo medio/alto. Cada rol tiene un subagente en `.claude/agents/`. Además, el subagente `project-manager` coordina sin producir: deriva el estado del repo y de GitHub, propone la siguiente tarea de cada persona y señala bloqueos y contradicciones; no aprueba gates ni edita archivos de los roles.
 
 | Rol | Propiedad | Entrega | No decide sin consultar |
 |---|---|---|---|

@@ -13,6 +13,8 @@ Cómo avanzamos los dos en paralelo sin pisarnos. Complementa al [harness](harne
 
 Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** Nos comunicamos por contratos (esquemas, layouts, specs), no editando archivos ajenos.
 
+**Coordinación:** los dos consultan al subagente `project-manager` para saber el estado, qué tarea tomar y qué depende de qué: «¿Con qué sigo? Usa el subagente project-manager.» (también «estado», «desbloquear <tarea>», «visualizar dependencias»). No es una tercera persona ni aprueba nada.
+
 **Excepción acordada para R-03 (trabajo en conjunto):** la sesión de William construye también el render WebGL (cámara, luz, partículas) y las herramientas de assets y captura, porque los críticos visuales necesitan ver el lenguaje visual dentro del motor. Ese código vive en carpetas de Mario, así que entra **sólo como PR en borrador**: Mario lo revisa, lo adopta o lo reemplaza, y pasa a ser suyo al llegar a `main`. Nadie hace merge de una PR propia.
 
 ## 2. Propiedad de archivos
@@ -36,6 +38,8 @@ Regla de oro: **cada uno escribe sólo en sus carpetas y revisa las del otro.** 
 | `docs/qa/`, `tests/manual/` | Quien escribe el archivo (archivos nuevos, nunca editar el del otro) | — |
 | `docs/qa/dispositivos.md` | Mario (ya escrito, V0.2) | William propone cambios en la PR |
 | `docs/qa/rondas/` (estado, bitácora y hallazgos de las rondas, §9) | William | Mario lo lee al empezar su sesión; añade hallazgos en archivos nuevos |
+| `docs/pm/` (informes de estado fechados del agente `project-manager`) | Quien pide el informe (archivos nuevos, nunca editar el del otro) | Lo lee |
+| `.claude/agents/project-manager.md` | Compartido | Sólo por PR `docs/…` aprobada por ambos |
 | `AGENTS.md`, `CLAUDE.md`, `docs/harness.md`, `docs/design/gdd.md`, `docs/design/narrative.md`, este plan | Compartidos | Sólo por PR `docs/…` aprobada por ambos |
 | `docs/STATUS.md` | Compartido | Cada uno actualiza **sólo sus filas**, dentro de su PR |
 
