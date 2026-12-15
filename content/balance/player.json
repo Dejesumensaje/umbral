@@ -1,0 +1,4 @@
+{
+  "_nota": "Daniel (R-02, spec R-02 › contrato de datos). Velocidad fijada por Mario el 2026-12-06: 4 tiles/s (MV-3 cerrada). En px lógicos = speedTilesPerSecond × display.tileSize. R-02 añade aquí su hitbox.",
+  "speedTilesPerSecond": 4
+}

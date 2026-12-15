@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%UMBRAL_TITLE%</title>
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Sin favicon todavía: evita la petición 404 a /favicon.ico (rompe los checks de consola de R-03). -->
+    <link rel="icon" href="data:," />
     <!-- Abierto desde la pantalla de inicio de iOS sin barras de Safari (spec R-01, D-02). -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

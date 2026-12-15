@@ -1,0 +1,275 @@
+{
+  "fuente": "../../../artifacts/fal/kit-1/props-p1.png",
+  "salidas": [
+    {
+      "id": "mostrador",
+      "rect": [
+        56,
+        136,
+        679,
+        380
+      ],
+      "celda": [
+        128,
+        70
+      ],
+      "ancla": [
+        64,
+        68
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "sofa",
+      "rect": [
+        791,
+        185,
+        599,
+        324
+      ],
+      "celda": [
+        96,
+        52
+      ],
+      "ancla": [
+        48,
+        50
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "sillon",
+      "rect": [
+        1445,
+        185,
+        281,
+        324
+      ],
+      "celda": [
+        44,
+        52
+      ],
+      "ancla": [
+        22,
+        50
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "mesa_baja",
+      "rect": [
+        1792,
+        300,
+        378,
+        204
+      ],
+      "celda": [
+        60,
+        32
+      ],
+      "ancla": [
+        30,
+        30
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "planta",
+      "rect": [
+        2225,
+        172,
+        242,
+        336
+      ],
+      "celda": [
+        32,
+        46
+      ],
+      "ancla": [
+        16,
+        44
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "archivador",
+      "rect": [
+        212,
+        623,
+        210,
+        515
+      ],
+      "celda": [
+        24,
+        60
+      ],
+      "ancla": [
+        12,
+        58
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "silla",
+      "rect": [
+        736,
+        743,
+        197,
+        393
+      ],
+      "celda": [
+        22,
+        44
+      ],
+      "ancla": [
+        11,
+        42
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "lampara_mesa",
+      "rect": [
+        1216,
+        821,
+        151,
+        253
+      ],
+      "celda": [
+        14,
+        24
+      ],
+      "ancla": [
+        7,
+        22
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "reloj",
+      "rect": [
+        1676,
+        800,
+        216,
+        220
+      ],
+      "celda": [
+        18,
+        18
+      ],
+      "ancla": [
+        9,
+        16
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "fregona",
+      "rect": [
+        2057,
+        651,
+        379,
+        487
+      ],
+      "celda": [
+        36,
+        46
+      ],
+      "ancla": [
+        18,
+        44
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "buzones",
+      "rect": [
+        105,
+        1265,
+        430,
+        311
+      ],
+      "celda": [
+        64,
+        46
+      ],
+      "ancla": [
+        32,
+        44
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "papelera",
+      "rect": [
+        742,
+        1322,
+        190,
+        255
+      ],
+      "celda": [
+        18,
+        24
+      ],
+      "ancla": [
+        9,
+        22
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "cajas",
+      "rect": [
+        1166,
+        1266,
+        246,
+        317
+      ],
+      "celda": [
+        34,
+        44
+      ],
+      "ancla": [
+        17,
+        42
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "escritorio",
+      "rect": [
+        1611,
+        1287,
+        374,
+        303
+      ],
+      "celda": [
+        64,
+        52
+      ],
+      "ancla": [
+        32,
+        50
+      ],
+      "fondo": "magenta"
+    },
+    {
+      "id": "radio",
+      "rect": [
+        2186,
+        1336,
+        216,
+        232
+      ],
+      "celda": [
+        20,
+        22
+      ],
+      "ancla": [
+        10,
+        20
+      ],
+      "fondo": "magenta"
+    }
+  ]
+}

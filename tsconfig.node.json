@@ -1,10 +1,12 @@
 {
   // Código que corre en Node: configuración de Vite/Vitest, tests y scripts de validación.
   // tests/fixtures queda fuera: contiene violaciones a propósito (fixture de AC-07).
+  // DOM y vite/client: los tests y scripts del render (R-03) importan módulos de src/Client y src/Render
+  // (shaders `?raw`, `import.meta.glob`, tipos de WebGL). La frontera del núcleo sigue en tsconfig.game.json.
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023"],
-    "types": ["node"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -14,6 +16,7 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true

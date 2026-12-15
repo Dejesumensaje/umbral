@@ -4,6 +4,7 @@
 > **Dueño:** William (Visual), según el [plan v2](../../PLAN.md) §2. La redactó la sesión de Mario antes del cambio de roles (tarea V1.2, antes M1.2); William la adopta, la cambia o la descarta. Insumo de V2.3 (`content/levels/piso-1.json`) y de R-04/R-05. Los identificadores M*/W* del texto son los del plan v1.
 > **Fuentes:** [GDD](../gdd.md) §3, §4, §5, CU-02/03/04/06/07, §7, §9 · [narrative.md](../narrative.md) Acto I · [harness](../../harness.md) §5–§6 · [visual-style.md](../visual-style.md) v0.3 §1–§8, VS-03, VS-09.
 > **Referencias:** `references/Donde Mueren Las Luces_ Piso 1.png` y `references/Piso 1_ Lobby y Administración.png`, sólo como guía de lectura. Su título no aplica. Donde chocan con el GDD, gana el GDD ([§11.2](#112-contradicciones-entre-fuentes)).
+> **Atmósfera, paleta y luz del piso:** [piso-1-lobby-atmosfera.md](piso-1-lobby-atmosfera.md).
 > **Regla:** este documento no fija valores de balance (velocidades, rangos, conos, tiempos). Donde hacen falta, van como requisito o pregunta.
 
 ## 1. Datos fijos
@@ -320,7 +321,7 @@ Los textos finales son M2.4 y pasan por [`anti-slop-game`](../../../.agents/skil
 | P1-15 | **Objetivo.** ¿Cambia el objetivo al encontrar la puerta cerrada? Afecta a `p1.objetivo.llave` | Mario + William | M2.1 / R-04 |
 | P1-16 | **Radio.** ¿Suena al acercarse o sólo al interactuar? El texto tiene que estar en pantalla en ambos casos (GDD §7) | Mario + William | R-05 |
 | P1-17 | **Palabra pintada o recogible.** Las referencias pintan `NO` en la pared; CU-03 dice que el objeto desaparece al recogerlo. Aquí es recogible. Color: VS-10 | Mario | M2.2 / M2.4 |
-| P1-18 | **Cara de los muros.** Con muros de 1 tile, ¿la cara frontal se dibuja dentro del propio tile o necesita una fila más? Afecta a la hoja de tiles, no a la colisión | William (visual-style) | Hoja de tiles |
+| P1-18 | **Cara de los muros.** Con muros de 1 tile, ¿la cara frontal se dibuja dentro del propio tile o necesita una fila más? **Respuesta parcial (visual-style v0.4, VS-19):** el muro norte mide 64 px (remate de 16 + cara de 48), es decir, 2 tiles. Con el muro de 1 tile de este mapa sobran 32 px: o se añade una fila sólida a cada muro que tiene suelo al sur, o la cara tapa la última fila de suelo de la sala de arriba. Propuesta de Visual: añadir la fila (el mapa crece en alto). **El ASCII de §3 aún no lo recoge** | William (visual-style) · Mario valida colisión | Hoja de tiles y `content/levels/piso-1.json` |
 
 **Qué necesita el esquema de nivel (W1.1) para representar este piso:**
 

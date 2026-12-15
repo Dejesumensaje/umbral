@@ -38,3 +38,8 @@ Thumbs.db
 # Asset / temp caches
 *.tmp
 *.bak
+
+# Umbral
+artifacts/
+test-results/
+playwright-report/

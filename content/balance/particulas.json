@@ -1,0 +1,15 @@
+{
+  "_nota": "R-03 ronda 2. Valores propuestos, a validar con Visual (ART-L6). El presupuesto de 300 / 100 sale de render-notas-tecnicas §1; el resto es de partida.",
+  "pasoHz": 60,
+  "maxPasosPorAvance": 15,
+  "presupuesto": { "alta": 300, "baja": 100 },
+  "ritmoFactor": { "alta": 1.0, "baja": 0.4 },
+  "limites": { "titileoHzMax": 3, "temblorHzMax": 3 },
+  "reducido": { "titileoHzMax": 0.3, "alfaMaxPorS": 1.0, "nieblaEvolucionHzMax": 0.05, "temblorMaxPorS": 0.4 },
+  "render": {
+    "pasosAlfa": 4,
+    "bandasLuz": 4,
+    "claroJugador": { "offsetYPx": -18, "radioXPx": 11, "radioYPx": 22 },
+    "claroMarca": { "radioXPx": 12, "radioYPx": 12 }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "_nota": "R-03 ronda 2. Un preajuste de partículas y niebla por piso; el id coincide con `particles` de piso-N.json. Valores propuestos, a validar con Visual (ART-L6). Velocidades en px/s, tiempos en s, tamaños en px enteros. Zonas `vista` relativas a la cámara; zonas `mundo` y `demo` son de la escena de prueba (particulas.html) hasta que las salas declaren sus fuentes (fuga, fuego, charcos).",
+  "acentosBorrador": {
+    "_nota": "Colores de luz-y-efectos §2–§3 que aún no están en assets/palette.json (ART-L4, se cierran en R-06 a R-08). Visual los pasa a la paleta; el código sólo conoce IDs.",
+    "E-tv": "#6F8FB0",
+    "E-vapor": "#C9D3D6",
+    "E-goteo": "#8FD0CF",
+    "E-fuego": "#E8692C",
+    "E-pavesa": "#F2A53A",
+    "E-humo": "#4F4747",
+    "E-lluvia": "#3E5A7A",
+    "E-luna": "#6C8CA8",
+    "E-cielo": "#1C2740"
+  },
+  "preajustes": [
+    {
+      "piso": 1,
+      "id": "polvo-lento",
+      "precalentarS": 8,
+      "emisores": [
+        {
+          "id": "polvo", "capa": "iluminada", "forma": "punto",
+          "zona": { "espacio": "vista", "x": 0, "y": 0, "w": 640, "h": 360 },
+          "ritmoPorS": 40, "max": { "alta": 180, "baja": 60 },
+          "vidaS": [5, 9], "velocidadPxS": { "x": [-3, 3], "y": [-2, 1] }, "gravedadPxS2": [0, 0.3],
+          "deriva": { "amplitudPxS": 3, "periodoS": [3, 6] },
+          "tamanoPx": [1, 1], "color": "N7", "alfa": 0.8, "fundidoS": [1.0, 1.5],
+          "titileo": { "amplitud": 0.4, "hz": 0.8 },
+          "umbralLuz": 0.45, "luzMin": 0,
+          "reducido": { "titileo": { "amplitud": 0.4, "hz": 0.1 } }
+        }
+      ],
+      "niebla": null,
+      "temblorLuz": null,
+      "demo": { "suelo": "N5", "ambiente": { "color": "N1", "intensidad": 0.55 }, "luz": { "x": 250, "y": 170, "radioPx": 150, "achatado": 0.75, "color": "L1", "intensidad": 1.1 }, "jugador": [300, 230] }
+    },
+    {
+      "piso": 2,
+      "id": "estatica",
+      "precalentarS": 6,
+      "emisores": [
+        {
+          "id": "polvo", "capa": "iluminada", "forma": "punto",
+          "zona": { "espacio": "vista", "x": 0, "y": 0, "w": 640, "h": 360 },
+          "ritmoPorS": 20, "max": { "alta": 100, "baja": 30 },
+          "vidaS": [5, 9], "velocidadPxS": { "x": [-3, 3], "y": [-2, 1] }, "gravedadPxS2": [0, 0.3],
+          "deriva": { "amplitudPxS": 3, "periodoS": [3, 6] },
+          "tamanoPx": [1, 1], "color": "N7", "alfa": 0.7, "fundidoS": [1.0, 1.5],
+          "titileo": { "amplitud": 0.4, "hz": 0.8 },
+          "umbralLuz": 0.45, "luzMin": 0,
+          "reducido": { "titileo": { "amplitud": 0.4, "hz": 0.1 } }
+        },
+        {
+          "id": "nieve-fria", "capa": "iluminada", "forma": "punto",
+          "zona": { "espacio": "mundo", "x": 300, "y": 120, "w": 150, "h": 110 },
+          "ritmoPorS": 160, "max": { "alta": 90, "baja": 35 },
+          "vidaS": [0.34, 0.6], "velocidadPxS": { "x": [0, 0], "y": [0, 0] }, "gravedadPxS2": [0, 0],
+          "deriva": { "amplitudPxS": 0, "periodoS": [1, 1] },
+          "tamanoPx": [1, 1], "color": "E-tv", "alfa": 0.55, "fundidoS": [0.1, 0.1],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0.3, "luzMin": 0.6,
+          "reducido": { "ritmoPorS": 8, "vidaS": [6, 10], "fundidoS": [2, 2] }
+        },
+        {
+          "id": "nieve-clara", "capa": "iluminada", "forma": "punto",
+          "zona": { "espacio": "mundo", "x": 300, "y": 120, "w": 150, "h": 110 },
+          "ritmoPorS": 110, "max": { "alta": 60, "baja": 25 },
+          "vidaS": [0.34, 0.6], "velocidadPxS": { "x": [0, 0], "y": [0, 0] }, "gravedadPxS2": [0, 0],
+          "deriva": { "amplitudPxS": 0, "periodoS": [1, 1] },
+          "tamanoPx": [1, 1], "color": "N7", "alfa": 0.4, "fundidoS": [0.1, 0.1],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0.3, "luzMin": 0.5,
+          "reducido": { "ritmoPorS": 5, "vidaS": [6, 10], "fundidoS": [2, 2] }
+        }
+      ],
+      "niebla": null,
+      "temblorLuz": { "amplitud": 0.25, "hz": 2.5, "reducido": { "hz": 0.2 } },
+      "demo": { "suelo": "N5", "ambiente": { "color": "N1", "intensidad": 0.5 }, "luz": { "x": 375, "y": 150, "radioPx": 140, "achatado": 0.75, "color": "E-tv", "intensidad": 1.2 }, "jugador": [220, 250] }
+    },
+    {
+      "piso": 3,
+      "id": "vapor",
+      "precalentarS": 8,
+      "emisores": [
+        {
+          "id": "vapor", "capa": "iluminada", "forma": "mancha",
+          "zona": { "espacio": "mundo", "x": 400, "y": 250, "w": 24, "h": 6 },
+          "ritmoPorS": 6, "max": { "alta": 40, "baja": 15 },
+          "vidaS": [3, 5], "velocidadPxS": { "x": [-4, 4], "y": [-14, -8] }, "gravedadPxS2": [0, 1.5],
+          "deriva": { "amplitudPxS": 5, "periodoS": [2, 4] },
+          "tamanoPx": [3, 5], "tamanoFinalPx": [9, 13], "achatado": 0.8,
+          "color": "E-vapor", "alfa": 0.45, "fundidoS": [0.8, 1.5],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0, "luzMin": 0.4
+        },
+        {
+          "id": "goteo", "capa": "iluminada", "forma": "punto",
+          "zona": { "espacio": "mundo", "x": 150, "y": 70, "w": 220, "h": 2 },
+          "ritmoPorS": 0.8, "max": { "alta": 4, "baja": 2 },
+          "vidaS": [0.5, 0.7], "velocidadPxS": { "x": [0, 0], "y": [10, 20] }, "gravedadPxS2": [0, 300],
+          "deriva": { "amplitudPxS": 0, "periodoS": [1, 1] },
+          "tamanoPx": [1, 1], "color": "E-goteo", "alfa": 1.0, "fundidoS": [0, 0],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0, "luzMin": 0.8
+        }
+      ],
+      "niebla": {
+        "color": "E-vapor", "densidad": 0.35, "alfaMax": 0.22, "escalaPx": 48, "octavas": 2, "bandas": 3, "tramado": 1,
+        "velocidadPxS": [6, -4], "evolucionHz": 0.08, "iluminada": 0.6,
+        "reducido": { "evolucionHz": 0.02 }
+      },
+      "temblorLuz": null,
+      "demo": { "suelo": "N5", "ambiente": { "color": "H1", "intensidad": 0.6 }, "luz": { "x": 380, "y": 190, "radioPx": 150, "achatado": 0.75, "color": "L1", "intensidad": 1.0 }, "jugador": [250, 230] }
+    },
+    {
+      "piso": 4,
+      "id": "brasas",
+      "precalentarS": 8,
+      "emisores": [
+        {
+          "id": "pavesas", "capa": "emisiva", "forma": "punto",
+          "zona": { "espacio": "mundo", "x": 420, "y": 230, "w": 90, "h": 40 },
+          "ritmoPorS": 18, "max": { "alta": 80, "baja": 30 },
+          "vidaS": [2, 4], "velocidadPxS": { "x": [-6, 6], "y": [-30, -16] }, "gravedadPxS2": [0, -3],
+          "deriva": { "amplitudPxS": 8, "periodoS": [1.5, 3] },
+          "tamanoPx": [1, 2], "color": "E-pavesa", "alfa": 1.0, "fundidoS": [0.2, 1.2],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "reducido": { "fundidoS": [1.2, 1.5] }
+        },
+        {
+          "id": "humo", "capa": "iluminada", "forma": "mancha",
+          "zona": { "espacio": "mundo", "x": 430, "y": 220, "w": 70, "h": 20 },
+          "ritmoPorS": 3, "max": { "alta": 30, "baja": 12 },
+          "vidaS": [4, 6], "velocidadPxS": { "x": [-3, 3], "y": [-10, -5] }, "gravedadPxS2": [0, 0],
+          "deriva": { "amplitudPxS": 4, "periodoS": [3, 5] },
+          "tamanoPx": [5, 8], "tamanoFinalPx": [12, 18], "achatado": 0.8,
+          "color": "E-humo", "alfa": 0.35, "fundidoS": [1.0, 2.0],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0, "luzMin": 0.6
+        }
+      ],
+      "niebla": {
+        "color": "E-humo", "densidad": 0.45, "alfaMax": 0.3, "escalaPx": 64, "octavas": 2, "bandas": 3, "tramado": 1,
+        "velocidadPxS": [4, -6], "evolucionHz": 0.1, "iluminada": 0.5, "rampaVertical": [0.35, 1.0],
+        "reducido": { "evolucionHz": 0.02 }
+      },
+      "temblorLuz": null,
+      "demo": { "suelo": "N3", "ambiente": { "color": "N1", "intensidad": 0.5 }, "luz": { "x": 465, "y": 255, "radioPx": 170, "achatado": 0.75, "color": "E-fuego", "intensidad": 1.1 }, "jugador": [220, 240] }
+    },
+    {
+      "piso": 5,
+      "id": "lluvia",
+      "precalentarS": 3,
+      "emisores": [
+        {
+          "id": "lluvia", "capa": "iluminada", "forma": "trazo",
+          "zona": { "espacio": "vista", "x": -120, "y": -40, "w": 760, "h": 380 },
+          "ritmoPorS": 300, "max": { "alta": 200, "baja": 70 },
+          "vidaS": [0.35, 0.6], "velocidadPxS": { "x": [60, 70], "y": [220, 260] }, "gravedadPxS2": [0, 0],
+          "deriva": { "amplitudPxS": 0, "periodoS": [1, 1] },
+          "tamanoPx": [3, 5], "color": "E-lluvia", "alfa": 0.8, "fundidoS": [0, 0],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0, "luzMin": 1.3,
+          "reducido": { "ritmoPorS": 200 }
+        },
+        {
+          "id": "onda-a", "capa": "iluminada", "forma": "onda",
+          "zona": { "espacio": "mundo", "x": 190, "y": 255, "w": 40, "h": 12 },
+          "ritmoPorS": 1.2, "max": { "alta": 1, "baja": 1 },
+          "vidaS": [0.8, 1.2], "velocidadPxS": { "x": [0, 0], "y": [0, 0] }, "gravedadPxS2": [0, 0],
+          "deriva": { "amplitudPxS": 0, "periodoS": [1, 1] },
+          "tamanoPx": [1, 1], "tamanoFinalPx": [5, 7], "achatado": 0.5,
+          "color": "E-luna", "alfa": 0.8, "fundidoS": [0, 0.4],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0, "luzMin": 1.0,
+          "reducido": { "vidaS": [2.2, 2.6], "fundidoS": [1.0, 1.0] }
+        },
+        {
+          "id": "onda-b", "capa": "iluminada", "forma": "onda",
+          "zona": { "espacio": "mundo", "x": 420, "y": 140, "w": 30, "h": 10 },
+          "ritmoPorS": 1.0, "max": { "alta": 1, "baja": 1 },
+          "vidaS": [0.8, 1.2], "velocidadPxS": { "x": [0, 0], "y": [0, 0] }, "gravedadPxS2": [0, 0],
+          "deriva": { "amplitudPxS": 0, "periodoS": [1, 1] },
+          "tamanoPx": [1, 1], "tamanoFinalPx": [5, 7], "achatado": 0.5,
+          "color": "E-luna", "alfa": 0.8, "fundidoS": [0, 0.4],
+          "titileo": { "amplitud": 0, "hz": 0 },
+          "umbralLuz": 0, "luzMin": 1.0,
+          "reducido": { "vidaS": [2.2, 2.6], "fundidoS": [1.0, 1.0] }
+        }
+      ],
+      "niebla": {
+        "color": "E-lluvia", "densidad": 0.35, "alfaMax": 0.25, "escalaPx": 96, "octavas": 2, "bandas": 3, "tramado": 1,
+        "velocidadPxS": [10, 0], "evolucionHz": 0.05, "iluminada": 0.3, "rampaVertical": [0.55, 0.0],
+        "reducido": { "evolucionHz": 0.02 }
+      },
+      "temblorLuz": null,
+      "demo": { "suelo": "N4", "ambiente": { "color": "E-cielo", "intensidad": 0.9 }, "luz": { "x": 320, "y": 170, "radioPx": 260, "achatado": 0.75, "color": "E-luna", "intensidad": 0.7 }, "jugador": [320, 230] }
+    }
+  ]
+}

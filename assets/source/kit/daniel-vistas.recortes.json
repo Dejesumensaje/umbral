@@ -1,0 +1,125 @@
+{
+  "fuente": "../../../artifacts/fal/tanda-2/0-daniel-vistas.png",
+  "salidas": [
+    {
+      "id": "daniel_reposo_s",
+      "rect": [
+        34,
+        19,
+        231,
+        347
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_reposo_n",
+      "rect": [
+        407,
+        19,
+        231,
+        347
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_s",
+      "rect": [
+        29,
+        396,
+        240,
+        360
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_n",
+      "rect": [
+        407,
+        396,
+        240,
+        360
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_o",
+      "rect": [
+        743,
+        396,
+        240,
+        360
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_e",
+      "rect": [
+        1098,
+        396,
+        240,
+        360
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    }
+  ]
+}

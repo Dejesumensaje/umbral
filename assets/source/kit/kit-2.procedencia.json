@@ -1,0 +1,933 @@
+{
+  "nota": "Procedencia del kit v2 (amenazas, Ana e interactuables). Hojas de luz plana en el almacenamiento del generador: vigia 01a24725-0ed1, sombra 01a24725-0e82, ana 01a24725-0e39, interactuables 01a24725-0e7d. Generado con assets/source/tools/kit-2.mjs; `caja` es [x, y, ancho, alto] de la figura en la hoja de 2528×1696 y `escala` los píxeles de hoja por píxel de juego.",
+  "paletas": {
+    "base": "sin reservados",
+    "vigia": "sin reservados + R2",
+    "sombra": "N0, S1, S2",
+    "salida": "sin reservados + G2"
+  },
+  "salidas": [
+    {
+      "id": "vigia_reposo_s",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        20,
+        98,
+        468,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_reposo_n",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        515,
+        84,
+        439,
+        1584
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_reposo_e",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        967,
+        98,
+        369,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_paso_e_0",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        1250,
+        98,
+        439,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_paso_e_1",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        1646,
+        98,
+        411,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "vigia_alerta_s",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "hoja": "vigia.png",
+      "caja": [
+        2042,
+        98,
+        482,
+        1570
+      ],
+      "escala": 25.55
+    },
+    {
+      "id": "sombra_reposo",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        27,
+        289,
+        573,
+        284
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_reptar_0",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        656,
+        282,
+        580,
+        284
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_reptar_1",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1278,
+        304,
+        616,
+        269
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_reptar_2",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1963,
+        268,
+        510,
+        312
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_embestida",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        642,
+        1024,
+        608,
+        341
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_retroceso",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1306,
+        1045,
+        560,
+        305
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "sombra_frente",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "paleta": "sombra",
+      "hoja": "sombra.png",
+      "caja": [
+        1928,
+        1074,
+        587,
+        276
+      ],
+      "escala": 13.39
+    },
+    {
+      "id": "ana_espalda",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        76,
+        310,
+        525,
+        1302
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "ana_espalda_gira",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        712,
+        338,
+        510,
+        1274
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "ana_perfil_e",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        1348,
+        338,
+        454,
+        1274
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "ana_frente_cabizbaja",
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "paleta": "base",
+      "hoja": "ana.png",
+      "caja": [
+        1928,
+        409,
+        524,
+        1203
+      ],
+      "escala": 29.59
+    },
+    {
+      "id": "llave",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        98,
+        169,
+        219,
+        220
+      ],
+      "escala": 15.71
+    },
+    {
+      "id": "linterna",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        529,
+        190,
+        204,
+        199
+      ],
+      "escala": 14.57
+    },
+    {
+      "id": "nota",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        924,
+        169,
+        255,
+        228
+      ],
+      "escala": 18.21
+    },
+    {
+      "id": "nota_leida",
+      "celda": [
+        16,
+        16
+      ],
+      "ancla": [
+        8,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1349,
+        156,
+        255,
+        235
+      ],
+      "escala": 18.21
+    },
+    {
+      "id": "tabla",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1885,
+        1328,
+        440,
+        164
+      ],
+      "escala": 14.67
+    },
+    {
+      "id": "extintor",
+      "celda": [
+        16,
+        32
+      ],
+      "ancla": [
+        8,
+        31
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        111,
+        649,
+        201,
+        369
+      ],
+      "escala": 14.36
+    },
+    {
+      "id": "extintor_vacio",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        430,
+        784,
+        361,
+        164
+      ],
+      "escala": 12.03
+    },
+    {
+      "id": "tablon",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        31
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        867,
+        670,
+        490,
+        342
+      ],
+      "escala": 11.4
+    },
+    {
+      "id": "luz_emergencia",
+      "celda": [
+        16,
+        24
+      ],
+      "ancla": [
+        8,
+        23
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1447,
+        706,
+        171,
+        264
+      ],
+      "escala": 12.21
+    },
+    {
+      "id": "senal_salida",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "salida",
+      "hoja": "interactuables.png",
+      "caja": [
+        1715,
+        742,
+        369,
+        198
+      ],
+      "escala": 14.14
+    },
+    {
+      "id": "senal_salida_cerrada",
+      "celda": [
+        32,
+        16
+      ],
+      "ancla": [
+        16,
+        15
+      ],
+      "paleta": "salida",
+      "hoja": "interactuables.png",
+      "caja": [
+        2140,
+        742,
+        369,
+        199
+      ],
+      "escala": 14.21
+    },
+    {
+      "id": "marca_tiza",
+      "celda": [
+        32,
+        20
+      ],
+      "ancla": [
+        16,
+        19
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        204,
+        1265,
+        418,
+        255
+      ],
+      "escala": 14.17
+    },
+    {
+      "id": "punto_seguro",
+      "celda": [
+        32,
+        24
+      ],
+      "ancla": [
+        16,
+        23
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        832,
+        1244,
+        433,
+        284
+      ],
+      "escala": 14.43
+    },
+    {
+      "id": "farol",
+      "celda": [
+        16,
+        24
+      ],
+      "ancla": [
+        8,
+        23
+      ],
+      "paleta": "base",
+      "hoja": "interactuables.png",
+      "caja": [
+        1490,
+        1244,
+        150,
+        284
+      ],
+      "escala": 12.91
+    },
+    {
+      "id": "vigia_caminar_e_0",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0019.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_1",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0028.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_2",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0037.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_3",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0046.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_4",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0055.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_5",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0064.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_6",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0073.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    },
+    {
+      "id": "vigia_caminar_e_7",
+      "celda": [
+        32,
+        64
+      ],
+      "ancla": [
+        16,
+        62
+      ],
+      "paleta": "vigia",
+      "clip": "vigia-lado-v2 (01a2474b-6f22)",
+      "fotograma": "f_0082.png",
+      "fuente": "artifacts/video/frames/vigia-lado-v2/",
+      "rect": [
+        303,
+        43,
+        208,
+        416
+      ],
+      "escala": 6.5,
+      "preproceso": "sin ajuste de brillo; margen inferior de 2 px con el color del fondo"
+    }
+  ],
+  "medidasVigia": {
+    "clip": "vigia-lado-v2 (01a2474b-6f22)",
+    "fps": 24,
+    "periodoPasoFotogramas": 35.85,
+    "periodoPasoSegundos": 1.494,
+    "fotogramasPorCiclo": 72,
+    "zancadaRelativaAltura": 0.403,
+    "zancadaPx": 25.0,
+    "cicloPx": 49.9,
+    "fotogramasClave": [
+      19,
+      28,
+      37,
+      46,
+      55,
+      64,
+      73,
+      82
+    ],
+    "contactos": [
+      19,
+      54,
+      91
+    ],
+    "nota": "Ciclo de dos pasos en píxeles de juego = 2 × zancada × 62. El clip repite cada fotograma 2-3 veces (cadencia efectiva ~8-12 fps)."
+  },
+  "medidasSombra": {
+    "clip": "sombra-embestida (artifacts/video/v3/sombra-embestida.mp4)",
+    "fps": 24,
+    "fuenteMedidas": "artifacts/video/medidas-sombra-embestida.json",
+    "unidades": "píxeles de clip; caja = [x0,y0,x1,y1] del recorte de la figura; reposo = fotogramas 0-21",
+    "reposo": {
+      "ancho": 224,
+      "alto": 111,
+      "relacion": 2.02,
+      "fotogramas": [
+        0,
+        21
+      ]
+    },
+    "fases": {
+      "reposo": {
+        "inicio": 0,
+        "fin": 21,
+        "duracionFotogramas": 22,
+        "duracionSegundos": 0.92
+      },
+      "contraccion": {
+        "inicio": 22,
+        "fin": 45,
+        "duracionFotogramas": 24,
+        "duracionSegundos": 1.0,
+        "detalle": "22-26 se recoge (ancho 218→157, alto 114→150); 26-39 meseta en bola alta (154×158); 40-45 se aplasta antes de salir (160×123)"
+      },
+      "salto": {
+        "inicio": 46,
+        "fin": 56,
+        "duracionFotogramas": 11,
+        "duracionSegundos": 0.46,
+        "detalle": "46-52 aceleración (centroide x 304→555, ~41 px/fotograma como máximo, 6 fotogramas = 0.25 s); 52-56 frena hasta cx 600"
+      },
+      "asentado": {
+        "inicio": 56,
+        "fin": 66,
+        "duracionFotogramas": 10,
+        "duracionSegundos": 0.42,
+        "detalle": "ancho 326→248 y alto 75→99; caja y área estables desde 66 (cx 605, 248×99)"
+      },
+      "quieta": {
+        "inicio": 66,
+        "fin": 106
+      }
+    },
+    "distancia": {
+      "centroidePx": 358,
+      "enAnchosDeReposo": 1.6,
+      "nota": "centroide x 247→605; el borde izquierdo avanza 335 px (1,5 anchos)"
+    },
+    "estiramiento": {
+      "anchoMax": {
+        "px": 427,
+        "fotograma": 50,
+        "vsReposo": 1.91
+      },
+      "altoMax": {
+        "px": 204,
+        "fotograma": 48,
+        "vsReposo": 1.84
+      },
+      "altoMin": {
+        "px": 66,
+        "fotograma": 52,
+        "vsReposo": 0.59
+      },
+      "relacionAnchoAltoMax": {
+        "valor": 6.17,
+        "fotograma": 52,
+        "vsReposo": 3.05
+      }
+    },
+    "final": {
+      "ancho": 248,
+      "alto": 99,
+      "vsReposoAncho": 1.11,
+      "vsReposoAlto": 0.89,
+      "nota": "queda más baja y 11 % más ancha que en reposo"
+    },
+    "fotogramasNoValidos": {
+      "26-39": "silueta alta de fantasma con dos ranuras claras a modo de ojos",
+      "40-45": "bola con lóbulo, forma ambigua",
+      "46-50": "babosa en diagonal (sin extremidades, pero no es una mancha baja)"
+    },
+    "fotogramasLimpios": {
+      "52-66": "mancha baja alargada, sin ojos ni extremidades; contorno de 1 px; cola afilada a la izquierda",
+      "0-21": "reposo charco con borde ondulado"
+    },
+    "propuesta": "No sustituidos. Candidatos: sombra_embestida = f52 o f54 (estirada, baja, horizontal); sombra_retroceso/asentada = f60-f64. El final (cúpula con cola) no coincide con el charco de reposo: la mancha cambia de forma al asentarse."
+  }
+}

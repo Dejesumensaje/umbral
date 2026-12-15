@@ -1,0 +1,89 @@
+{
+  "fuente": "../../../../render/artifacts/fal/tanda-2/0-daniel-vistas.png",
+  "procedencia": {
+    "nota": "Reescala de las celdas estáticas de la hoja 0-daniel-vistas al mismo tamaño que las de caminar (figura de ~44,7 px, suelo en la fila 47) para que no haya salto de volumen. Mismos centros y suelos que daniel-vistas.recortes.json.",
+    "paleta": "daniel-paleta-lampara.json"
+  },
+  "salidas": [
+    {
+      "id": "daniel_lampara_s",
+      "rect": [
+        26,
+        392,
+        247,
+        370
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_n",
+      "rect": [
+        404,
+        392,
+        247,
+        370
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_o",
+      "rect": [
+        740,
+        392,
+        247,
+        370
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    },
+    {
+      "id": "daniel_lampara_e",
+      "rect": [
+        1095,
+        392,
+        247,
+        370
+      ],
+      "celda": [
+        32,
+        48
+      ],
+      "ancla": [
+        16,
+        46
+      ],
+      "fondo": {
+        "tolerancia": 26
+      }
+    }
+  ]
+}

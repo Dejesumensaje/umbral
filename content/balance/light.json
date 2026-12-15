@@ -1,0 +1,163 @@
+{
+  "_nota": "R-03 render, ronda 3 (antes ronda 2). Colores: ID de assets/palette.json o #RRGGBB. Valores de partida; ver informe para los «propuestos, a validar».",
+  "wallBleedPx": 16,
+  "_wallBleedPx": "Sólo en impactos contra muros (tapa); los props no reciben sangrado, así no hay fuga tras oclusores de 1 tile.",
+  "baseSampleOffsetPx": 4,
+  "_baseSampleOffsetPx": "Caras de muro norte y sprites altos toman la luz del suelo justo delante de su base (y + offset).",
+  "lightHeadroom": 3,
+  "_lightHeadroom": "Sube de 2 a 3 en la v2: el cono y las lámparas superan 1 sin recortar el tono.",
+  "highlightShoulder": {
+    "knee": 0.8,
+    "width": 0.2
+  },
+  "_highlightShoulder": "ES-202 (ronda 3): hombro suave por canal sobre albedo × luz, antes del tope y de la gradación. Por encima de knee, c′ = knee + width·(1 − e^(−(c − knee)/width)): los albedos claros bajo el cono (tapas de columna, papeles) conservan su diferencia en vez de llegar todos al tope y quedar planos. width 0 lo desactiva. Medido (método de Estilo, ronda 3): retención en pares claros del cono −0,01 → 0,53 (tapa de lamp-cone-E), −0,02 → 0,49 (camara-fraccion), 0,35 → 0,84 (papeles); C3 frente a N6 en el cono 0,99 → 1,34:1. Efecto a vigilar: el suelo del cono más cercano llega al tope L2 (p99 de L 0,60 → 0,73, por encima de W4 0,68) en ≈ 1.200–2.000 px por cuadro; el anillo no cambia (W4/contiguo 2,40 → 2,36).",
+  "highlightCap": "L2",
+  "_highlightCap": "ES-15 (ronda 2): tope de albedo × luz antes de la gradación. Ningún canal de una superficie iluminada pasa del de L2 #FADF9E (el color se reduce entero, conservando el tono); el cono va de L3 a L1 y sólo el núcleo llega a L2.",
+  "gradeHighlightLuma": 0.5,
+  "_gradeHighlightLuma": "Luminancia desde la que la gradación del piso usa highlightTint y highlightSaturation (antes fija en el shader).",
+  "halo": {
+    "originOffsetPx": [
+      0,
+      -4
+    ],
+    "radiusTiles": 3.5,
+    "intensity": 1.5,
+    "falloffExp": 1.6,
+    "color": "A1",
+    "outerColor": "A1",
+    "squashY": 0.8
+  },
+  "_halo": "Ronda 2 (ES-17): luz corta y fría (A1) bajo los pies; ya no es un charco cálido. La lectura a 3 tiles la garantiza legibility.playerBeacon, no el halo. No ilumina a Daniel: la composición resta su propio halo y cono de su silueta.",
+  "cone": {
+    "rangeTiles": 7.5,
+    "halfAngleDeg": 28,
+    "softnessDeg": 8,
+    "intensity": 2.3,
+    "falloffExp": 0.6,
+    "originOffsetPx": {
+      "N": [
+        11,
+        -27
+      ],
+      "E": [
+        13,
+        -21
+      ],
+      "S": [
+        8,
+        -15
+      ],
+      "W": [
+        -13,
+        -21
+      ]
+    },
+    "nearFadePx": 14,
+    "color": "L1",
+    "outerColor": "L3"
+  },
+  "lampLens": {
+    "albedo": "W3",
+    "color": "W3",
+    "radiusPx": 2
+  },
+  "_lampLens": "ES-203 (ronda 3): con la lámpara encendida, los píxeles W3 de la celda de Daniel a ≤ radiusPx (Chebyshev) del origen del cono (cone.originOffsetPx) son la lente: van en la capa emisiva, sin iluminar y a valor pleno, salvo donde un objeto de delante tapa a Daniel. Con radio 2 se toma la lente de todas las celdas con lámpara y se dejan fuera los otros W3 de N (3,25) y S (24,27). La lente de S mide 1 px en daniel_lampara_s: ensancharla es del kit.",
+  "_cone": "Ronda 2 (ES-15, DL-6): tonos L3 (borde lejano) → L1; sobre baldosa el suelo iluminado queda en torno a L1 (luminancia ≈ 0,45, por debajo del anillo W4) y sólo los albedos claros llegan al tope L2. MV-104 (ronda 3): originOffsetPx sale de la lente W3 de las celdas de caminar con lámpara (desde el ancla [16,46]): E (13,−21) y O su espejo; N (11,−27), mano derecha (celdas lampara_n_0/1/3/6/7 y daniel_lampara_n); S (8,−15), mano derecha (lampara_s_0…3/7 y daniel_lampara_s; las celdas _4…6 llevan la lente en la otra mano hasta MV-105).",
+  "point": {
+    "falloffExp": 1.4,
+    "squashY": 1.0
+  },
+  "legibility": {
+    "ambientMin": 0.06,
+    "ambientMinHighContrast": 0.1,
+    "beaconInnerFraction": 0.72,
+    "beaconColor": "A1",
+    "contactLine": {
+      "color": "N0",
+      "alpha": 1,
+      "light": {
+        "contourColors": [
+          "N0",
+          "X-negro"
+        ],
+        "materialSamplePx": 3,
+        "materialSaturation": 0.35,
+        "onlyFacingDaniel": false,
+        "targetRatio": 4.0,
+        "brightness": 0.5,
+        "maxLuminance": 0.46,
+        "radiusPx": 112,
+        "fadePx": 16
+      }
+    },
+    "playerBeacon": {
+      "offsetYPx": 0,
+      "radiusPx": 100,
+      "minLight": 0.65,
+      "innerFraction": 0.48,
+      "falloffExp": 0.15,
+      "silhouetteMinLight": 0.45
+    },
+    "playerCoreBeacon": {
+      "offsetYPx": -16,
+      "radiusPx": 40,
+      "minLight": 1.6,
+      "innerFraction": 0.5,
+      "falloffExp": 1.0
+    },
+    "interactableBeacon": {
+      "radiusPx": 18,
+      "minLight": 0.4,
+      "minLightHighContrast": 0.6
+    },
+    "exitBeacon": {
+      "radiusPx": 16,
+      "minLight": 1.2
+    }
+  },
+  "_legibility": "Ronda 3 (DL-101, ES-101, DL-105, DL-106): la lectura de obstáculos sale de los BORDES, no del suelo. contactLine: N0 bajo la base (como antes) + contactLine.light = canto de contacto (ES-201/DL-201, ronda 3; antes era 1 px claro sobre el suelo, que se leía como el anillo de selección). A ≤ radiusPx (+ fadePx tramado) de los pies de Daniel, en cada lado de muro o prop con huella que tiene suelo delante (con onlyFacingDaniel, sólo los que miran a sus pies): el contorno exterior (píxel de borde del objeto, o la línea N0 bajo la base) pasa a N0 sin iluminar y el píxel justo por dentro es el canto. Tono del canto: el albedo más claro, sin contorno (contourColors), de ese píxel y de los materialSamplePx siguientes hacia dentro, con saturación materialSaturation. Luminancia: la que da targetRatio frente al suelo de delante con brillo simulado `brightness`, con tope maxLuminance en luminancia y en gris (Rec. 601). El suelo no se aclara nunca. Sobre suelo claro (cono, lámparas) el canto sigue y separa el contorno N0 sin iluminar (ya no se pinta N0 sobre el suelo); el peor suelo es el de cruce (≈ 0,116), donde las dos filas dan 3,07:1. maxLuminance 0,46 y no 0,45: con 0,45 la medida de Diseño da 2,99 en oclusion-columna; 0,46 es el tope con ≥ 1,4:1 frente a W4 en gris. Esquinas de escalón de la silueta (borde de un lado y 1 px por dentro del contorno de otro): canto si la franja de suelo de su tramo recto de contorno queda por debajo del suelo de cruce; si no, N0. Las esquinas inferiores (sobre la línea de la base) quedan en N0. Las balizas fijan una LUMINANCIA mínima de luz y sólo añaden lo que falta, en el color de lectura del piso. playerBeacon es ahora un charco: meseta hasta 48 px (innerFraction × radiusPx), caída (1 − t)^falloffExp en 5 bandas tramadas hasta 100 px; playerCoreBeacon: suelo más claro pegado a Daniel (40 px) para su silueta (DL-5); minLight 1,15 → 1,6 (DL-202): la banda de 2–6 px alrededor de Daniel queda ≥ 0,25 con el halo apagado y su silueta da ≥ 3:1 al 50 % (con 1,4 la banda se quedaba en 0,231–0,235 en ambient-only y halo). exitBeacon: radio 16, sólo bajo la señal (DL-106). Medidas de la ronda 3 en el informe del render.",
+  "bands": {
+    "count": 5,
+    "gamma": 0.5,
+    "ditherAmount": 0.5
+  },
+  "_bands": "4–5 bandas con tramado ordenado (luz-y-efectos §1). Se cuantiza sólo la luz que supera al ambiente: el ambiente queda liso, sin trama.",
+  "vignette": {
+    "innerRadius": 0.5,
+    "outerRadius": 1.0,
+    "maxDarken": 0.22,
+    "radiusGain": 1.1
+  },
+  "grain": {
+    "amount": 0.008,
+    "fps": 12
+  },
+  "lowQualityLightScale": 0.5,
+  "flicker": {
+    "cycleS": 6.0,
+    "episodeChance": 0.8,
+    "episodeMinS": 0.9,
+    "episodeMaxS": 1.8,
+    "maxEpisodeS": 2.0,
+    "maxFlashesPerS": 3,
+    "slotS": 1.1,
+    "offFraction": [
+      0.2,
+      0.55
+    ],
+    "baseIntensity": 1.0,
+    "lowIntensity": 0.12,
+    "marginS": 0.5,
+    "reduced": {
+      "depth": 0.2,
+      "durationS": 2.0,
+      "vetoRampPerS": 0.3
+    },
+    "_reduced": "MV-9 (ronda 2): 2,0 s (igual que el tope del episodio normal) y profundidad 0,2; la pendiente máxima queda en π·depth/durationS ≈ 0,314/s, como antes. vetoRampPerS (MV-106, ronda 3; MV-201/AC-201, ronda 4): con Reducir parpadeo, al pedirse el veto la luz vuelve a su base por una rampa de 0,3/s, por debajo de flashDelta / abruptS (0,4/s, el umbral de cambio brusco) y de la pendiente del propio modo reducido (π·depth/durationS ≈ 0,314/s): desde la profundidad 0,2 tarda ≤ 0,67 s.",
+    "limits": {
+      "flashDelta": 0.1,
+      "abruptS": 0.25
+    },
+    "_slotS": "1,1 s (v2): cada ranura apaga al empezar y enciende tras offFraction; con ranuras > 1 s ninguna ventana de 1 s contiene más de 3 transiciones (criterio estricto de scripts/capture). Con 0,45 s salían 5/s."
+  }
+}

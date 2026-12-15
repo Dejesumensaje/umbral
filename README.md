@@ -34,3 +34,5 @@ npm run typecheck   # tsc: src/Game sin DOM, la app y la parte Node (tests, scri
 Modo depuración: añade `?debug` a la URL (por ejemplo `http://localhost:4173/?debug`). Muestra el sha del build, el viewport CSS, el `devicePixelRatio`, la escala (entera o fraccionaria), el ancho lógico, el búfer y el user agent. El sha corto se escribe siempre en la consola (`[umbral] build <sha>`).
 
 CI (`.github/workflows/ci.yml`) ejecuta `npm ci`, `typecheck`, `test` y `build` en cada PR y en `main`. Netlify publica `dist/` con el mismo comando ([`netlify.toml`](netlify.toml)) y una deploy preview por PR.
+
+Herramientas del render (R-03): `npm run assets:check`, `assets:pixelize`, `assets:pack`, `assets:metrics`, `capture`, `video:frames` y `video:medir`. Se ejecutan con Node directamente (`node scripts/…/x.ts`); qué hace cada una, en [`scripts/README.md`](scripts/README.md). Páginas de depuración del build: `particulas.html` (partículas y niebla) y `medicion.html` (medición de rendimiento en el dispositivo).

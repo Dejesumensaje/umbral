@@ -12,13 +12,22 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.game.json && tsc -p tsconfig.json && tsc -p tsconfig.node.json"
+    "typecheck": "tsc -p tsconfig.game.json && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "assets:pixelize": "node scripts/assets/pixelize.ts",
+    "assets:pack": "node scripts/assets/pack-atlas.ts",
+    "assets:check": "node scripts/assets/check.ts",
+    "assets:metrics": "node scripts/assets/metrics.ts",
+    "capture": "node scripts/capture/capture.ts",
+    "video:frames": "node scripts/video/frames.ts",
+    "video:medir": "node scripts/video/medir-ciclo.ts"
   },
   "dependencies": {
     "pixi.js": "8.23.0"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
+    "playwright": "1.65.2",
+    "sharp": "0.35.6",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"

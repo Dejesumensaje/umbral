@@ -1,0 +1,357 @@
+{
+  "version": "0.1",
+  "fuente": "docs/design/visual-style.md §5.1 y §5.1 bis (v0.3)",
+  "nota": "Subconjunto para el pipeline: sin colores reservados (W4, R2, G2, S1, S2, A1). Generado desde assets/palette.json.",
+  "colores": [
+    {
+      "id": "N0",
+      "hex": "#0B0D12",
+      "rol": "Oscuridad total, vacío fuera de la sala, barras, contorno de 1 px",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N1",
+      "hex": "#161921",
+      "rol": "Sombra profunda; fondo de paneles y botones de UI",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N2",
+      "hex": "#22252D",
+      "rol": "Sombra media, juntas",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N3",
+      "hex": "#2E2F36",
+      "rol": "Cara frontal de muro",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N4",
+      "hex": "#45444A",
+      "rol": "Suelo oscuro, variación",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N5",
+      "hex": "#62605A",
+      "rol": "Suelo base (valor medio)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N6",
+      "hex": "#8C877C",
+      "rol": "Tapa de muro, suelo claro; texto terciario",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N7",
+      "hex": "#B9B2A4",
+      "rol": "Brillos de material; texto secundario; contorno de oclusión",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "N8",
+      "hex": "#E6E2D8",
+      "rol": "Texto principal e iconos de UI (nunca #FFFFFF)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W1",
+      "hex": "#6B4A2E",
+      "rol": "Madera, mochila",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W2",
+      "hex": "#A8652F",
+      "rol": "Ámbar profundo, latón",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "W3",
+      "hex": "#E0A24A",
+      "rol": "Luz cálida: apliques, lente de la lámpara; franjas de riesgo (con N0)",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "R1",
+      "hex": "#5A1A22",
+      "rol": "Rojo oscuro: manchas, fondo de icono de peligro",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "G1",
+      "hex": "#1F5E3F",
+      "rol": "Carcasa de la señal de salida",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D1",
+      "hex": "#4A4A30",
+      "rol": "Chaqueta de Daniel, sombra",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D2",
+      "hex": "#6E6B42",
+      "rol": "Chaqueta de Daniel, oliva gastado",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D3",
+      "hex": "#C08A64",
+      "rol": "Piel",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "D4",
+      "hex": "#2B2018",
+      "rol": "Pelo y barba",
+      "grupo": "base",
+      "uso": "asset"
+    },
+    {
+      "id": "X-negro",
+      "hex": "#060507",
+      "rol": "Negro más profundo de las láminas (se mantiene N0 como contorno)",
+      "grupo": "rampa-negro",
+      "uso": "asset"
+    },
+    {
+      "id": "L1",
+      "hex": "#F3A11C",
+      "rol": "Lámpara",
+      "grupo": "rampa-lampara",
+      "uso": "motor"
+    },
+    {
+      "id": "L2",
+      "hex": "#FADF9E",
+      "rol": "Lámpara, núcleo",
+      "grupo": "rampa-lampara",
+      "uso": "motor"
+    },
+    {
+      "id": "L3",
+      "hex": "#DC701D",
+      "rol": "Lámpara, halo",
+      "grupo": "rampa-lampara",
+      "uso": "motor"
+    },
+    {
+      "id": "M1",
+      "hex": "#5B2D16",
+      "rol": "Madera y suelo cálido",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "M2",
+      "hex": "#794223",
+      "rol": "Madera y suelo cálido",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "M3",
+      "hex": "#8C4823",
+      "rol": "Madera y suelo cálido",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "H1",
+      "hex": "#09303D",
+      "rol": "Agua",
+      "grupo": "rampa-agua",
+      "uso": "asset"
+    },
+    {
+      "id": "H2",
+      "hex": "#08576C",
+      "rol": "Agua",
+      "grupo": "rampa-agua",
+      "uso": "asset"
+    },
+    {
+      "id": "H3",
+      "hex": "#1E6778",
+      "rol": "Agua",
+      "grupo": "rampa-agua",
+      "uso": "asset"
+    },
+    {
+      "id": "F1",
+      "hex": "#A33909",
+      "rol": "Fuego",
+      "grupo": "rampa-fuego",
+      "uso": "asset"
+    },
+    {
+      "id": "F2",
+      "hex": "#D75E0B",
+      "rol": "Fuego",
+      "grupo": "rampa-fuego",
+      "uso": "asset"
+    },
+    {
+      "id": "F3",
+      "hex": "#EA7B10",
+      "rol": "Fuego",
+      "grupo": "rampa-fuego",
+      "uso": "asset"
+    },
+    {
+      "id": "V1",
+      "hex": "#C24E4D",
+      "rol": "Rojo de Ana en la lámina del piso 5 (VS-07: no se adopta; Ana usa A1)",
+      "grupo": "rampa-rojo-violeta",
+      "uso": "descartado"
+    },
+    {
+      "id": "V2",
+      "hex": "#89536C",
+      "rol": "Violeta de Ana en la lámina del piso 5 (VS-07: no se adopta; Ana usa A1)",
+      "grupo": "rampa-rojo-violeta",
+      "uso": "descartado"
+    },
+    {
+      "id": "T1",
+      "hex": "#41222A",
+      "rol": "Tapicería, sombra",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "T2",
+      "hex": "#5A3035",
+      "rol": "Tapicería, base (sofás del piso 1)",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "T3",
+      "hex": "#794447",
+      "rol": "Tapicería, luz",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "T4",
+      "hex": "#8E5753",
+      "rol": "Tapicería, canto gastado",
+      "grupo": "rampa-tapiceria",
+      "uso": "asset"
+    },
+    {
+      "id": "P1",
+      "hex": "#555830",
+      "rol": "Hoja de planta, base",
+      "grupo": "rampa-vegetal",
+      "uso": "asset"
+    },
+    {
+      "id": "P2",
+      "hex": "#818542",
+      "rol": "Hoja de planta, luz",
+      "grupo": "rampa-vegetal",
+      "uso": "asset"
+    },
+    {
+      "id": "C1",
+      "hex": "#726F67",
+      "rol": "Hormigón y baldosa, medio",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "C2",
+      "hex": "#A19786",
+      "rol": "Baldosa clara",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "C3",
+      "hex": "#ADA498",
+      "rol": "Baldosa, brillo; remate de muro",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "C4",
+      "hex": "#D6CBB7",
+      "rol": "Papel, remate claro",
+      "grupo": "rampa-hormigon",
+      "uso": "asset"
+    },
+    {
+      "id": "M4",
+      "hex": "#916544",
+      "rol": "Madera clara",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "M5",
+      "hex": "#A07947",
+      "rol": "Madera clara, luz; cartón",
+      "grupo": "rampa-madera",
+      "uso": "asset"
+    },
+    {
+      "id": "B1",
+      "hex": "#4F3E32",
+      "rol": "Ladrillo, junta y sombra",
+      "grupo": "rampa-ladrillo",
+      "uso": "asset"
+    },
+    {
+      "id": "B2",
+      "hex": "#7F624F",
+      "rol": "Ladrillo, luz",
+      "grupo": "rampa-ladrillo",
+      "uso": "asset"
+    },
+    {
+      "id": "K1",
+      "hex": "#3C4650",
+      "rol": "Moqueta y cristal fríos",
+      "grupo": "rampa-frio",
+      "uso": "asset"
+    },
+    {
+      "id": "D5",
+      "hex": "#DF9362",
+      "rol": "Piel, luz",
+      "grupo": "rampa-daniel",
+      "uso": "asset"
+    },
+    {
+      "id": "D6",
+      "hex": "#68553F",
+      "rol": "Mochila y cuero",
+      "grupo": "rampa-daniel",
+      "uso": "asset"
+    }
+  ]
+}

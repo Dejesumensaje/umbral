@@ -1,0 +1,158 @@
+{
+  "nota": "Procedencia de las piezas rehechas en la ronda 2 de R-03 (hallazgos de docs/qa/rondas/ronda-1/estilo.md). Todas se dibujan por código, píxel a píxel con ids de assets/palette.json, sin servicio de generación. Script: assets/source/tools/r2-kit-props.mjs con r2-lib.mjs (versionados en la ronda 3, AC-104; reproducen byte a byte las siete piezas); determinista. El tamaño y el ancla de cada pieza no cambian respecto al kit v1/v2.",
+  "autor": "Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario, en la ronda 2; sustituye a la reducción de la hoja generada. El campo author del manifiesto lo declaró mal («generación asistida») hasta la ronda 3 (AC-103); desde entonces dice «Dibujo por código del agente constructor (Claude), dirigido por la sesión de Mario».",
+  "salidas": [
+    {
+      "id": "cajas",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/arquitectura/lobby-albedo-plano.jpg",
+      "hallazgo": "ES-1",
+      "celda": [
+        34,
+        44
+      ],
+      "ancla": [
+        17,
+        42
+      ],
+      "colores": [
+        "N0",
+        "M5",
+        "M4",
+        "W1",
+        "D6",
+        "C3"
+      ],
+      "nota": "Dos cajas apiladas en ¾ ortogonal: tapa rectangular y una cara frontal. La hoja props-p1 las trae en isométrico; no sirve como fuente."
+    },
+    {
+      "id": "fregona",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/arquitectura/lobby-albedo-plano.jpg",
+      "hallazgo": "ES-1, ES-5",
+      "celda": [
+        36,
+        46
+      ],
+      "ancla": [
+        18,
+        44
+      ],
+      "colores": [
+        "N0",
+        "N2",
+        "N3",
+        "N4",
+        "N5",
+        "C1",
+        "N6",
+        "N7",
+        "C3",
+        "W1",
+        "M4",
+        "M5"
+      ],
+      "nota": "Cubo escurridor gris (N4/N5/C1/N6) con boca rectangular y una cara frontal; fregona de mango vertical. Sin W3 ni ámbar."
+    },
+    {
+      "id": "muro_tapa",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/arquitectura/lobby-albedo-plano.jpg",
+      "hallazgo": "ES-8",
+      "celda": [
+        32,
+        32
+      ],
+      "colores": [
+        "C3",
+        "C4",
+        "N6",
+        "N2"
+      ],
+      "nota": "2×2 bloques de 16 px: cara C3, bisel C4, canto N6, junta N2. Sin orientación: el motor usa este mismo tile en laterales, sur y esquinas, así que la línea N0 de los cantos largos la sigue poniendo el motor (RoomView) donde la tapa toca suelo."
+    },
+    {
+      "id": "columna",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/arquitectura/lobby-albedo-plano.jpg",
+      "hallazgo": "ES-7",
+      "celda": [
+        32,
+        64
+      ],
+      "colores": [
+        "N0",
+        "C4",
+        "C3",
+        "N6",
+        "C1",
+        "N5",
+        "N4"
+      ],
+      "nota": "Tapa (filas 0-25) C3/C4 con marco N0 en los cuatro lados; cara (26-62) C1 con arista N6, banda N5 y zócalo N4; laterales y contacto N0."
+    },
+    {
+      "id": "suelo_moqueta",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/arquitectura/lobby-albedo-plano.jpg",
+      "hallazgo": "ES-9",
+      "celda": [
+        64,
+        64
+      ],
+      "colores": [
+        "K1",
+        "N3",
+        "N4",
+        "N2"
+      ],
+      "nota": "Trama K1/N3 de periodo 4 px; calvas N4 y motas N2 repartidas (envuelven en el borde). El desgaste no va en los bordes del tile: marcaría la rejilla de 64 px."
+    },
+    {
+      "id": "suelo_madera",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/arquitectura/lobby-albedo-plano.jpg",
+      "hallazgo": "ES-9",
+      "celda": [
+        64,
+        64
+      ],
+      "colores": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "D4",
+        "N1"
+      ],
+      "nota": "Cinco tablas horizontales de 13/12 px; base M2/M3, vetas largas M1/M3/M4, juntas D4, testas N1. Sin N4."
+    },
+    {
+      "id": "sombra_retroceso",
+      "metodo": "dibujo por código",
+      "fuente": "ninguna hoja; referencia visual: assets/source/refs/amenazas/sombra-hoja.jpg (2.ª pose)",
+      "hallazgo": "ES-2",
+      "celda": [
+        48,
+        32
+      ],
+      "ancla": [
+        24,
+        30
+      ],
+      "colores": [
+        "N0",
+        "S1",
+        "S2"
+      ],
+      "nota": "Masa a la derecha y lóbulos redondos (unión de elipses), según la 2.ª pose de sombra-hoja.jpg. Sin vértices agudos."
+    }
+  ],
+  "noRehechas": [
+    {
+      "id": "vigia_* (14 celdas)",
+      "hallazgo": "ES-4",
+      "motivo": "La paleta cerrada no tiene gris verdoso: los ids más cercanos a #4F6262→#7D9191 son N5/C1/N6 (gris cálido de hormigón, el mismo del suelo y los muros). Probado y descartado; las celdas siguen como en el kit v2. Decisión pendiente del rol Visual."
+    }
+  ]
+}

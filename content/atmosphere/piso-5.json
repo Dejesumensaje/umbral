@@ -1,0 +1,8 @@
+{ "floor": 5, "nombre": "Azotea",
+  "ambient": {"color": "#1C2740", "intensity": 0.34},
+  "legibilityColor": "#6C8CA8",
+  "grade": {"lift": [0.03, 0.045, 0.09], "gain": [0.98, 1.0, 1.0], "shadowTint": [0.863, 0.951, 1.171], "highlightTint": [1.0, 1.0, 1.0], "saturation": 1.15, "highlightSaturation": 1.0},
+  "fog": {"color": "#3E5A7A", "density": 0.0},
+  "particles": "lluvia",
+  "_nota": "ES-204 (ronda 3): shadowTint 0,82/0,94/1,25 → 0,863/0,951/1,171: sombra de (23,33,62) a (23,33,60), a ΔE76 8,7 de la referencia (26,33,48) (antes 10,6), con la misma luminancia. Sólo el 20 % del camino: la referencia del piso 5 casi coincide con la sombra del piso 1, y el par 1–5 baja de ΔE76 11 (11,32 aquí; 10,5 al 30 %; 4,8 con el tinte de la referencia)."
+}

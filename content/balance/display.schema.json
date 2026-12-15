@@ -2,12 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "display.schema.json",
   "title": "Escala del mundo (visual-style §2, spec R-01)",
-  "description": "Resolución lógica del mundo y umbral para usar escala entera. Valores en px lógicos salvo maxIntegerScaleLoss.",
+  "description": "Resolución lógica del mundo y umbral para usar escala entera (R-01), más las medidas que consume el render (R-03). Valores en px lógicos salvo maxIntegerScaleLoss y los contados en tiles.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["logicalHeight", "minLogicalWidth", "maxLogicalWidth", "maxIntegerScaleLoss"],
+  "required": [
+    "logicalHeight",
+    "minLogicalWidth",
+    "maxLogicalWidth",
+    "maxIntegerScaleLoss",
+    "tileSize",
+    "rtMarginPx",
+    "lightBottomMarginPx",
+    "wallFaceHeightPx",
+    "wallCapHeightPx",
+    "floorBlockTiles",
+    "northWallBlockTiles"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
+    "_nota": {
+      "description": "Nota de trabajo para quien edita el archivo; el juego no la lee.",
+      "type": "string"
+    },
     "logicalHeight": {
       "description": "Alto lógico fijo del mundo, en px lógicos.",
       "type": "integer",
@@ -28,6 +46,41 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+    },
+    "tileSize": {
+      "description": "Lado del tile, en px lógicos (R-03, visual-style §1).",
+      "type": "integer",
+      "minimum": 1
+    },
+    "rtMarginPx": {
+      "description": "Margen de cada render target del render alrededor de la vista, en px lógicos (R-03).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "lightBottomMarginPx": {
+      "description": "Filas extra del render target de luz bajo la vista, en px lógicos: los sprites altos del borde inferior muestrean la luz de su base (R-03).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "wallFaceHeightPx": {
+      "description": "Alto de la cara de un muro norte del kit, en px lógicos (R-03; VS-19).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "wallCapHeightPx": {
+      "description": "Alto del remate de un muro norte del kit, en px lógicos (R-03; VS-19).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "floorBlockTiles": {
+      "description": "Lado de una celda de suelo del kit, en tiles (R-03).",
+      "type": "integer",
+      "minimum": 1
+    },
+    "northWallBlockTiles": {
+      "description": "Ancho de un bloque de muro norte del kit, en tiles; alto = 2 filas sólidas (R-03).",
+      "type": "integer",
+      "minimum": 1
     }
   }
 }

@@ -70,12 +70,12 @@ Evidencia: secuencias de fotogramas (mín. 60 consecutivos por escena), `metrica
 | ID | Criterio | Qué se mira |
 |---|---|---|
 | V1 | Ciclo de caminar/reposo | Fotogramas consistentes: mismo volumen, contorno y punto de apoyo; sin saltos de silueta entre fotogramas; 8 direcciones coherentes |
-| V2 | Deslizamiento de pies | Cadencia del ciclo acorde a la velocidad (M10) |
+| V2 | Deslizamiento de pies | Cadencia del ciclo creíble a la velocidad fijada. Desde la ronda 3 el patinaje del pie se acepta como estilización (decisión de Mario: a 4 tiles/s ninguna cadencia creíble lo evita); M10 se informa, no puntúa |
 | V3 | Cámara | Suavizado sin temblor; se detiene en los límites y nunca muestra el exterior de la sala (AC-02); sin corte brusco |
 | V4 | Cadencia del parpadeo | Episodios ≤ 2 s, ≤ 3 destellos/s, nunca en transición; con `Reducir parpadeo`, variación suave (AC-03, AC-04) |
 | V5 | Partículas y niebla | Deriva lenta; no bloquea lectura (D1–D4); sin saltos de tamaño de píxel |
-| V6 | Vigía | Silueta vertical, lenta, se detiene al ver a Daniel; el cono de visión se lee |
-| V7 | Sombra | Forma baja y rápida; reacciona a luz/sonido; se lee antes del contacto |
+| V6 | Vigía | Silueta vertical y paso lento en su bucle de movimiento; la cuña de suelo que marca hacia dónde mira se lee. No se puntúa comportamiento (es R-05) |
+| V7 | Sombra | Forma baja y rápida en su bucle de movimiento; el borde claro la mantiene legible sobre suelo oscuro. No se puntúa comportamiento (es R-06) |
 | V8 | Ana | Nunca se lee como enemiga (sin silueta, velocidad ni trayectoria de amenaza); se oye antes de verse |
 
 Umbral de paso: V4 < 8 es `bloqueante` (WCAG 2.3.1). V8 < 8 es `bloqueante`. V6–V8 se puntúan «n/a» si la ronda no incluye criaturas (no cuenta como 8). Métricas: M8, M9, M10, M11.
@@ -125,13 +125,13 @@ Las calculan scripts y se escriben en `metricas.json`; los críticos las leen, n
 | M1 | Conformidad de paleta | % de píxeles opacos del sprite/tile cuyo color está en la paleta base + piso | % | 100 (spec R-03 AC-08, enm.) | 0 pt | `metricas.json › estilo.paleta` |
 | M2 | Integridad de rejilla | % de bloques de 1 píxel nativo sin mezcla ni interpolación en la captura a escala entera | % | ≥ 99 (propuesto) | −0,5 pt | `metricas.json › estilo.rejilla` |
 | M3 | Distancia de histograma | Distancia entre histograma de color de la captura y el del recorte de referencia del piso (p. ej. χ² o EMD, a fijar) | adim. | ≤ umbral a calibrar con ronda 1 | +10 % | `metricas.json › estilo.histograma` |
-| M4 | Proporción de oscuridad | % de píxeles con luminancia relativa < 0,05 en la escena más oscura | % | 55–80 (propuesto) | ±5 pt | `metricas.json › luz.oscuridad` |
+| M4 | Proporción de oscuridad | % de píxeles del cuadro completo con luminancia relativa < 0,05 en la escena más oscura (`worst-case-dark-piso-1`); se informa también la parte con L > 0,1 | % | 90 (fijado tras la ronda 3, [visual-style §6.1](../../design/visual-style.md#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3)) | ±5 pt | `metricas.json › luz.oscuridad` |
 | M5 | Contraste de Daniel | Razón de contraste (WCAG) entre la silueta de Daniel y el fondo local (anillo de 3 tiles) en la escena más oscura | :1 | ≥ 3 (propuesto) | −0,3 | `metricas.json › lectura.daniel` |
 | M6 | Contraste del interactuable | Ídem, interactuable seleccionado, con y sin contraste reforzado | :1 | ≥ 3 normal, ≥ 4,5 reforzado (propuesto) | −0,3 | `metricas.json › lectura.interactuable` |
 | M7 | Contraste de texto | Menor razón de contraste de texto de UI sobre su fondo | :1 | ≥ 4,5 (AGENTS/GDD §7 exige contraste; cifra WCAG AA) | 0 | `metricas.json › ui.texto` |
 | M8 | Duración de episodio de parpadeo | Mayor duración continua de variación de luz de emergencia | s | ≤ 2 (spec R-03) | 0 | `metricas.json › parpadeo.episodio_max` |
 | M9 | Destellos por segundo | Máximo de transiciones claro↔oscuro en cualquier ventana de 1 s | 1/s | ≤ 3 (spec R-03, WCAG 2.3.1) | 0 | `metricas.json › parpadeo.destellos_s` |
-| M10 | Deslizamiento de pies | Desplazamiento de Daniel por fotograma de ciclo menos longitud de zancada esperada | px/fotograma | ≤ 1 (propuesto) | +0,25 | `metricas.json › movimiento.deslizamiento` |
+| M10 | Deslizamiento de pies | Desplazamiento de Daniel por fotograma de ciclo menos longitud de zancada esperada | px/fotograma | Informativa desde la ronda 3 (antes ≤ 1); el patinaje se acepta | — | `metricas.json › movimiento.deslizamiento` |
 | M11 | Jitter de cámara | Desviación típica de la aceleración de la cámara con Daniel a velocidad constante | px | ≤ 0,5 (propuesto) | +0,25 | `metricas.json › camara.jitter` |
 | M12 | Tiempo de fotograma | p50 y p95 en 60 s de recorrido con todas las luces | ms | p50 ≤ 12, p95 ≤ 16,7 (propuesto; 55 fps = 18,2 ms) | +1 ms | `metricas.json › rendimiento.frame` |
 | M13 | Fotogramas largos | % de fotogramas > 18,2 ms (equivale a < 55 fps) | % | ≤ 2 (propuesto) | +0,5 pt | `metricas.json › rendimiento.largos` |
@@ -181,7 +181,7 @@ Un seguimiento nunca puede cubrir un `bloqueante`. La puerta de FPS real en disp
 | Dispositivo Primario y modelos | P1–P2, M12 | P-04 abierta en dispositivos.md |
 | Umbral FPS | P1, M13 | La enmienda de la spec R-03 (AC-06) adopta ≥ 55 de dispositivos.md; falta el G0 de Mario |
 | Definición de «sostenido» | M13 | P-03 abierta |
-| Velocidad de Daniel y longitud de zancada | M10 | Van en `content/balance/`; aún sin valores |
+| Velocidad de Daniel y longitud de zancada | M10 | Velocidad fijada: `player.json › speedTilesPerSecond` = 4 (Mario, 2026-12-06). Cadencia en `animacion-daniel.json › cadenceStepsPerS`, provisional (2 pasos/s) hasta ajustarla con William; el avance por ciclo se deriva |
 | Presupuesto de bundle, draw calls y memoria | M14–M16 | No fijado en ADR-001 ni spec |
 | Protocolo de rondas (PLAN §9) | §9 | Está en la PR #1 (`docs/plan-v2`), aún sin fusionar |
-| Cómo simular «brillo 50 %» en capturas | D1, M4, M5 | Sin definir |
+| Cómo simular «brillo 50 %» en capturas | D1, M4, M5 | Fijado tras la ronda 3: luminancia lineal × 0,5 ([visual-style §6.1](../../design/visual-style.md#61-norma-de-lectura-en-oscuridad-fijada-tras-la-ronda-3)) |
