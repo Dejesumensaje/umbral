@@ -7,7 +7,9 @@ Survival horror 2D de píxel, cenital/¾, para navegador (móvil horizontal prim
 ## Antes de tocar nada
 
 1. Lee [docs/STATUS.md](docs/STATUS.md) para saber qué receipt está activa y [docs/PLAN.md](docs/PLAN.md) para saber qué carpetas son de quién. **No edites archivos que pertenecen a la otra persona.**
-2. Lee la spec de esa receipt en `docs/specs/`. **Sin spec en estado «en curso» no se implementa.**
+2. Lee el alcance escrito de tu tarea. **Sin alcance escrito no se implementa.**
+   - **Modo ligero (R-02…R-08):** checklist de 5–10 líneas en la descripción de la PR ([harness §10](docs/harness.md#gates-de-aceptación)). Lee además los archivos que vas a tocar y la sección del GDD que cite el checklist; no hace falta releer toda la documentación.
+   - **Modo completo (R-01, R-09):** spec en `docs/specs/` en estado «en curso».
 3. Consulta la fuente de verdad según el tema:
    - Reglas de juego, controles, casos de uso CU-01…CU-09 → [docs/design/gdd.md](docs/design/gdd.md)
    - Historia, personajes, finales → [docs/design/narrative.md](docs/design/narrative.md)
@@ -18,11 +20,12 @@ El GDD manda sobre el juego; el harness, sobre el proceso. Si encuentras una con
 
 ## Reglas de trabajo (SDD)
 
-- **Una receipt por sesión y por rama.**
-- Implementa **sólo** lo que está en el alcance de la spec. Lo que falte o sobre se anota en la spec, no se improvisa.
-- Si el alcance cambia, se actualiza la spec en la misma PR.
-- Una receipt se cierra con evidencia en `docs/receipts/R-XX/receipt.md` (plantilla en `docs/receipts/_plantilla.md`) y los gates G0–G4 aplicables. Nunca se cierra por conversación.
-- Quien implementa no aprueba su propio receipt. G3 lo cierra una persona o una sesión de revisión que no escribió ese código.
+- **Una tarea por sesión y por rama.** Ramas de vida ≤ 1 día; máximo una rama `feat/` o `visual/` activa por persona (las `docs/` no cuentan).
+- Implementa **sólo** lo que está en el checklist o la spec. Lo que falte o sobre se anota ahí para la siguiente PR, no se improvisa.
+- Si el alcance cambia, se actualiza el checklist o la spec en la misma PR.
+- **Modo ligero (R-02…R-08): la PR es el receipt.** Se fusiona con CI verde (`typecheck`, `test`, `build`) y 2–5 min de prueba humana de la otra persona en la preview, anotada en la PR. Al fusionar, la receipt que completa queda «cerrada» en STATUS con enlace a la PR.
+- **Modo completo (R-01, R-09):** la receipt se cierra con evidencia en `docs/receipts/R-XX/receipt.md` (plantilla en `docs/receipts/_plantilla.md`) y los gates G0–G4 aplicables. Nunca se cierra por conversación.
+- Quien implementa no aprueba su propio trabajo: la prueba humana (modo ligero) o el G3 (modo completo) los hace otra persona o una sesión que no escribió ese código.
 - No añadas dependencias fuera de ADR-001 sin un ADR nuevo.
 - Todo valor numérico de juego (velocidades, rangos, cargas, tiempos) va en `content/balance/`, nunca en el código. Los textos del juego, en `content/`.
 - Actualiza `docs/STATUS.md` cuando una receipt cambia de estado.
