@@ -3,6 +3,7 @@
 > Documento de diseño de juego v1.1 · Navegador · Fable 5.2 · Móvil horizontal primero
 > **v1.1 (2026-12-08):** añade mecánica de interacción y deducción por banco de palabras (estilo *The Case of the Golden Idol* ligero), Piso 1 centrado en exploración, pareidolia y coste de luz ↔ sombras en la lámpara (Piso 2), y gradiente espacial de realidad hacia lo surreal (pisos 1→5).
 > **Decisiones de propagación de la v1.1 (2026-12-08; serie `V11-D`, distinta de la serie `D-01…` de las revisiones G0):** V11-D1 el Vigía del piso 1 es un encuentro real en recepción; en el piso 1 la pareidolia sólo trae sombras falsas · V11-D2 casos de uso y secciones con el modelo de deducción · V11-D3 la lámpara está en una mesa baja propia del piso 1; el piso 2 se queda sin objeto (pendiente de diseño) · V11-D4 un único componente de deducción para los pisos 1–4 y el tablero final · V11-D5 legibilidad de la Sombra frente a las sombras falsas (§4.5) · V11-D6 en la prosa, las acciones se nombran por su verbo, no por su tecla · V11-D7 la lámpara no afecta al Vigía en el piso 1; desde el piso 3, encendida lo atrae · V11-D8 el piso 5 tiene su micro-deducción, que entrega `LA PUERTA` · V11-D9 cada deducción declara su umbral de «Cerca» (1 hueco en los pisos, 2 en el tablero final) · V11-D10 la Sombra real nunca está quieta del todo a 3 tiles o menos, y tiene ojos como señal extra · V11-D11 la prueba de V11-D5 se reparte entre R-05 (sombras falsas) y R-06 (Sombra real). Lo que la v1.1 no define queda como **pendiente** en el texto.
+> **Decisiones de R-04 (2026-12-15; serie `R4-D`):** las propone Mario y se cierran cuando William aprueba su PR. R4-D1 la bitácora pausa el mundo (§3) · R4-D2 la defensa no ocupa inventario y nunca se llevan más de cuatro objetos (§4.3) · R4-D3 reglas del componente de deducción: cuándo se valida, fichas tras un fallo, retirar y cambiar fichas, palabras repetidas y palabras que no encajan (§4.6, CU-03) · R4-D4 la escalera del piso 1 exige la deducción fijada y la lámpara (CU-07; P1-19 de `floors/piso-1-lobby.md`).
 > «Fable 5.2» es Claude Fable 5.2, el agente de IA que construye el juego; el stack es TypeScript + Vite + PixiJS ([ADR-001](../adr/ADR-001-stack-y-renderer.md)).
 > Transcrito del PDF original (antes titulado *Donde Mueren las Luces*). **Fuente de verdad del diseño jugable.**
 > Si el harness ([../harness.md](../harness.md)) contradice este documento en reglas de juego, gana este documento.
@@ -39,7 +40,7 @@ Observar → explorar e inspeccionar (cosechar palabras) → detectar bloqueo/am
 | Encender/apagar lámpara | Lámpara obtenida | Botón contextual | F | Cambia visibilidad y reacción de Sombra; desde el piso 3, también del Vigía |
 | Usar objeto | Objetivo compatible | Botón contextual | E | Aplica llave, tabla o extintor |
 | Defensa/empuje | Amenaza muy próxima; carga disponible | Botón secundario | Q | Gana distancia; no mata enemigos |
-| Abrir bitácora | Siempre | Icono superior | Tab/I | Mapa, inventario, banco de palabras, deducción del piso y objetivos |
+| Abrir bitácora | Siempre | Icono superior | Tab/I | Mapa, inventario, banco de palabras, deducción del piso y objetivos. Mientras está abierta, el mundo se pausa como en la pausa real (R4-D1) |
 | Pausar | Siempre | Icono superior | Esc | Pausa y opciones de accesibilidad |
 
 **Reglas de control:** las acciones de teclado y tacto disparan el mismo comando de juego. Los botones no cubren el centro de la pantalla; los objetivos interactuables muestran icono, nombre y verbo. El juego bloquea scroll y zoom gestual sólo sobre el canvas.
@@ -83,7 +84,7 @@ El inventario tiene cuatro espacios visibles, sin reorganización manual. Los ob
 | Tabla | 3 | Cubre un hueco marcado | Uso único, ruta definida |
 | Extintor | 4 | Apaga un foco de fuego | Carga para un obstáculo obligatorio |
 
-La defensa es una herramienta improvisada con **dos usos por punto seguro**. Sólo empuja/interrumpe; no convierte el juego en combate.
+La defensa es una herramienta improvisada con **dos usos por punto seguro**. Sólo empuja/interrumpe; no convierte el juego en combate. **No ocupa espacio del inventario** (R4-D2). La llave, la tabla y el extintor se gastan al usarse, así que nunca se llevan más de cuatro objetos a la vez: la lámpara, el objeto del piso 2, la tabla y el extintor.
 
 ### 4.4 Luz, pareidolia y legibilidad
 
@@ -132,7 +133,12 @@ Inspirado en *The Case of the Golden Idol* (en versión compacta para una sesió
 - **Qué exige la regla «Cerca»:**
   - En datos: la palabra correcta **por hueco**, no sólo la frase completa, porque la validación cuenta los huecos incorrectos, y el **umbral de «Cerca»** de cada deducción (V11-D9): 1 en las micro-deducciones y 2 en el tablero final, donde el error más pequeño posible es intercambiar dos palabras. Con 0 huecos mal se fija y entrega la palabra-pista; hasta el umbral, «Cerca»; por encima, sin pista.
   - En la interfaz: «Cerca» se muestra como texto en pantalla (no sólo color ni sonido) y no marca qué hueco falla. Su texto va en `content/text/`.
-  - **Pendiente (la v1.1 no lo define):** cuándo se valida (al llenar el último hueco o con un botón de confirmar); si un hueco vacío cuenta como fallo; qué pasa con las fichas tras un intento fallido; cómo se retira o se cambia una ficha colocada; si una palabra puede ir en más de un hueco y si el banco incluye palabras que no encajan.
+- **Reglas del componente (R4-D3):**
+  - **Cuándo se valida:** sola, al llenar el último hueco. No hay botón de confirmar. Un hueco vacío nunca cuenta como fallo, porque con huecos vacíos no se valida.
+  - **Tras un fallo:** las fichas siguen colocadas. El jugador cambia las que quiera, y cada cambio que deja todos los huecos llenos vuelve a validar.
+  - **Retirar y cambiar:** tocar una ficha colocada la devuelve al banco. Tocar una ficha del banco y después un hueco ocupado la sustituye; la anterior vuelve al banco.
+  - **Una palabra, un hueco:** cada ficha se coloca en un solo hueco a la vez, y una frase no repite palabra.
+  - **Palabras que no encajan:** el banco guarda todo lo cosechado en el piso, también lo que no va en la frase. Así deducir pide elegir, no sólo colocar. En el tablero final, el banco son las cinco palabras-pista.
 
 ## 5. Escenarios, progresión y deriva hacia lo surreal
 
@@ -163,13 +169,13 @@ Cada piso debe introducir: una lectura visual propia, un escalón más en la der
 
 ### CU-03 — Deducir una palabra
 - **Actor:** jugador. **Precondición:** el piso tiene una deducción abierta en la bitácora y el banco contiene palabras cosechadas al inspeccionar (§4.2).
-- **Flujo:** abre la bitácora → elige la deducción del piso → toca una ficha del banco → toca un hueco de la frase → repite hasta llenar los huecos → el sistema valida (§4.6) → la frase se fija, la palabra-pista del piso aparece en la bitácora y se reproduce confirmación visual y sonora.
+- **Flujo:** abre la bitácora → elige la deducción del piso → toca una ficha del banco → toca un hueco de la frase → repite hasta llenar los huecos → al llenar el último, el sistema valida (§4.6) → la frase se fija, la palabra-pista del piso aparece en la bitácora y se reproduce confirmación visual y sonora.
 - **Éxito:** al volver a abrir la bitácora, la frase sigue fijada y la palabra-pista sigue registrada, también tras recargar (guardado local).
 - **Excepciones:**
   - Falla un solo hueco: aparece «Cerca», sin señalar cuál. Sin castigo.
   - Fallan dos o más: no hay pista. Sin castigo.
   - Al banco le faltan palabras para completar la frase: la deducción queda abierta; el jugador sigue explorando.
-  - Cuándo se valida y qué pasa con las fichas tras un fallo: pendiente (§4.6).
+  - Tras un fallo, las fichas siguen colocadas y el jugador cambia las que quiera (§4.6, R4-D3).
 
 ### CU-04 — Resolver un bloqueo con objeto
 - **Flujo:** Daniel se acerca a una puerta/fuego/hueco → sistema detecta requisito → muestra `Usar [objeto]` si lo posee → confirma → cambia el estado visual y de colisión.
@@ -195,7 +201,8 @@ Cada piso debe introducir: una lectura visual propia, un escalón más en la der
 - **Precondición:** requisito de escalera cumplido.
 - **Flujo:** interactúa con escalera → fundido breve → se carga punto de entrada del siguiente piso → bitácora actualiza objetivo.
 - **Éxito:** se conservan el banco de palabras, las deducciones fijadas, las palabras-pista, los objetos y el estado de progreso.
-- **Excepción:** escalera no desbloqueada muestra el requerimiento narrativo, no un error técnico.
+- **Requisito del piso 1 (R4-D4):** la deducción del piso fijada (`NO`) y la lámpara en el inventario. Así no se llega al piso 2 sin la lámpara, que allí hace falta para la pareidolia y las marcas ocultas.
+- **Excepción:** escalera no desbloqueada muestra el requerimiento narrativo, no un error técnico. Si falta más de un requisito, se leen en texto todos los que faltan.
 
 ### CU-08 — Ordenar el mensaje final
 - **Precondición:** cinco palabras deducidas, una por piso; la del piso 5 es `LA PUERTA` (V11-D8).

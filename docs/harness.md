@@ -1,6 +1,6 @@
 # Umbral — Harness de arranque
 
-> **Estado:** v0.6 (propagación del GDD v1.1: deducción, pareidolia y deriva surreal; modo ligero de la v0.5 para R-02…R-08)
+> **Estado:** v0.6.1 (decisiones de R-04 R4-D1…R4-D4; propagación del GDD v1.1: deducción, pareidolia y deriva surreal; modo ligero de la v0.5 para R-02…R-08)
 > **Plataforma inicial:** navegador, móvil en horizontal primero; teclado en escritorio
 > **Agente de construcción:** Claude Fable 5.2 (modelo de IA que escribe el código; *no* es el lenguaje ni el compilador)
 > **Stack técnico:** TypeScript (modo estricto) + Vite + PixiJS como renderer 2D; Vitest para pruebas; publicación continua en Netlify; código y trazabilidad en GitHub ([ADR-001](adr/ADR-001-stack-y-renderer.md))
@@ -20,6 +20,9 @@
 **El GDD manda sobre el juego; el harness manda sobre el proceso.** Si se contradicen sobre el juego, gana el GDD. El agente señala la contradicción en el PR; no la resuelve en silencio ni en el código.
 
 ### Historial de cambios
+
+**v0.6.1 — decisiones de R-04 (2026-12-15)**
+- Se cierran cuatro decisiones pendientes de R-04 (§4), registradas como **R4-D1…R4-D4** en la cabecera del [GDD](design/gdd.md): la bitácora pausa el mundo, la defensa no ocupa inventario, las reglas del componente de deducción y la lámpara como requisito de la escalera del piso 1.
 
 **v0.6 — propagación del GDD v1.1 (2026-12-08)**
 - El GDD y la narrativa v1.1 (deducción por banco de palabras, pareidolia y deriva de lo real a lo surreal) se aplican, con las decisiones de propagación **V11-D1…V11-D6** registradas en la cabecera del [GDD](design/gdd.md).
@@ -163,6 +166,10 @@ Píxel de contorno oscuro, figuras compactas, materialidad industrial/urbana y p
 | Vigía del piso 1 | Encuentro real en recepción, con la patrulla de `floors/piso-1-lobby.md` §7; primer encuentro de evasión | GDD §4.5, CU-06 (V11-D1) |
 | Pareidolia y Sombra | Piso 1: sólo sombras falsas, sin derrota. Desde el piso 2, Sombra real; a 3 tiles o menos se distingue siempre de una falsa por silueta y movimiento: nunca está quieta del todo y tiene ojos como señal extra | GDD §4.4, §4.5 (V11-D1, V11-D5, V11-D10) |
 | Finales | Dos: `Transmitir` (Revelar) y `Destruir registro` (Callar) | GDD CU-09, historia |
+| Bitácora | Abrirla pausa el mundo, como la pausa real | GDD §3 (R4-D1) |
+| Inventario y defensa | Cuatro espacios. La defensa no ocupa ninguno; la llave, la tabla y el extintor se gastan al usarse, así que nunca hay más de cuatro objetos | GDD §4.3 (R4-D2) |
+| Componente de deducción | Valida solo al llenar el último hueco; tras un fallo las fichas siguen puestas; tocar una ficha colocada la devuelve al banco; cada palabra, en un solo hueco; el banco incluye palabras que no encajan | GDD §4.6, CU-03 (R4-D3) |
+| Escalera del piso 1 | Exige la deducción fijada (`NO`) y la lámpara | GDD CU-07 (R4-D4; P1-19) |
 | Guardado | Local mínimo (`localStorage`): último punto seguro, palabras y objetos, para `Continuar` (CU-01). Sin nube | GDD CU-01 |
 | Idioma | Español para el MVP; los textos van en `content/` para traducir después | Harness v0.3 |
 
@@ -175,13 +182,9 @@ No bloquean el armazón; se confirman antes de la receipt indicada.
 | Resolución base 1280×720 (16:9), adaptable a móviles horizontales | R-01 | Mínimos de viewport y estrategia de escalado/crop seguro |
 | Cámara cenital/¾ con seguimiento suave por sala | R-02 | Tamaño lógico de tile (necesario para colisiones) y vista exacta |
 | Parpadeo ≤ 1–2 s y nunca más de 3 destellos por segundo | R-03 | Validar con `Reducir parpadeo` |
-| Abrir la bitácora pausa el mundo (como la pausa real) | R-04 | Confirmar si pausa o deja correr el tiempo |
-| La defensa no ocupa espacio de inventario; llave y tabla se consumen al usarse | R-04 | Confirmar que nunca hay más de 4 objetos a la vez |
 | Audio original mínimo o con licencia clara | R-05 | Fuente/licencias de SFX y música |
 | La Sombra no reacciona a la luz del fuego del piso 4 | R-07 | Decidir si el fuego la atrae |
-| — | R-04 | Componente de deducción: cuándo se valida, si un hueco vacío cuenta como fallo, qué pasa con las fichas tras un fallo, cómo se retira una ficha, si una palabra cabe en varios huecos y si hay palabras que no encajan (GDD §4.6) |
 | — | R-04 | Contenido de la deducción del piso 1 y pistas que cosechan sus palabras (`floors/piso-1-lobby.md` P1-20, P1-21) |
-| — | R-04 | ¿La escalera del piso 1 exige llevar la lámpara? (P1-19) |
 | — | R-06 | Objeto del piso 2 (la lámpara pasó al piso 1) |
 
 **Preguntas para después del arranque:** grado de violencia, licencias de referencias visuales, analítica/cookies y dominio de Netlify. No bloquean R-01 a R-03.
