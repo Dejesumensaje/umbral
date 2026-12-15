@@ -35,4 +35,4 @@ Modo depuración: añade `?debug` a la URL (por ejemplo `http://localhost:4173/?
 
 CI (`.github/workflows/ci.yml`) ejecuta `npm ci`, `typecheck`, `test` y `build` en cada PR y en `main`. Netlify publica `dist/` con el mismo comando ([`netlify.toml`](netlify.toml)) y una deploy preview por PR.
 
-Herramientas del render (R-03): `npm run assets:check`, `assets:pixelize`, `assets:pack`, `assets:metrics`, `capture`, `video:frames` y `video:medir`. Se ejecutan con Node directamente (`node scripts/…/x.ts`); qué hace cada una, en [`scripts/README.md`](scripts/README.md). Páginas de depuración del build: `particulas.html` (partículas y niebla) y `medicion.html` (medición de rendimiento en el dispositivo).
+Herramientas del render (R-03): `npm run assets:check`, `assets:pixelize`, `assets:pack`, `assets:metrics`, y `capture`. Se ejecutan con Node directamente (`node scripts/…/x.ts`); qué hace cada una, en [`scripts/README.md`](scripts/README.md). Páginas de depuración del build: `particulas.html` (partículas y niebla) y `medicion.html` (medición de rendimiento en el dispositivo).

@@ -6,8 +6,6 @@ import { newImg, setPx, getPx, type Img } from "../../../scripts/assets/lib/type
 import { analyzeFlicker, analyzeSeries, judgeFlicker } from "../../../scripts/capture/flickerAnalysis.ts";
 import { contrastOfRect, toRect } from "../../../scripts/capture/legibility.ts";
 import { percentile, summarizeFrameTimes } from "../../../scripts/capture/lib/stats.ts";
-import { buildFfmpegArgs } from "../../../scripts/video/frames.ts";
-import { estimarPeriodo, medirCiclo } from "../../../scripts/video/lib/ciclo.ts";
 import { parseArgs } from "../../../scripts/lib/args.ts";
 import { solid, upscale, rng } from "./helpers.ts";
 
@@ -122,62 +120,5 @@ describe("legibilidad, estadísticas y utilidades", () => {
     const a = parseArgs(["x", "--k", "4", "--prod", "--out=d"], ["prod"]);
     expect(a._).toEqual(["x"]);
     expect(a.flags).toEqual({ k: "4", prod: true, out: "d" });
-    expect(buildFfmpegArgs("c.mp4", "o", { fps: 12, crop: "1,2,30,40" }).join(" ")).toContain("fps=12,crop=30:40:1:2");
-  });
-});
-
-// Figura sintética: torso fijo + dos piernas; el pie izquierdo oscila con periodo conocido.
-function figura(w: number, h: number, frame: number, periodo: number, bg: [number, number, number]): Img {
-  const img = solid(w, h, bg);
-  const fase = Math.cos((2 * Math.PI * frame) / periodo);
-  const bob = Math.round(1.5 * Math.cos((4 * Math.PI * frame) / periodo)); // balanceo: 2 por ciclo
-  const cx = 40;
-  const top = 10 + bob;
-  const fill = (x0: number, y0: number, x1: number, y1: number): void => {
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) setPx(img, x, y, 200, 120, 60, 255);
-  };
-  fill(cx - 5, top, cx + 5, top + 20); // torso + cabeza
-  fill(cx + 3, top + 21, cx + 5, top + 38); // pierna derecha fija
-  const footX = Math.round(cx - 4 - 10 * (1 + fase) / 2); // pie izquierdo: entre cx-4 y cx-14
-  for (let y = top + 21; y <= top + 38; y++) {
-    const t = (y - (top + 21)) / 17;
-    const x = Math.round(cx - 5 + (footX - (cx - 5)) * t);
-    setPx(img, x, y, 200, 120, 60, 255);
-    setPx(img, x + 1, y, 200, 120, 60, 255);
-  }
-  return img;
-}
-
-describe("medición de ciclo", () => {
-  const P = 12;
-  const frames = Array.from({ length: 48 }, (_, i) => figura(80, 60, i, P, [30, 30, 30]));
-  const rep = medirCiclo(frames, 12);
-  it("segmenta al sujeto por diferencia con el fondo", () => {
-    expect(rep.fotogramasValidos).toBe(48);
-    expect(rep.frames[0]?.altura).toBeGreaterThan(35);
-    expect(rep.alturaMedia).toBeGreaterThan(35);
-  });
-  it("estima el periodo del ciclo (12 fotogramas = 1 s a 12 fps)", () => {
-    expect(rep.periodoFotogramas).not.toBeNull();
-    expect(rep.periodoFotogramas as number).toBeCloseTo(P, 0);
-    expect(rep.periodoSegundos as number).toBeCloseTo(1, 1);
-  });
-  it("amplitud de balanceo, zancada y fase de contacto", () => {
-    expect(rep.balanceoVerticalPx).toBeGreaterThan(0.5);
-    expect(rep.balanceoVerticalPctAltura).toBeGreaterThan(0);
-    expect(rep.periodoBalanceoFotogramas as number).toBeCloseTo(P / 2, 0);
-    expect(rep.aperturaMaxPx).toBeGreaterThan(rep.aperturaMinPx);
-    expect(rep.zancadaRelativaAltura).toBeGreaterThan(0.2);
-    expect(rep.fasesContactoFotogramas.length).toBeGreaterThanOrEqual(3);
-    expect(rep.faseContacto).not.toBeNull();
-  });
-  it("sin movimiento no hay ciclo", () => {
-    expect(estimarPeriodo(new Array(30).fill(5))).toBeNull();
-    const quieto = Array.from({ length: 20 }, () => figura(80, 60, 0, P, [30, 30, 30]));
-    expect(medirCiclo(quieto, 12).periodoFotogramas).toBeNull();
-  });
-  it("fotograma vacío no rompe", () => {
-    const r = medirCiclo([solid(10, 10, [5, 5, 5])], 12);
-    expect(r.fotogramasValidos).toBe(0);
   });
 });

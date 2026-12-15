@@ -78,7 +78,7 @@ export async function loadAppKit(renderer: WebGLRenderer, forceProcedural = fals
   );
 }
 
-export const STEP_S = 1 / simulation.stepHz;
+export const STEP_S = simulation.fixedStepSeconds;
 
 export function demoPath(tile: number): PathSpec {
   const p = scenariosJson.demoPath;

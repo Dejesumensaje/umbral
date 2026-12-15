@@ -57,6 +57,8 @@ Fijadas en R-01 (2026-12-05), leídas de `package-lock.json` (lockfile v3, npm 1
 | Paquete | Versión | Para qué |
 |---|---|---|
 | @types/node | 24.19.4 (misma mayor que Node) | Tipos de `node:fs`, `node:child_process` y `process` en `vite.config.ts` y en los tests que leen archivos (frontera del núcleo, esquemas de `content/`). Sólo en `tsconfig.node.json`; ni `src/` ni el bundle los ven |
+| sharp | 0.35.6 | E/S de imagen para `scripts/assets/`, `assets/source/tools/` y los tests que leen PNG del repo ([ADR-002](ADR-002-herramientas-y-generacion.md), enmienda del 2026-12-15). Binario nativo por plataforma en el lockfile. Entra con R-03 ([PR #9](https://github.com/Dejesumensaje/umbral/pull/9)) |
+| playwright | 1.65.2 | Capturas de evidencia del render, sólo en `scripts/capture/` (ADR-002). No descarga navegadores en `npm ci` ni en CI. Entra con R-03 ([PR #9](https://github.com/Dejesumensaje/umbral/pull/9)) |
 
 Sin linter ni formateador: la frontera del núcleo se comprueba con `tsconfig.game.json` y un test de Vitest (render-notas §6), y la validación de `content/` usa un validador propio en `scripts/lib/`.
 

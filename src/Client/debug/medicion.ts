@@ -153,7 +153,7 @@ async function start(): Promise<void> {
   const kit = await loadAppKit(renderer, false);
   const app = new App(renderer, kit);
   const counter = new DrawCallCounter(renderer.gl as WebGL2RenderingContext);
-  const loop = new FixedLoop(STEP_S, simulation.maxFrameS, () => {}, () => {});
+  const loop = new FixedLoop(STEP_S, simulation.maxFrameDtSeconds, () => {}, () => {});
   installCaptureHook(app, canvas, loop, counter, new FrameStats(), performance.now());
   // Mismo ajuste del canvas que el juego (regla de escala de R-01).
   bindWorldCanvas(canvas, display, (fit) => {

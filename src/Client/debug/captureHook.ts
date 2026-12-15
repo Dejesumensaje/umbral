@@ -296,7 +296,7 @@ export function installCaptureHook(app: App, canvas: HTMLCanvasElement, loop: Fi
     },
     describe,
     /** Sonda de coste (perfProbe.ts): CPU, GPU y bucle sin vsync. Llamar tras load(). */
-    perf: (o: ProbeOptions) => runPerf(probeEnvFromApp(app, canvas, (fn) => counter.countDuring(fn), STEP_S, simulation.maxFrameS, () => rendererInfo(app.renderer, VERSION).gpu), o),
+    perf: (o: ProbeOptions) => runPerf(probeEnvFromApp(app, canvas, (fn) => counter.countDuring(fn), STEP_S, simulation.maxFrameDtSeconds, () => rendererInfo(app.renderer, VERSION).gpu), o),
     startPerf: () => {
       stats.reset();
       loop.start();

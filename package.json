@@ -17,9 +17,7 @@
     "assets:pack": "node scripts/assets/pack-atlas.ts",
     "assets:check": "node scripts/assets/check.ts",
     "assets:metrics": "node scripts/assets/metrics.ts",
-    "capture": "node scripts/capture/capture.ts",
-    "video:frames": "node scripts/video/frames.ts",
-    "video:medir": "node scripts/video/medir-ciclo.ts"
+    "capture": "node scripts/capture/capture.ts"
   },
   "dependencies": {
     "pixi.js": "8.23.0"

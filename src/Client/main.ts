@@ -117,7 +117,7 @@ async function start(): Promise<void> {
   let fpsN = 0;
   const loop = new FixedLoop(
     STEP_S,
-    simulation.maxFrameS,
+    simulation.maxFrameDtSeconds,
     (dt) => app.step(dt),
     (alpha, frameMs) => {
       const t0 = performance.now();
