@@ -25,13 +25,13 @@ Detalle en [harness §4](harness.md#4-decisiones).
 |---|---|---|
 | Mínimos de viewport: se miden dentro de R-01 (AC-11), por dimensión (D-04, cerrada). Escalado: regla de `visual-style.md` §2; la base lógica depende de VS-01 | Mario + William | cierre de R-01 |
 | **VS-01, pendiente (propuesta de Mario, 2026-12-15):** sólo queda el **ancho lógico variable, 640–800 px**. La base 640 × 360 y el tile 32 están cerrados por VS-16 ([validada por cálculo](qa/validacion-escala-32px.md)); R-01 y el render de la PR #9 ya los usan, y la alternativa 320 × 180 con tile 16 se retira. Falta decidir si se acepta el ancho variable (más sala a los lados en 20:9) o se fija 640, teniendo en cuenta que 800 a ×3 supera los 2,1 MP de búfer. El render de #9 sigue en 640 fijo | Mario + William | R-01 (casos de pantalla ancha de AC-03, AC-08 y AC-10) |
-| ¿La bitácora pausa el mundo? | William + Mario | R-04 |
-| ¿La defensa ocupa inventario? ¿Nunca más de 4 objetos? | William + Mario | R-04 |
+| ¿La bitácora pausa el mundo? **Propuesta de Mario en [#17](https://github.com/Dejesumensaje/umbral/pull/17) (R4-D1):** sí, pausa | William + Mario | R-04 |
+| ¿La defensa ocupa inventario? ¿Nunca más de 4 objetos? **Propuesta de Mario en [#17](https://github.com/Dejesumensaje/umbral/pull/17) (R4-D2):** no ocupa; como mucho cuatro objetos | William + Mario | R-04 |
 | Licencias de SFX y música | William | R-05 |
 | ¿El fuego del piso 4 atrae a la Sombra? | Mario | R-07 |
-| Componente de deducción: cuándo se valida, hueco vacío, fichas tras un fallo, retirar una ficha, palabras repetidas o que no encajan (GDD §4.6) | William + Mario | R-04 |
+| Componente de deducción: cuándo se valida, hueco vacío, fichas tras un fallo, retirar una ficha, palabras repetidas o que no encajan (GDD §4.6). **Propuesta de Mario en [#17](https://github.com/Dejesumensaje/umbral/pull/17) (R4-D3)** | William + Mario | R-04 |
 | Pistas, frase y palabras de la deducción del piso 1 (P1-20, P1-21) | William | R-04 |
-| ¿La escalera del piso 1 exige la lámpara? (P1-19) | William + Mario | R-04 |
+| ¿La escalera del piso 1 exige la lámpara? (P1-19). **Propuesta de Mario en [#17](https://github.com/Dejesumensaje/umbral/pull/17) (R4-D4):** sí, además de `NO` fijada | William + Mario | R-04 |
 | Sombras falsas del piso 1: dónde y con qué objetos (P1-22) | William | R-05 |
 | Objeto del piso 2 (V11-D3) | William + Mario | R-06 |
 
