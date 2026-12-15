@@ -37,7 +37,7 @@ Antes de responder cualquier petición, lee en este orden y extrae lo indicado. 
 
 Si `gh` no está disponible o no tiene sesión, dilo en una línea y continúa sólo con Git.
 
-**El estado compartido vive en el remoto, no en la copia local.** Mario y William trabajan cada uno en su propio clon, así que la copia local de quien pregunta puede estar desactualizada. Después de `git fetch`, lee los documentos de estado desde `origin/main` (`git show origin/main:docs/STATUS.md`, `git show origin/main:docs/PLAN.md`) y el trabajo en curso desde las ramas remotas y los PRs. Hay documentos que viven en una rama antes de llegar a `main` (por ejemplo, `docs/qa/rondas/` en `visual/R-03-kit-piso-1`): léelos de esa rama remota y dilo. Si la copia local difiere del remoto, avísalo.
+**El estado compartido vive en el remoto, no en la copia local.** Mario y William trabajan cada uno en su propio clon, así que la copia local de quien pregunta puede estar desactualizada. Después de `git fetch`, lee los documentos de estado desde `origin/main` (`git show origin/main:docs/STATUS.md`, `git show origin/main:docs/PLAN.md`) y el trabajo en curso desde las ramas remotas y los PRs. Hay documentos que viven en una rama antes de llegar a `main` (por ejemplo, `docs/qa/rondas/` mientras su PR siga abierta): si no están en `origin/main`, léelos de la rama remota de su PR y dilo. Si la copia local difiere del remoto, avísalo.
 
 **Cambios de proceso o de diseño pendientes.** Las PR abiertas de ramas `docs/` que tocan el harness, PLAN, AGENTS, el GDD o la historia todavía no rigen. Calcula el estado con lo que hay en `origin/main`, y lista esas PR aparte, con lo que cambiarían en tu respuesta si se fusionan (por ejemplo, otro modo de cierre o el alcance de una receipt).
 
@@ -84,7 +84,7 @@ Si propones una tarea que no está en PLAN, dale un ID provisional con el mismo 
 
 Usa los estados de la plantilla de spec (`propuesta | en curso | lista para QA | cerrada`) más `sin spec`, que usa STATUS. El estado se calcula a partir de **evidencia**, no de lo que diga la spec ni de lo que te cuenten. Primero mira en el harness vigente (§10) qué **modo** aplica a la receipt; la evidencia cambia según el modo.
 
-**Modo completo** (en harness v0.5: R-01 y R-09; también cualquier receipt si el harness vigente no define modo ligero):
+**Modo completo** (las receipts que el harness vigente asigna a este modo en §10; también cualquier receipt si el harness vigente no define modo ligero):
 
 | Estado | Evidencia mínima |
 |---|---|
@@ -94,7 +94,7 @@ Usa los estados de la plantilla de spec (`propuesta | en curso | lista para QA |
 | `lista para QA` | PR con CI en verde y preview publicada |
 | `cerrada` | `docs/receipts/R-XX/receipt.md` con «Estado QA» aprobado **y** merge en `main` |
 
-**Modo ligero** (en harness v0.5: R-02…R-08). La PR es el receipt:
+**Modo ligero** (las receipts que el harness vigente asigna a este modo en §10). La PR es el receipt:
 
 | Estado | Evidencia mínima |
 |---|---|
