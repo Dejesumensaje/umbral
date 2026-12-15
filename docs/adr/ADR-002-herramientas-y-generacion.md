@@ -67,9 +67,9 @@ La rama del render (#9) trae un ADR-003 en estado «Propuesto» con las mismas t
 2. **`sharp` amplía sus condiciones.** Se puede usar en:
    - `scripts/assets/` (como antes);
    - `assets/source/tools/`, los scripts de generación del kit (rol Visual);
-   - los tests de `tests/` que leen PNG del repo. Hoy es uno: `tests/unit/render/lampLens.test.ts`.
+   - los tests de `tests/` que leen PNG del repo. Hoy son dos: `tests/unit/render/lampLens.test.ts` y `tests/unit/tools/assets-manifest.test.ts` (a través de `scripts/assets/lib/verify.ts`).
 
-   Por eso `npm test` necesita `sharp`. `npm ci` instala en CI el binario de linux-x64, y CI pasa en verde en #9. `src/` sigue sin importarla y el build de producción no la necesita. Si el binario falla en CI o en Netlify, el test que la usa sale de `npm test`; la dependencia no pasa a runtime.
+   Por eso `npm test` necesita `sharp`. `npm ci` instala en CI el binario de linux-x64, y CI pasa en verde en #9. `src/` sigue sin importarla y el build de producción no la necesita. Si el binario falla en CI o en Netlify, los tests que la usan salen de `npm test`; la dependencia no pasa a runtime.
 3. **`playwright` no cambia:** sólo en `scripts/capture/`. Usa el Chromium de Playwright. Si falta, prueba otros navegadores instalados y, como último recurso, el canal `msedge` (Edge del sistema). CI no descarga navegadores.
 4. **El vídeo sigue fuera** (§ «Fuera de este ADR» y regla B-1 del harness §10). `scripts/video/` y los scripts `video:frames` y `video:medir` de #9 no entran en `main`; quedan como herramienta local. `ffmpeg` no es dependencia del repo.
 5. **Versiones:** `sharp` 0.35.6 y `playwright` 1.65.2 se anotan en la tabla de [ADR-001](ADR-001-stack-y-renderer.md) en la misma PR en que entran en `package.json` (#9), como pide la regla de arriba.
